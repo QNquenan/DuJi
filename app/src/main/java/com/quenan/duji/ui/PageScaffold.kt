@@ -21,15 +21,21 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.computedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.quenan.duji.R
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
@@ -41,6 +47,8 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -58,12 +66,27 @@ internal fun PageScaffold(
 ) {
     val backdrop = rememberBlurBackdrop()
     val scrollBehavior = MiuixScrollBehavior()
+    val scrollState = scrollBehavior.state
+    val listState = rememberLazyListState()
+    val isContentScrolled by remember(listState, scrollState) {
+        computedStateOf { listState.canScrollBackward || scrollState.heightOffset < -1f }
+    }
+    val onOverscroll: (Float) -> Unit = remember(scrollState) {
+        { scrollState.overscrollOffset = it }
+    }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0),
         topBar = {
             BlurredBar(backdrop) {
-                AdaptiveTopAppBar(title, scrollBehavior, backdrop, navigationIcon, actions)
+                AdaptiveTopAppBar(
+                    title = title,
+                    isContentScrolled = isContentScrolled,
+                    scrollBehavior = scrollBehavior,
+                    backdrop = backdrop,
+                    navigationIcon = navigationIcon,
+                    actions = actions,
+                )
             }
         },
     ) { topBarPadding ->
@@ -76,13 +99,14 @@ internal fun PageScaffold(
             }
         }
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .pageBackdrop(backdrop)
                 .horizontalCutoutPadding()
                 .consumeWindowInsets(contentPadding)
                 .scrollEndHaptic()
-                .overScrollVertical()
+                .overScrollVertical(onOffsetChanged = onOverscroll)
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = contentPadding,
         ) {
@@ -112,14 +136,29 @@ internal fun TopBarIconButton(
     icon: VariableSymbol,
     contentDescription: String,
     onClick: () -> Unit,
+    iconModifier: Modifier = Modifier,
 ) {
     GlassIconButton(onClick = onClick) {
         Icon(
             imageVector = remember(icon) { icon.toImageVector() },
             contentDescription = contentDescription,
-            modifier = Modifier.size(28.dp),
+            tint = MiuixTheme.colorScheme.onSurface,
+            modifier = Modifier.size(28.dp).then(iconModifier),
         )
     }
+}
+
+@Composable
+internal fun BackNavigationIcon(onClick: () -> Unit) {
+    val layoutDirection = LocalLayoutDirection.current
+    TopBarIconButton(
+        icon = MiuixIcons.Symbol.ChevronBackward,
+        contentDescription = stringResource(R.string.back),
+        onClick = onClick,
+        iconModifier = Modifier.graphicsLayer {
+            scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
+        },
+    )
 }
 
 @Composable
@@ -138,6 +177,7 @@ private fun BlurredBar(backdrop: LayerBackdrop?, content: @Composable () -> Unit
 @Composable
 private fun AdaptiveTopAppBar(
     title: String,
+    isContentScrolled: Boolean,
     scrollBehavior: ScrollBehavior,
     backdrop: LayerBackdrop?,
     navigationIcon: @Composable () -> Unit,
@@ -146,6 +186,7 @@ private fun AdaptiveTopAppBar(
     val configuration = LocalConfiguration.current
     GlassTopAppBar(
         title = title,
+        isContentScrolled = isContentScrolled,
         expandable = configuration.screenWidthDp < 600 && configuration.screenHeightDp >= 480,
         progressiveBlur = backdrop != null,
         backdrop = backdrop,
