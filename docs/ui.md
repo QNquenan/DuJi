@@ -1,0 +1,32 @@
+# DuJi UI 规范
+
+Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/com/quenan/duji/ui` 下任何文件之前先读本文件；
+其余架构约束在仓库根的 [AGENTS.md](../AGENTS.md)。
+
+- 改动ui之前可以进入 [示例app原代码](example/android) 下查看用法后再动工
+
+- 所有组件用 miuix（其内部已 squircle 渲染圆角）。全量图标使用 `MiuixIcons.Glass.*`（原生 `28.dp`，避免无故压小导致描边过细；返回按钮统一走 `BackNavigationIcon`（`GlassIconButton` + `MiuixIcons.Glass.ChevronBackward`），顶栏操作按钮走 `TopBarIconButton`（`GlassIconButton` + `28.dp` `MiuixIcons.Glass.*`）；底栏与侧边栏图标 `MiuixIcons.Glass.HomeFill` / `ControlCenter` / `Cloud` / `SettingsFill`；Badge `squircleBackground(color, 3.dp)` + 9.sp Bold Monospace。顶栏弹出菜单使用 `GlassIconButton`（`.glassPopupAnchor(anchor)` + 图标上的 `.glassPopupAnchorContent(anchor)`）配合 `TopLayer { GlassIconDropdownMenu(...) }`；分段标签使用 `GlassSegmentedTabRow`；对话框/底栏弹窗优先使用 `GlassDialog` / `GlassBottomSheet` / `GlassDropdownPreference`（配合 `PageBackdropBox` 提供的 `LocalPageBackdrop`），`GlassDialog` 内输入框统一用 `GlassTextField`。
+
+- **自定义形状用 squircle modifier**（`top.yukonga.miuix.kmp.squircle.*`，非 miuix 组件的手搓形状不用 `RoundedCornerShape` clip/background）。按性能选：非点击纯色背景 → `squircleBackground`（无 offscreen layer，**不要 clip**）；图片/必须裁剪 → `squircleClip`（一个 offscreen layer）；可点击 → `squircleSurface` + `.clickable{}`（涟漪裁进圆角），条件可点击时退化为 `squircleBackground`。
+
+- **页面骨架**：Scaffold + TopAppBar(scrollBehavior) + LazyColumn。LazyColumn 必须加 `.scrollEndHaptic().overScrollVertical().nestedScroll(scrollBehavior.nestedScrollConnection)`；`contentPadding` 仅设 top，不设 bottom；首个 item 是 Card/表单时加 `item { Spacer(12.dp) }`，SmallTitle / RestartRequiredHint 开头**不加**（SmallTitle 自带 8dp 上下边距）；末尾统一 `item { Spacer(Modifier.height(24.dp).navigationBarsPadding()) }`。**二级页面签名禁止 `bottomPadding: Dp` 参数**（靠末尾 Spacer 自适应）；**4 个 Pager Tab 例外**——外层 `MainPage` Scaffold 持有 bottomBar，必须接 `bottomPadding` 透传给 `contentPadding`。
+
+- **顶栏/底栏毛玻璃**：所有页面 Scaffold 用 `BlurredBar` 包裹 `AdaptiveTopAppBar`（`GlassTopAppBar` 自带 `progressiveBlur` 与 `bandBrush`），MainPage 与每个二级页各自一份 backdrop（嵌套 layerBackdrop OK）。模式：顶层 `val backdrop = rememberBlurBackdrop()`、`blurActive = backdrop != null`、bar 色 `if (blurActive) Color.Transparent else surface`；内容区 `LazyColumn` 在 `.fillMaxSize()` 之后、`.horizontalCutoutPadding()` **之前**追加 `.then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)`——**`layerBackdrop` 绝不能放在 `horizontalCutoutPadding()`/`sidebarStartInset()` 之后**，否则横竖屏或侧边栏展开时采样层会被缩窄并向右偏移，导致顶栏模糊出现矩形截断与错位。窄屏底栏仅保留 `GlassNavigationBar` 与 `IosLiquidGlassNavigationBar`（均显示图标与文字，无固定底栏）。
+
+- **搜索页骨架**：使用 `miuix.kmp.glass.GlassSearchOverlay` + `rememberGlassSearchBarAlpha` + `glassSearchBarTransition`。`Scaffold` 仅做 `graphicsLayer { alpha = barAlpha.value }` 与 `clearAndSetSemantics`（搜索展开时），`glassSearchBarTransition(expanded, blurEnabled) { 1f }` 只挂到 `AdaptiveTopAppBar.contentModifier`。将 `searchListState = rememberLazyListState()` 提至外层传给 `scrollOffset`，结果列表 `LazyColumn` 用匿名 `PaddingValues` 延迟计算顶部 `searchBarSpace + searchTopPadding()` 避开悬浮搜索框与渐进模糊顶带，并在 `LaunchedEffect(query)` 变动时归零滚动位置。
+
+- **下拉刷新间距**：`PullToRefresh.contentPadding` 只偏移刷新头，不给列表补边距；顶部偏移需包含列表首项自身的顶距，避免刷新提示上方留白不足。
+
+- **横屏屏幕缺口与侧边栏缩进**：miuix `Scaffold` 不自动 padding 内容，所有页面（含主页与二级页）的根 `LazyColumn` 均在 `layerBackdrop(backdrop)` 之后加 `Modifier.horizontalCutoutPadding()`（同时补齐水平 `displayCutout ∪ navigationBars` 与 `sidebarStartInset()`）。`AboutScreen` 的 `AdaptiveTopAppBar` 因 `defaultWindowInsetsPadding = false` 需传 `contentModifier = Modifier.horizontalCutoutPadding(applySidebarInset = false)`（避免与顶栏自带的 `topBarStartInset` 重复缩进），`AboutContent` 的头部 `Column` 与 `LazyColumn` 各自加 `.sidebarStartInset()`；`GlassSearchOverlay` 传 `horizontalInsetsModifier = Modifier.horizontalCutoutPadding()`、`searchTopPadding = LocalTopBarExtraTopInset.current`，结果 `LazyColumn` 同步加 `.horizontalCutoutPadding()`。
+
+- **Card 间距**：水平 12.dp，每项统一 `padding(horizontal = 12.dp).padding(bottom = 12.dp)`；不用 `Arrangement.spacedBy`。**TextField 表单**不包 Card，直接同样的 padding。
+
+- **多组件卡片拆为独立 lazy item（滚动性能）**：`LazyColumn` 里禁止 `item { Card { 多行 } }`——整卡一次性组合，行多时滚动/展开卡顿。改用 [GroupedCardItems](https://github.com/YuKongA/Mishka/tree/main/app/src/main/kotlin/top/yukonga/mishka/ui/component/GroupedCardItems.kt)：`groupedCardItems(keyPrefix, items = listOf(CardItem("k") { row() }, ...))` 每行独立 item，`CardSegment` 分角拼回视觉连续的卡片。要点：**分角背景**——有圆角的首/末段用 `squircleSurface`（fill+clip，**必须 clip**，否则段内 clickable 的方角涟漪溢出圆角），中间段纯 `background`（无 offscreen 最省），非末段直底角且不透明时通过 `drawBehind` 向下延伸 2px（`seamBleed`）防止 0.5x 降采样 RenderNode 光栅化漏出黑缝；语义对齐 miuix Card（surfaceContainer + 16.dp 圆角，preference 自带内边距故段 `insidePadding=0`）；`outerBottomPadding` 按所替换 Card 的 bottom padding 传；条件行用 `buildList`。`groupedCardItems` **不加 item 动画**（拆分是不可见的纯性能优化），需要动画自行在 item 内 `Modifier.animateItem(...)`，**placement spec 不能设 null**——否则下方各组硬跳、无展开感。
+
+- **语义色 token**：状态/延迟/按钮/错误色统一走 `ui.theme.StatusColors`（`runState`/`delay`/`actionButton`/`danger`/`healthy`/`warning`/`neutral`/`selectedNodeContainer`/`trafficUpload`/`trafficDownload`/`usage`）。**禁止屏幕里散落 `Color(0xFF...)`**；合法颜色源仅 `MiuixTheme.colorScheme.*` 与 `StatusColors`。
+
+- **Compose 1.13.0 API 约定**：派生状态用 `computedStateOf`，条件显隐动画用 `CapturedAnimatedVisibility`。`TextField` / `BasicTextField` 统一使用 `TextFieldState`（`rememberTextFieldState`，按 ID/UUID 重置时包 `key(...)`，单行用 `TextFieldLineLimits.SingleLine`，长度限制用 `maxLengthReject`），无捕获 `InputTransformation` 提取为文件级顶层常量避免重组期重复分配。
+
+- 所有圆角一律使用miuix-squircle，胶囊形（pills）也不例外，平滑圆角文档在 [平滑圆角](https://compose-miuix-ui.github.io/miuix/zh_CN/guide/squircle)
+
+- 让 UI isolate 保持在它的帧预算之内。对任何“会移动”的东西，标准是：移动过程中不掉帧，启动时最多掉一帧——从按下（press）到它的第一个移动帧，一次转场可以错过一个 vsync；从那时起，直到最后一个 bar item 在动效静止后淡入完成，任何一帧的 UI 工作时间都不得超过 120 Hz 下的 8 ms。只构建、重建、重绘发生变化的部分；无法在一帧内构建完成的首屏，要拆分到其 push 动画所占的多个帧中；把数据到达与延迟执行（deferred）的工作移出任何会移动的东西；把那些随用户数据增长、且在最大预期数据量下可能超过约 8 ms 的工作，在其算法已是线性或已缓存之后，移到 isolate 中执行。只有当手机上的 vsync 丢失超出噪声水平时，为帧率所做的改动才会被保留。
