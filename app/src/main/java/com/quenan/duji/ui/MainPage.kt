@@ -1,59 +1,48 @@
 package com.quenan.duji.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
-import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
 import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.Timer
 import top.yukonga.miuix.kmp.icon.symbol.Years
-import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.overScrollVertical
-import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
+import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
+import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
 private enum class MainTab(val title: Int, val emptyMessage: Int, val icon: VariableSymbol) {
@@ -64,35 +53,35 @@ private enum class MainTab(val title: Int, val emptyMessage: Int, val icon: Vari
 }
 
 @Composable
-internal fun MainPage() {
+internal fun MainPage(onOpenSettings: () -> Unit) {
     val tabs = MainTab.entries
     val pagerState = rememberPagerState { tabs.size }
     val scope = rememberCoroutineScope()
+    val navigation = remember(pagerState, scope) { MainPagerNavigation(pagerState, scope) }
     val backdrop = rememberBlurBackdrop()
-    val scrollBehaviors = tabs.map { MiuixScrollBehavior() }
+    val labels = tabs.map { stringResource(it.title) }
+    val navigationItems = remember(labels) {
+        tabs.mapIndexed { index, tab ->
+            GlassNavigationItem(icon = tab.icon.toImageVector(), label = labels[index])
+        }
+    }
+    val flingBehavior = PagerDefaults.flingBehavior(
+        state = pagerState,
+        snapAnimationSpec = PagerNavigationSpringSpec,
+    )
+    LaunchedEffect(navigation) {
+        snapshotFlow { pagerState.currentPage }.collect { navigation.syncPage() }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0),
-        topBar = {
-            val page = pagerState.currentPage
-            BlurredBar(backdrop) {
-                AdaptiveTopAppBar(
-                    title = stringResource(tabs[page].title),
-                    scrollBehavior = scrollBehaviors[page],
-                    backdrop = backdrop,
-                )
-            }
-        },
         bottomBar = {
-            val items = tabs.map { tab ->
-                GlassNavigationItem(icon = tab.icon.toImageVector(), label = stringResource(tab.title))
-            }
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 GlassNavigationBar(
-                    items = items,
-                    selectedIndex = pagerState.currentPage,
-                    onSelect = { page -> scope.launch { pagerState.springAnimateToPage(page) } },
+                    items = navigationItems,
+                    selectedIndex = navigation.selectedPage,
+                    onSelect = navigation::animateToPage,
                     backdrop = backdrop,
                     modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp),
                 )
@@ -101,68 +90,62 @@ internal fun MainPage() {
     ) { contentPadding ->
         HorizontalPager(
             state = pagerState,
-            // Record both visible pages in the same layer during horizontal transitions.
-            modifier = Modifier.fillMaxSize().then(
-                if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier,
-            ),
+            modifier = Modifier
+                .fillMaxSize()
+                .pageBackdrop(backdrop)
+                .pagerGestureOverride(pagerState, flingBehavior),
+            userScrollEnabled = false,
+            pageNestedScrollConnection = PagerGestureNestedScrollConnection,
+            verticalAlignment = Alignment.Top,
+            flingBehavior = flingBehavior,
+            beyondViewportPageCount = 1,
             key = { tabs[it].name },
         ) { page ->
-            MainTabContent(tabs[page], contentPadding, scrollBehaviors[page])
-        }
-    }
-}
-
-@Composable
-private fun MainTabContent(tab: MainTab, contentPadding: PaddingValues, scrollBehavior: ScrollBehavior) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .horizontalCutoutPadding()
-            .consumeWindowInsets(contentPadding)
-            .scrollEndHaptic()
-            .overScrollVertical()
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
-        contentPadding = contentPadding,
-    ) {
-        item { Spacer(Modifier.height(12.dp)) }
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp),
-                insideMargin = PaddingValues(16.dp),
+            PageScaffold(
+                title = labels[page],
+                bottomBarPadding = contentPadding,
+                actions = {
+                    TopBarIconButton(
+                        icon = MiuixIcons.Symbol.Settings,
+                        contentDescription = stringResource(R.string.settings),
+                        onClick = onOpenSettings,
+                    )
+                },
             ) {
-                Text(
-                    text = stringResource(tab.emptyMessage),
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                )
+                emptyStateCard(tabs[page].emptyMessage)
             }
         }
-        item { Spacer(Modifier.height(24.dp).navigationBarsPadding()) }
     }
 }
 
-@Composable
-private fun rememberBlurBackdrop(): LayerBackdrop? =
-    if (isRuntimeShaderSupported()) rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface) else null
+@Stable
+private class MainPagerNavigation(
+    private val pagerState: PagerState,
+    private val scope: CoroutineScope,
+) {
+    var selectedPage by mutableIntStateOf(pagerState.currentPage)
+        private set
+    private var navigationJob: Job? = null
 
-@Composable
-private fun BlurredBar(backdrop: LayerBackdrop?, content: @Composable () -> Unit) {
-    val color = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface
-    Box(modifier = Modifier.background(color)) { content() }
+    fun animateToPage(page: Int) {
+        if (page == selectedPage) return
+        val previousJob = navigationJob
+        selectedPage = page
+        navigationJob = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                pagerState.springAnimateToPage(page)
+            } finally {
+                if (navigationJob === coroutineContext.job) {
+                    navigationJob = null
+                    selectedPage = pagerState.currentPage
+                }
+            }
+        }
+        previousJob?.cancel()
+        navigationJob?.start()
+    }
+
+    fun syncPage() {
+        if (navigationJob == null) selectedPage = pagerState.currentPage
+    }
 }
-
-@Composable
-private fun AdaptiveTopAppBar(title: String, scrollBehavior: ScrollBehavior, backdrop: LayerBackdrop?) {
-    val configuration = LocalConfiguration.current
-    GlassTopAppBar(
-        title = title,
-        expandable = configuration.screenWidthDp < 600 && configuration.screenHeightDp >= 480,
-        progressiveBlur = backdrop != null,
-        backdrop = backdrop,
-        scrollBehavior = scrollBehavior,
-    )
-}
-
-@Composable
-private fun Modifier.horizontalCutoutPadding(): Modifier = windowInsetsPadding(
-    WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal),
-)
