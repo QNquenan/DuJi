@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">duji</string>
+    <string name="those_days">Those Days</string>
+    <string name="people">People</string>
+    <string name="check_in">Check-in</string>
+    <string name="pomodoro">Pomodoro</string>
+    <string name="those_days_empty">No dates yet</string>
+    <string name="people_empty">No profiles yet</string>
+    <string name="check_in_empty">No check-ins yet</string>
+    <string name="pomodoro_empty">No focus sessions yet</string>
 </resources>

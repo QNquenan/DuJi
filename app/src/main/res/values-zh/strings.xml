@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">嘟记</string>
+    <string name="those_days">那些日子</string>
+    <string name="people">人物档案</string>
+    <string name="check_in">打卡</string>
+    <string name="pomodoro">番茄钟</string>
+    <string name="those_days_empty">暂无日子记录</string>
+    <string name="people_empty">暂无人物档案</string>
+    <string name="check_in_empty">暂无打卡记录</string>
+    <string name="pomodoro_empty">暂无专注记录</string>
 </resources>
