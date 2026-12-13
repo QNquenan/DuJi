@@ -40,7 +40,7 @@ internal class MainPageWorkState(private val isMoving: () -> Boolean) {
         generation++
     }
 
-    fun setInputActive(active: Boolean) {
+    fun updateInputActive(active: Boolean) {
         inputActive = active
         if (active) prioritizeTransition()
     }
@@ -86,11 +86,11 @@ internal fun rememberMainPageWorkState(
 internal fun Modifier.trackMainNavigationInput(state: MainPageWorkState): Modifier = pointerInput(state) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        state.setInputActive(true)
+        state.updateInputActive(true)
         try {
             while (awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }) { }
         } finally {
-            state.setInputActive(false)
+            state.updateInputActive(false)
         }
     }
 }
