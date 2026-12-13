@@ -26,6 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.quenan.duji.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -63,7 +67,7 @@ private enum class MainTab(val title: Int, val emptyMessage: Int, val icon: Vari
 }
 
 @Composable
-internal fun MainPage(onOpenSettings: () -> Unit) {
+internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
     val tabs = MainTab.entries
     val pagerState = rememberPagerState { tabs.size }
     val scope = rememberCoroutineScope()
@@ -74,6 +78,24 @@ internal fun MainPage(onOpenSettings: () -> Unit) {
     var creationConfirmed by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val successMessage = stringResource(R.string.event_created)
+    val days = viewModel.days.collectAsLazyPagingItems()
+    val saveState by viewModel.saveState.collectAsStateWithLifecycle()
+    val environment by viewModel.environment.collectAsStateWithLifecycle()
+    val scheduleError by viewModel.scheduleError.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    LaunchedEffect(saveState) {
+        if (saveState == DaySaveState.SAVED) {
+            if (showAddSheet) {
+                creationConfirmed = true
+                showAddSheet = false
+            } else {
+                addSheetMounted = false
+                creationConfirmed = false
+                viewModel.resetSaveState()
+                scope.launch { snackbar.showSnackbar(successMessage) }
+            }
+        }
+    }
     val labels = tabs.map { stringResource(it.title) }
     val navigationItems = remember(labels) {
         tabs.mapIndexed { index, tab ->
@@ -110,6 +132,7 @@ internal fun MainPage(onOpenSettings: () -> Unit) {
                         {
                             GlassFloatingActionButton(
                                 onClick = {
+                                    viewModel.resetSaveState()
                                     creationConfirmed = false
                                     addSheetMounted = true
                                     showAddSheet = true
@@ -135,13 +158,12 @@ internal fun MainPage(onOpenSettings: () -> Unit) {
             AddDaySheet(
                 show = showAddSheet,
                 backdrop = backdrop,
-                onDismiss = { showAddSheet = false },
-                onConfirm = {
-                    creationConfirmed = true
-                    showAddSheet = false
-                },
+                saveState = saveState,
+                onDismiss = { if (saveState != DaySaveState.SAVING) showAddSheet = false },
+                onConfirm = viewModel::create,
                 onDismissFinished = {
                     addSheetMounted = false
+                    viewModel.resetSaveState()
                     if (creationConfirmed) {
                         creationConfirmed = false
                         scope.launch { snackbar.showSnackbar(successMessage) }
@@ -173,7 +195,17 @@ internal fun MainPage(onOpenSettings: () -> Unit) {
                     )
                 },
             ) {
-                emptyStateCard(tabs[page].emptyMessage)
+                if (page == MainTab.ThoseDays.ordinal) {
+                    dayList(
+                        days = days,
+                        environment = environment,
+                        scheduleError = scheduleError,
+                        active = pagerState.currentPage == MainTab.ThoseDays.ordinal,
+                        onRetrySchedule = viewModel::refresh,
+                    )
+                } else {
+                    emptyStateCard(tabs[page].emptyMessage)
+                }
             }
         }
 

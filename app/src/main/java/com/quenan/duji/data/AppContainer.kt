@@ -1,0 +1,16 @@
+package com.quenan.duji.data
+
+import android.content.Context
+import com.quenan.duji.data.day.DayRepository
+import com.quenan.duji.data.day.DayTimeSource
+import com.quenan.duji.data.files.PrivateFileStore
+import com.quenan.duji.data.settings.SettingsRepository
+
+internal class AppContainer(context: Context) {
+    private val appContext = context.applicationContext
+    private val database by lazy { DujiDatabase.create(appContext) }
+    val days by lazy { DayRepository(database.dayDao()) }
+    val dayTime by lazy { DayTimeSource(appContext) }
+    val settings by lazy { SettingsRepository(appContext) }
+    val files by lazy { PrivateFileStore(appContext) }
+}

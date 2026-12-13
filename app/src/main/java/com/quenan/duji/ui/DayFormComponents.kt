@@ -82,6 +82,7 @@ internal fun DayInputRow(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     textStyle: TextStyle? = null,
     titleFontWeight: FontWeight = FontWeight.Normal,
+    readOnly: Boolean = false,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
@@ -97,6 +98,7 @@ internal fun DayInputRow(
         // Miuix TextField 的内部装饰会收缩编辑区域，行内输入需直接约束底层编辑器宽度。
         BasicTextField(
             state = state,
+            readOnly = readOnly,
             modifier = Modifier.weight(0.65f),
             textStyle = textStyle ?: valueStyle,
             cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
@@ -127,11 +129,13 @@ internal fun DayValueRow(
     title: String,
     value: String?,
     onClick: () -> Unit,
+    enabled: Boolean = true,
     preview: @Composable (RowScope.() -> Unit)? = null,
 ) {
     BasicComponent(
         title = title,
         onClick = onClick,
+        enabled = enabled,
         insideMargin = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
         endActions = {
             preview?.invoke(this)

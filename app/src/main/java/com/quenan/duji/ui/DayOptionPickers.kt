@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -348,17 +349,26 @@ internal fun DayColorPicker(
 }
 
 @Composable
-internal fun DayCloseButton(onClick: () -> Unit) {
-    DaySheetActionButton(MiuixIcons.Symbol.Close1, stringResource(R.string.close), onClick)
+internal fun DayCloseButton(onClick: () -> Unit, enabled: Boolean = true) {
+    DaySheetActionButton(MiuixIcons.Symbol.Close1, stringResource(R.string.close), enabled, onClick)
 }
 
 @Composable
-internal fun DaySheetActionButton(symbol: VariableSymbol, contentDescription: String, onClick: () -> Unit) {
-    GlassIconButton(onClick = onClick, size = GlassBottomSheetDefaults.ButtonSize) {
+internal fun DaySheetActionButton(
+    symbol: VariableSymbol,
+    contentDescription: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    GlassIconButton(
+        onClick = { if (enabled) onClick() },
+        size = GlassBottomSheetDefaults.ButtonSize,
+        modifier = Modifier.semantics { if (!enabled) disabled() },
+    ) {
         Icon(
             painter = rememberSymbolPainter(symbol),
             contentDescription = contentDescription,
-            tint = MiuixTheme.colorScheme.onSurface,
+            tint = MiuixTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
             modifier = Modifier.size(28.dp),
         )
     }

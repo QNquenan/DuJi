@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -36,6 +37,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
+import com.quenan.duji.data.day.DayDraft
+import com.quenan.duji.data.day.DayRepeat
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
@@ -55,9 +58,10 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 internal fun AddDaySheet(
     show: Boolean,
     backdrop: Backdrop?,
+    saveState: DaySaveState,
     onDismiss: () -> Unit,
     onDismissFinished: () -> Unit,
-    onConfirm: () -> Unit,
+    onConfirm: (DayDraft) -> Unit,
 ) {
     val name = rememberTextFieldState()
     val customCycle = rememberTextFieldState()
@@ -91,8 +95,17 @@ internal fun AddDaySheet(
     val dateRequired = stringResource(R.string.target_date_required)
     val cycleRequired = stringResource(R.string.custom_cycle_required)
     val birthday = repeat == 4
+    val isSaving = saveState == DaySaveState.SAVING
+    val saveFailed = stringResource(R.string.day_save_failed)
+    LaunchedEffect(saveState, show) {
+        if (show && saveState == DaySaveState.ERROR) {
+            snackbar.newestSnackbarData()?.dismiss()
+            snackbar.showSnackbar(saveFailed)
+        }
+    }
 
     fun openOverlay(value: Int) {
+        if (isSaving) return
         overlay = value
         overlayVisible = true
     }
@@ -118,6 +131,7 @@ internal fun AddDaySheet(
                                 title = stringResource(R.string.event_name),
                                 state = name,
                                 label = stringResource(R.string.required),
+                                readOnly = isSaving,
                                 textStyle = MiuixTheme.textStyles.main.copy(
                                     color = MiuixTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.End,
@@ -131,6 +145,7 @@ internal fun AddDaySheet(
                                 checked = pinned,
                                 onCheckedChange = { pinned = it },
                                 title = stringResource(R.string.pin_event),
+                                enabled = !isSaving,
                             )
                         })
                         add(DayCardItem("cycle") {
@@ -139,6 +154,7 @@ internal fun AddDaySheet(
                                 selectedIndex = repeat,
                                 onSelectedIndexChange = { repeat = it },
                                 title = stringResource(R.string.repeat),
+                                enabled = !isSaving,
                                 backdrop = formBackdrop,
                                 onExpandedChange = { dropdownExpanded = it },
                             )
@@ -149,6 +165,7 @@ internal fun AddDaySheet(
                                     title = stringResource(R.string.custom_cycle),
                                     state = customCycle,
                                     label = stringResource(R.string.custom_cycle_hint),
+                                    readOnly = isSaving,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 )
                             })
@@ -158,6 +175,7 @@ internal fun AddDaySheet(
                         DayCardItem("target") {
                             DayValueRow(
                                 title = stringResource(R.string.target_date),
+                                enabled = !isSaving,
                                 value = dayDateLabel(targetDate, lunar, hideYear && birthday),
                                 onClick = { openOverlay(1) },
                             )
@@ -167,6 +185,7 @@ internal fun AddDaySheet(
                         DayCardItem("emoji") {
                             DayValueRow(
                                 title = stringResource(R.string.event_icon),
+                                enabled = !isSaving,
                                 value = emoji ?: stringResource(R.string.not_set),
                                 onClick = { openOverlay(2) },
                             )
@@ -178,6 +197,7 @@ internal fun AddDaySheet(
                                 checked = includeStartDay,
                                 onCheckedChange = { includeStartDay = it },
                                 title = stringResource(R.string.include_start_day),
+                                enabled = !isSaving,
                             )
                         },
                         DayCardItem("reminder") {
@@ -186,6 +206,7 @@ internal fun AddDaySheet(
                                 selectedIndex = reminder,
                                 onSelectedIndexChange = { reminder = it },
                                 title = stringResource(R.string.advance_reminder),
+                                enabled = !isSaving,
                                 backdrop = formBackdrop,
                                 onExpandedChange = { dropdownExpanded = it },
                             )
@@ -193,6 +214,7 @@ internal fun AddDaySheet(
                         DayCardItem("time") {
                             DayValueRow(
                                 title = stringResource(R.string.reminder_time),
+                                enabled = !isSaving,
                                 value = "${(reminderMinutes / 60).toString().padStart(2, '0')}:${(reminderMinutes % 60).toString().padStart(2, '0')}",
                                 onClick = { openOverlay(3) },
                             )
@@ -202,11 +224,13 @@ internal fun AddDaySheet(
                                 checked = preciseTime,
                                 onCheckedChange = { preciseTime = it },
                                 title = stringResource(R.string.show_precise_time),
+                                enabled = !isSaving,
                             )
                         },
                         DayCardItem("color") {
                             DayValueRow(
                                 title = stringResource(R.string.event_color),
+                                enabled = !isSaving,
                                 value = if (eventColor == null) stringResource(R.string.not_set) else null,
                                 onClick = { openOverlay(4) },
                                 preview = {
@@ -239,6 +263,7 @@ internal fun AddDaySheet(
         show = show,
         backdrop = backdrop,
         title = stringResource(R.string.add_day),
+        allowDismiss = !isSaving,
         onDismissRequest = onDismiss,
         onDismissFinished = onDismissFinished,
         progressiveBlur = true,
@@ -246,11 +271,12 @@ internal fun AddDaySheet(
             if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset.toFloat()
             else Float.MAX_VALUE
         },
-        startAction = { DayCloseButton(onDismiss) },
+        startAction = { DayCloseButton(onDismiss, enabled = !isSaving) },
         endAction = {
             DaySheetActionButton(
                 symbol = MiuixIcons.Symbol.Ok,
-                contentDescription = stringResource(R.string.confirm),
+                contentDescription = stringResource(if (isSaving) R.string.saving_day else R.string.confirm),
+                enabled = !isSaving && saveState != DaySaveState.SAVED,
                 onClick = {
                     val message = when {
                         name.text.toString().trim().isEmpty() -> nameRequired
@@ -259,7 +285,21 @@ internal fun AddDaySheet(
                         else -> null
                     }
                     if (message == null) {
-                        onConfirm()
+                        onConfirm(DayDraft(
+                            name = name.text.toString().trim(),
+                            targetEpochDay = requireNotNull(targetDate),
+                            isLunar = lunar,
+                            repeatRule = DayRepeat.entries[repeat],
+                            customCycleDays = customCycle.text.toString().trim().toIntOrNull().takeIf { repeat == 5 },
+                            pinned = pinned,
+                            hideYear = hideYear && birthday,
+                            emoji = emoji,
+                            includeStartDay = includeStartDay,
+                            reminderLeadDays = when (reminder) { 1 -> 1; 2 -> 7; else -> 0 },
+                            reminderMinutes = reminderMinutes,
+                            preciseTime = preciseTime,
+                            color = eventColor,
+                        ))
                     } else {
                         scope.launch {
                             snackbar.newestSnackbarData()?.dismiss()

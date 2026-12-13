@@ -12,7 +12,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            DujiApp(onOpenSettings = { startActivity(Intent(this, SettingsActivity::class.java)) })
+            DujiApp(
+                container = (application as DujiApplication).container,
+                onOpenSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
+            )
         }
     }
 }

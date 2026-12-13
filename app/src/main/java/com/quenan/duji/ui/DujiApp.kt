@@ -1,11 +1,19 @@
 package com.quenan.duji.ui
 
 import androidx.compose.runtime.Composable
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.quenan.duji.data.AppContainer
 
 @Composable
-fun DujiApp(onOpenSettings: () -> Unit) {
-    MiuixTheme {
-        MainPage(onOpenSettings = onOpenSettings)
+internal fun DujiApp(container: AppContainer, onOpenSettings: () -> Unit) {
+    val factory = remember(container) {
+        viewModelFactory { initializer { DayViewModel(container.days, container.dayTime) } }
+    }
+    val viewModel: DayViewModel = viewModel(factory = factory)
+    DujiTheme(container.settings) {
+        MainPage(onOpenSettings = onOpenSettings, viewModel = viewModel)
     }
 }

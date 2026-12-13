@@ -5,14 +5,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.quenan.duji.ui.SettingsPage
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import com.quenan.duji.ui.DujiTheme
 
 class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MiuixTheme {
+            DujiTheme((application as DujiApplication).container.settings) {
                 SettingsPage(onBack = ::finish)
             }
         }

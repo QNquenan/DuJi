@@ -1,4 +1,4 @@
-package com.quenan.duji.ui
+package com.quenan.duji.calendar
 
 import android.icu.util.Calendar
 import android.icu.util.ChineseCalendar
@@ -43,7 +43,11 @@ internal object DayCalendar {
         )
     }
 
-    fun months(year: Int): List<LunarMonth> = monthCache.getOrPut(year) {
+    fun months(year: Int): List<LunarMonth> = monthsOfYear(year).filter {
+        it.start <= maximum && it.start.plusDays(it.dayCount - 1L) >= minimum
+    }
+
+    fun monthsOfYear(year: Int): List<LunarMonth> = monthCache.getOrPut(year) {
         val calendar = newCalendar().apply {
             clear()
             set(Calendar.EXTENDED_YEAR, year + yearOffset)
@@ -56,14 +60,12 @@ internal object DayCalendar {
             while (calendar.get(Calendar.EXTENDED_YEAR) - yearOffset == year) {
                 val start = Instant.ofEpochMilli(calendar.timeInMillis).atOffset(zone).toLocalDate()
                 val count = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                if (start <= maximum && start.plusDays(count - 1L) >= minimum) {
-                    add(LunarMonth(
-                        month = calendar.get(Calendar.MONTH) + 1,
-                        leap = calendar.get(Calendar.IS_LEAP_MONTH) == 1,
-                        start = start,
-                        dayCount = count,
-                    ))
-                }
+                add(LunarMonth(
+                    month = calendar.get(Calendar.MONTH) + 1,
+                    leap = calendar.get(Calendar.IS_LEAP_MONTH) == 1,
+                    start = start,
+                    dayCount = count,
+                ))
                 calendar.add(Calendar.MONTH, 1)
             }
         }

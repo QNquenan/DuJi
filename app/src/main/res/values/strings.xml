@@ -61,6 +61,16 @@
     <string name="target_date_required">Select a target date</string>
     <string name="custom_cycle_required">Enter a repeat interval greater than 0 in whole days</string>
     <string name="event_created">Created successfully</string>
+    <string name="saving_day">Saving…</string>
+    <string name="day_save_failed">Could not save. Your input is still here. Please retry.</string>
+    <string name="loading_days">Loading dates…</string>
+    <string name="day_read_failed">Could not load dates. Please retry.</string>
+    <string name="retry">Retry</string>
+    <string name="day_today">Today</string>
+    <string name="day_elapsed">Elapsed</string>
+    <string name="day_remaining">Remaining</string>
+    <string name="day_count">%1$d days</string>
+    <string name="day_precise_count">%1$dd %2$02d:%3$02d:%4$02d</string>
     <string-array name="repeat_options">
         <item>Never</item>
         <item>Weekly</item>
