@@ -73,6 +73,7 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
     val scope = rememberCoroutineScope()
     val navigation = remember(pagerState, scope) { MainPagerNavigation(pagerState, scope) }
     val backdrop = rememberBlurBackdrop()
+    var daySearchExpanded by rememberSaveable { mutableStateOf(false) }
     var addSheetMounted by rememberSaveable { mutableStateOf(false) }
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var creationConfirmed by rememberSaveable { mutableStateOf(false) }
@@ -127,31 +128,33 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.padding(horizontal = 12.dp)) },
         bottomBar = {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                GlassNavigationBar(
-                    items = navigationItems,
-                    selectedIndex = navigation.selectedPage,
-                    onSelect = navigation::animateToPage,
-                    backdrop = backdrop,
-                    modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp),
-                    trailingAction = if (navigation.selectedPage == MainTab.ThoseDays.ordinal) {
-                        {
-                            GlassFloatingActionButton(
-                                onClick = onAddDay,
-                                backdrop = backdrop,
-                                size = 54.dp,
-                                fill = MiuixTheme.colorScheme.primary.copy(alpha = 0.85f),
-                            ) {
-                                Icon(
-                                    imageVector = MiuixIcons.Symbol.Add.toImageVector(),
-                                    contentDescription = stringResource(R.string.add_day),
-                                    tint = MiuixTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(28.dp),
-                                )
+            if (!daySearchExpanded) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    GlassNavigationBar(
+                        items = navigationItems,
+                        selectedIndex = navigation.selectedPage,
+                        onSelect = navigation::animateToPage,
+                        backdrop = backdrop,
+                        modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp),
+                        trailingAction = if (navigation.selectedPage == MainTab.ThoseDays.ordinal) {
+                            {
+                                GlassFloatingActionButton(
+                                    onClick = onAddDay,
+                                    backdrop = backdrop,
+                                    size = 54.dp,
+                                    fill = MiuixTheme.colorScheme.primary.copy(alpha = 0.85f),
+                                ) {
+                                    Icon(
+                                        imageVector = MiuixIcons.Symbol.Add.toImageVector(),
+                                        contentDescription = stringResource(R.string.add_day),
+                                        tint = MiuixTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.size(28.dp),
+                                    )
+                                }
                             }
-                        }
-                    } else null,
-                )
+                        } else null,
+                    )
+                }
             }
         },
     ) { contentPadding ->
@@ -177,7 +180,7 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
             modifier = Modifier
                 .fillMaxSize()
                 .pageBackdrop(backdrop)
-                .pagerGestureOverride(pagerState, flingBehavior),
+                .then(if (!daySearchExpanded) Modifier.pagerGestureOverride(pagerState, flingBehavior) else Modifier),
             userScrollEnabled = false,
             pageNestedScrollConnection = PagerGestureNestedScrollConnection,
             verticalAlignment = Alignment.Top,
@@ -188,6 +191,22 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
             PageScaffold(
                 title = labels[page],
                 bottomBarPadding = contentPadding,
+                searchLabel = if (page == MainTab.ThoseDays.ordinal) stringResource(R.string.search_days) else null,
+                searchExpanded = page == MainTab.ThoseDays.ordinal && daySearchExpanded,
+                onSearchExpandedChange = { daySearchExpanded = it },
+                searchContent = if (page == MainTab.ThoseDays.ordinal) {
+                    { query, padding, listState, scrollBehavior ->
+                        DaySearchResults(
+                            query = query,
+                            contentPadding = padding,
+                            listState = listState,
+                            scrollBehavior = scrollBehavior,
+                            viewModel = viewModel,
+                            environment = environment,
+                            scheduleError = scheduleError,
+                        )
+                    }
+                } else null,
                 actions = {
                     TopBarIconButton(
                         icon = MiuixIcons.Symbol.Settings,

@@ -12,9 +12,10 @@ internal interface DayDao {
         SELECT id, name, nextOccurrenceEpochDay, isLunar, hideYear, pinned,
                emoji, includeStartDay, preciseTime, color
         FROM day_events
+        WHERE :query = '' OR instr(lower(name), lower(:query)) > 0
         ORDER BY pinned DESC, nextOccurrenceEpochDay ASC, id DESC
     """)
-    fun pagingSource(): PagingSource<Int, DayListItem>
+    fun pagingSource(query: String): PagingSource<Int, DayListItem>
 
     @Query("SELECT * FROM day_events WHERE id = :id")
     suspend fun get(id: Long): DayEvent?

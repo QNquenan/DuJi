@@ -2,6 +2,9 @@
 <resources>
     <string name="app_name">嘟记</string>
     <string name="those_days">那些日子</string>
+    <string name="search_days">搜索日子</string>
+    <string name="days_search_empty">没有找到匹配的日子</string>
+    <string name="days_search_empty_description">试试其他事件名称。</string>
     <string name="people">人物档案</string>
     <string name="check_in">打卡</string>
     <string name="pomodoro">番茄钟</string>

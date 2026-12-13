@@ -2,6 +2,9 @@
 <resources>
     <string name="app_name">duji</string>
     <string name="those_days">Those Days</string>
+    <string name="search_days">Search days</string>
+    <string name="days_search_empty">No matching days</string>
+    <string name="days_search_empty_description">Try another event name.</string>
     <string name="people">People</string>
     <string name="check_in">Check-in</string>
     <string name="pomodoro">Pomodoro</string>

@@ -48,6 +48,7 @@ internal fun LazyListScope.dayList(
     scheduleError: Boolean,
     onAddDay: () -> Unit,
     onRetrySchedule: () -> Unit,
+    searchResult: Boolean = false,
 ) {
     val loadError = days.loadState.refresh is LoadState.Error
     if (loadError || scheduleError) {
@@ -70,11 +71,11 @@ internal fun LazyListScope.dayList(
             }
         } else {
             emptyState(
-                title = R.string.those_days_empty,
-                description = R.string.those_days_empty_description,
+                title = if (searchResult) R.string.days_search_empty else R.string.those_days_empty,
+                description = if (searchResult) R.string.days_search_empty_description else R.string.those_days_empty_description,
                 icon = MiuixIcons.Symbol.Years,
-                actionLabel = R.string.add_day,
-                onAction = onAddDay,
+                actionLabel = if (searchResult) null else R.string.add_day,
+                onAction = if (searchResult) null else onAddDay,
             )
         }
     } else if (days.itemCount > 0) {
@@ -135,7 +136,7 @@ private fun DayEventCard(summary: DaySummary, environment: DayEnvironment) {
         Row(
             modifier = Modifier.fillMaxWidth()
                 .then(if (gradient != null) Modifier.background(gradient) else Modifier)
-                .padding(horizontal = UiSpacing.cardContent, vertical = UiSpacing.inlineGap),
+                .padding(horizontal = UiSpacing.cardContent, vertical = UiSpacing.dayItemVertical),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             event.emoji?.let {

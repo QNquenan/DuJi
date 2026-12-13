@@ -17,7 +17,7 @@ internal class DayRepository(private val dao: DayDao) {
     private val writes = Mutex()
     private var refreshedFor: LocalDate? = null
 
-    fun observeDays(): Flow<PagingData<DaySummary>> = Pager(
+    fun observeDays(query: String = ""): Flow<PagingData<DaySummary>> = Pager(
         config = PagingConfig(
             pageSize = 50,
             initialLoadSize = 50,
@@ -25,7 +25,7 @@ internal class DayRepository(private val dao: DayDao) {
             enablePlaceholders = false,
             maxSize = 200,
         ),
-        pagingSourceFactory = dao::pagingSource,
+        pagingSourceFactory = { dao.pagingSource(query) },
     ).flow.map { page ->
         page.map { item ->
             withContext(Dispatchers.Default) {
