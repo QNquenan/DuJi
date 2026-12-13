@@ -12,6 +12,11 @@
     <string name="check_in_empty">暂无打卡记录</string>
     <string name="pomodoro_empty">暂无专注记录</string>
     <string name="settings_empty">暂无可配置项</string>
+    <string name="those_days_empty_description">从一个值得记住的日子开始，让期待与回忆都有迹可循。</string>
+    <string name="people_empty_description">把重要的人和关于他们的小事，留在这里。</string>
+    <string name="check_in_empty_description">每一次坚持，都值得被记录。</string>
+    <string name="pomodoro_empty_description">留一段时间，专注于眼前的事。</string>
+    <string name="settings_empty_description">简单开始，按自己的节奏使用嘟记。</string>
     <string name="add_day">添加日子</string>
     <string name="close">关闭</string>
     <string name="confirm">确认</string>
@@ -67,8 +72,9 @@
     <string name="day_read_failed">读取日子失败，请重试</string>
     <string name="retry">重试</string>
     <string name="day_today">今天</string>
-    <string name="day_elapsed">已过</string>
+    <string name="day_elapsed">已经</string>
     <string name="day_remaining">还有</string>
+    <string name="day_unit">天</string>
     <string name="day_count">%1$d 天</string>
     <string name="day_precise_count">%1$d天 %2$02d:%3$02d:%4$02d</string>
     <string-array name="repeat_options">

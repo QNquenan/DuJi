@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -36,12 +34,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
-import top.yukonga.miuix.kmp.basic.Card
+import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
@@ -111,22 +108,7 @@ internal fun PageScaffold(
             contentPadding = contentPadding,
         ) {
             content()
-            item { Spacer(Modifier.height(24.dp).navigationBarsPadding()) }
-        }
-    }
-}
-
-internal fun LazyListScope.emptyStateCard(message: Int) {
-    item { Spacer(Modifier.height(12.dp)) }
-    item {
-        Card(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp),
-            insideMargin = PaddingValues(16.dp),
-        ) {
-            Text(
-                text = stringResource(message),
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-            )
+            item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }
         }
     }
 }

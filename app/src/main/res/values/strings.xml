@@ -12,6 +12,11 @@
     <string name="check_in_empty">No check-ins yet</string>
     <string name="pomodoro_empty">No focus sessions yet</string>
     <string name="settings_empty">No settings available yet</string>
+    <string name="those_days_empty_description">Start with a day worth remembering. Keep your plans and memories close.</string>
+    <string name="people_empty_description">A place for the people who matter and the little things about them.</string>
+    <string name="check_in_empty_description">Every small step deserves to be remembered.</string>
+    <string name="pomodoro_empty_description">Make a little room for what deserves your focus.</string>
+    <string name="settings_empty_description">Keep things simple and make duji part of your day.</string>
     <string name="add_day">Add day</string>
     <string name="close">Close</string>
     <string name="confirm">Confirm</string>
@@ -69,6 +74,7 @@
     <string name="day_today">Today</string>
     <string name="day_elapsed">Elapsed</string>
     <string name="day_remaining">Remaining</string>
+    <string name="day_unit">days</string>
     <string name="day_count">%1$d days</string>
     <string name="day_precise_count">%1$dd %2$02d:%3$02d:%4$02d</string>
     <string-array name="repeat_options">

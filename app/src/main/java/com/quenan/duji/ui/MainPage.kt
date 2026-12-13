@@ -59,11 +59,11 @@ import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
-private enum class MainTab(val title: Int, val emptyMessage: Int, val icon: VariableSymbol) {
-    ThoseDays(R.string.those_days, R.string.those_days_empty, MiuixIcons.Symbol.Years),
-    People(R.string.people, R.string.people_empty, MiuixIcons.Symbol.ContactsBook),
-    CheckIn(R.string.check_in, R.string.check_in_empty, MiuixIcons.Symbol.Ok),
-    Pomodoro(R.string.pomodoro, R.string.pomodoro_empty, MiuixIcons.Symbol.Timer),
+private enum class MainTab(val title: Int, val emptyMessage: Int, val emptyDescription: Int, val icon: VariableSymbol) {
+    ThoseDays(R.string.those_days, R.string.those_days_empty, R.string.those_days_empty_description, MiuixIcons.Symbol.Years),
+    People(R.string.people, R.string.people_empty, R.string.people_empty_description, MiuixIcons.Symbol.ContactsBook),
+    CheckIn(R.string.check_in, R.string.check_in_empty, R.string.check_in_empty_description, MiuixIcons.Symbol.Ok),
+    Pomodoro(R.string.pomodoro, R.string.pomodoro_empty, R.string.pomodoro_empty_description, MiuixIcons.Symbol.Timer),
 }
 
 @Composable
@@ -76,6 +76,12 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
     var addSheetMounted by rememberSaveable { mutableStateOf(false) }
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var creationConfirmed by rememberSaveable { mutableStateOf(false) }
+    val onAddDay: () -> Unit = {
+        viewModel.resetSaveState()
+        creationConfirmed = false
+        addSheetMounted = true
+        showAddSheet = true
+    }
     val snackbar = remember { SnackbarHostState() }
     val successMessage = stringResource(R.string.event_created)
     val days = viewModel.days.collectAsLazyPagingItems()
@@ -131,12 +137,7 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
                     trailingAction = if (navigation.selectedPage == MainTab.ThoseDays.ordinal) {
                         {
                             GlassFloatingActionButton(
-                                onClick = {
-                                    viewModel.resetSaveState()
-                                    creationConfirmed = false
-                                    addSheetMounted = true
-                                    showAddSheet = true
-                                },
+                                onClick = onAddDay,
                                 backdrop = backdrop,
                                 size = 54.dp,
                                 fill = MiuixTheme.colorScheme.primary.copy(alpha = 0.85f),
@@ -200,11 +201,15 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
                         days = days,
                         environment = environment,
                         scheduleError = scheduleError,
-                        active = pagerState.currentPage == MainTab.ThoseDays.ordinal,
+                        onAddDay = onAddDay,
                         onRetrySchedule = viewModel::refresh,
                     )
                 } else {
-                    emptyStateCard(tabs[page].emptyMessage)
+                    emptyState(
+                        title = tabs[page].emptyMessage,
+                        description = tabs[page].emptyDescription,
+                        icon = tabs[page].icon,
+                    )
                 }
             }
         }
