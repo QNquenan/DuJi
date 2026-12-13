@@ -1,5 +1,6 @@
 package com.quenan.duji.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,25 +14,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayEnvironment
 import com.quenan.duji.data.day.DaySummary
-import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.abs
 import top.yukonga.miuix.kmp.basic.Card
@@ -40,7 +40,6 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Years
-import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal fun LazyListScope.dayList(
@@ -117,18 +116,32 @@ private fun DayEventCard(summary: DaySummary, environment: DayEnvironment) {
     val event = summary.event
     val difference = event.nextOccurrenceEpochDay - environment.today.toEpochDay()
     val count = abs(difference) + if (event.includeStartDay) 1 else 0
-    val background = event.color?.let { Color(it).compositeOver(MiuixTheme.colorScheme.surfaceContainer) }
-        ?: MiuixTheme.colorScheme.primary
+    val textStyle = MiuixTheme.textStyles.main
+    val gradient = remember(event.color) {
+        event.color?.let {
+            val color = Color(it)
+            Brush.horizontalGradient(
+                0f to color.copy(alpha = 0f),
+                0.35f to color.copy(alpha = 0f),
+                1f to color.copy(alpha = color.alpha * 0.24f),
+            )
+        }
+    }
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
             .padding(bottom = UiSpacing.cardGap).semantics(mergeDescendants = true) {},
-        insideMargin = PaddingValues(horizontal = UiSpacing.cardContent, vertical = UiSpacing.itemGap),
+        insideMargin = PaddingValues(0.dp),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .then(if (gradient != null) Modifier.background(gradient) else Modifier)
+                .padding(horizontal = UiSpacing.cardContent, vertical = UiSpacing.inlineGap),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             event.emoji?.let {
                 Text(
                     text = it,
-                    fontSize = 28.sp,
+                    style = textStyle,
                     maxLines = 1,
                     modifier = Modifier.padding(end = UiSpacing.itemGap),
                 )
@@ -140,7 +153,7 @@ private fun DayEventCard(summary: DaySummary, environment: DayEnvironment) {
                 Text(
                     text = event.name,
                     modifier = Modifier.weight(1f, fill = false),
-                    style = MiuixTheme.textStyles.main,
+                    style = textStyle,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -148,48 +161,40 @@ private fun DayEventCard(summary: DaySummary, environment: DayEnvironment) {
                 Text(
                     text = stringResource(if (difference < 0) R.string.day_elapsed else R.string.day_remaining),
                     modifier = Modifier.padding(start = UiSpacing.compactGap),
-                    style = MiuixTheme.textStyles.body2,
+                    style = textStyle,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     maxLines = 1,
                     softWrap = false,
                 )
             }
-            DayCountBadge(count, background)
+            DayCount(count, textStyle)
         }
     }
 }
 
 @Composable
-private fun DayCountBadge(count: Long, background: Color) {
-    val contentColor = StatusColors.eventContent(background)
-    val numberStyle = MiuixTheme.textStyles.title3.copy(
+private fun DayCount(count: Long, textStyle: TextStyle) {
+    val numberStyle = textStyle.copy(
         fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 24.sp,
         fontFeatureSettings = "tnum",
     )
     val textMeasurer = rememberTextMeasurer()
     val numberWidth = remember(textMeasurer, numberStyle) {
         textMeasurer.measure("00000", style = numberStyle, maxLines = 1).size.width
     }
-    Row(
-        modifier = Modifier.squircleBackground(background, 12.dp)
-            .padding(horizontal = UiSpacing.inlineGap, vertical = UiSpacing.itemGap),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = count.toString(),
             modifier = Modifier.width(with(LocalDensity.current) { numberWidth.toDp() }),
             style = numberStyle,
-            color = contentColor,
             textAlign = TextAlign.Center,
             maxLines = 1,
             softWrap = false,
         )
         Text(
             text = stringResource(R.string.day_unit),
-            style = MiuixTheme.textStyles.body2,
-            color = contentColor,
+            style = textStyle,
             maxLines = 1,
             softWrap = false,
         )
