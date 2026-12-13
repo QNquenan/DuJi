@@ -4,16 +4,62 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.quenan.duji.data.day.DayDao
 import com.quenan.duji.data.day.DayEvent
 
-@Database(entities = [DayEvent::class], version = 1, exportSchema = true)
+@Database(entities = [DayEvent::class], version = 2, exportSchema = true)
 internal abstract class DujiDatabase : RoomDatabase() {
     abstract fun dayDao(): DayDao
 
     companion object {
+        private val migration1To2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `day_events` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `nextOccurrenceEpochDay` INTEGER NOT NULL,
+                        `calculatedForEpochDay` INTEGER NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `targetEpochDay` INTEGER NOT NULL,
+                        `isLunar` INTEGER NOT NULL,
+                        `repeatRule` TEXT NOT NULL,
+                        `customCycleDays` INTEGER,
+                        `pinned` INTEGER NOT NULL,
+                        `hideYear` INTEGER NOT NULL,
+                        `emoji` TEXT,
+                        `includeStartDay` INTEGER NOT NULL,
+                        `reminderLeadDays` INTEGER NOT NULL,
+                        `reminderMinutes` INTEGER NOT NULL,
+                        `preciseTime` INTEGER NOT NULL,
+                        `color` INTEGER,
+                        `lunar_year` INTEGER,
+                        `lunar_month` INTEGER,
+                        `lunar_leap` INTEGER,
+                        `lunar_day` INTEGER
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE INDEX IF NOT EXISTS `index_day_events_pinned_nextOccurrenceEpochDay_id`
+                    ON `day_events` (`pinned` DESC, `nextOccurrenceEpochDay` ASC, `id` DESC)
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE INDEX IF NOT EXISTS `index_day_events_nextOccurrenceEpochDay`
+                    ON `day_events` (`nextOccurrenceEpochDay`)
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE INDEX IF NOT EXISTS `index_day_events_calculatedForEpochDay`
+                    ON `day_events` (`calculatedForEpochDay`)
+                """.trimIndent())
+            }
+        }
+
         fun create(context: Context): DujiDatabase =
             Room.databaseBuilder(context.applicationContext, DujiDatabase::class.java, "duji.db")
+                .addMigrations(migration1To2)
                 .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
                 .build()
     }
