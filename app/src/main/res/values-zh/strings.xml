@@ -12,4 +12,78 @@
     <string name="check_in_empty">暂无打卡记录</string>
     <string name="pomodoro_empty">暂无专注记录</string>
     <string name="settings_empty">暂无可配置项</string>
+    <string name="add_day">添加日子</string>
+    <string name="close">关闭</string>
+    <string name="confirm">确认</string>
+    <string name="cancel">取消</string>
+    <string name="apply">应用</string>
+    <string name="event_name">事件名称</string>
+    <string name="required">必填</string>
+    <string name="pin_event">置顶</string>
+    <string name="repeat">重复</string>
+    <string name="custom_cycle">重复周期</string>
+    <string name="custom_cycle_hint">每 N 天</string>
+    <string name="target_date">目标日期</string>
+    <string name="please_select">请选择</string>
+    <string name="solar_calendar">公历</string>
+    <string name="lunar_calendar">农历</string>
+    <string name="hide_year">隐藏年份</string>
+    <string name="loading_dates">正在加载日期…</string>
+    <string name="picker_year">%1$d年</string>
+    <string name="picker_month">%1$d月</string>
+    <string name="picker_day">%1$d日</string>
+    <string name="leap_month">闰%1$s</string>
+    <string name="solar_full_date">%1$d年%2$d月%3$d日</string>
+    <string name="solar_month_day">%1$d月%2$d日</string>
+    <string name="lunar_full_date">农历 %1$d年%2$s%3$s</string>
+    <string name="lunar_month_day">农历 %1$s%2$s</string>
+    <string name="event_icon">事件图标</string>
+    <string name="select_event_icon">选择事件图标</string>
+    <string name="remove_icon">去除图标</string>
+    <string name="custom_emoji">自定义 emoji</string>
+    <string name="not_set">未设置</string>
+    <string name="emoji_celebrations">庆祝</string>
+    <string name="emoji_people">人物</string>
+    <string name="emoji_emotions">情感</string>
+    <string name="emoji_work_study">学习工作</string>
+    <string name="emoji_life">生活</string>
+    <string name="emoji_travel_nature">旅行自然</string>
+    <string name="include_start_day">起始日 +1 天</string>
+    <string name="advance_reminder">提前提醒</string>
+    <string name="reminder_time">提醒时间</string>
+    <string name="show_precise_time">显示精确时间</string>
+    <string name="event_color">事件颜色</string>
+    <string name="no_color">取消颜色</string>
+    <string name="color_selected">已选择</string>
+    <string name="preset_color">预设颜色 %1$d</string>
+    <string name="event_name_required">请输入事件名称</string>
+    <string name="target_date_required">请选择目标日期</string>
+    <string name="custom_cycle_required">请输入大于 0 的整数重复周期</string>
+    <string name="event_created">创建成功</string>
+    <string-array name="repeat_options">
+        <item>不重复</item>
+        <item>每周</item>
+        <item>每月</item>
+        <item>每年</item>
+        <item>生日</item>
+        <item>自定义</item>
+    </string-array>
+    <string-array name="reminder_options">
+        <item>当天</item>
+        <item>提前 1 天</item>
+        <item>提前 7 天</item>
+    </string-array>
+    <string-array name="lunar_month_names">
+        <item>正月</item><item>二月</item><item>三月</item><item>四月</item>
+        <item>五月</item><item>六月</item><item>七月</item><item>八月</item>
+        <item>九月</item><item>十月</item><item>冬月</item><item>腊月</item>
+    </string-array>
+    <string-array name="lunar_day_names">
+        <item>初一</item><item>初二</item><item>初三</item><item>初四</item><item>初五</item>
+        <item>初六</item><item>初七</item><item>初八</item><item>初九</item><item>初十</item>
+        <item>十一</item><item>十二</item><item>十三</item><item>十四</item><item>十五</item>
+        <item>十六</item><item>十七</item><item>十八</item><item>十九</item><item>二十</item>
+        <item>廿一</item><item>廿二</item><item>廿三</item><item>廿四</item><item>廿五</item>
+        <item>廿六</item><item>廿七</item><item>廿八</item><item>廿九</item><item>三十</item>
+    </string-array>
 </resources>

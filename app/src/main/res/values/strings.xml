@@ -12,4 +12,78 @@
     <string name="check_in_empty">No check-ins yet</string>
     <string name="pomodoro_empty">No focus sessions yet</string>
     <string name="settings_empty">No settings available yet</string>
+    <string name="add_day">Add day</string>
+    <string name="close">Close</string>
+    <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
+    <string name="apply">Apply</string>
+    <string name="event_name">Event name</string>
+    <string name="required">Required</string>
+    <string name="pin_event">Pin event</string>
+    <string name="repeat">Repeat</string>
+    <string name="custom_cycle">Repeat interval</string>
+    <string name="custom_cycle_hint">Every N days</string>
+    <string name="target_date">Target date</string>
+    <string name="please_select">Select a date</string>
+    <string name="solar_calendar">Gregorian</string>
+    <string name="lunar_calendar">Lunar</string>
+    <string name="hide_year">Hide year</string>
+    <string name="loading_dates">Loading dates…</string>
+    <string name="picker_year">%1$d</string>
+    <string name="picker_month">%1$d</string>
+    <string name="picker_day">%1$d</string>
+    <string name="leap_month">Leap %1$s</string>
+    <string name="solar_full_date">%2$d/%3$d/%1$d</string>
+    <string name="solar_month_day">%1$d/%2$d</string>
+    <string name="lunar_full_date">Lunar %1$d · %2$s %3$s</string>
+    <string name="lunar_month_day">Lunar %1$s %2$s</string>
+    <string name="event_icon">Event icon</string>
+    <string name="select_event_icon">Select event icon</string>
+    <string name="remove_icon">Remove icon</string>
+    <string name="custom_emoji">Custom emoji</string>
+    <string name="not_set">Not set</string>
+    <string name="emoji_celebrations">Celebrations</string>
+    <string name="emoji_people">People</string>
+    <string name="emoji_emotions">Emotions</string>
+    <string name="emoji_work_study">Work and study</string>
+    <string name="emoji_life">Everyday life</string>
+    <string name="emoji_travel_nature">Travel and nature</string>
+    <string name="include_start_day">Include start day (+1)</string>
+    <string name="advance_reminder">Advance reminder</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="show_precise_time">Show precise time</string>
+    <string name="event_color">Event color</string>
+    <string name="no_color">Clear color</string>
+    <string name="color_selected">Selected</string>
+    <string name="preset_color">Preset color %1$d</string>
+    <string name="event_name_required">Enter an event name</string>
+    <string name="target_date_required">Select a target date</string>
+    <string name="custom_cycle_required">Enter a repeat interval greater than 0 in whole days</string>
+    <string name="event_created">Created successfully</string>
+    <string-array name="repeat_options">
+        <item>Never</item>
+        <item>Weekly</item>
+        <item>Monthly</item>
+        <item>Yearly</item>
+        <item>Birthday</item>
+        <item>Custom</item>
+    </string-array>
+    <string-array name="reminder_options">
+        <item>On the day</item>
+        <item>1 day before</item>
+        <item>7 days before</item>
+    </string-array>
+    <string-array name="lunar_month_names">
+        <item>Month 1</item><item>Month 2</item><item>Month 3</item><item>Month 4</item>
+        <item>Month 5</item><item>Month 6</item><item>Month 7</item><item>Month 8</item>
+        <item>Month 9</item><item>Month 10</item><item>Month 11</item><item>Month 12</item>
+    </string-array>
+    <string-array name="lunar_day_names">
+        <item>1</item><item>2</item><item>3</item><item>4</item><item>5</item>
+        <item>6</item><item>7</item><item>8</item><item>9</item><item>10</item>
+        <item>11</item><item>12</item><item>13</item><item>14</item><item>15</item>
+        <item>16</item><item>17</item><item>18</item><item>19</item><item>20</item>
+        <item>21</item><item>22</item><item>23</item><item>24</item><item>25</item>
+        <item>26</item><item>27</item><item>28</item><item>29</item><item>30</item>
+    </string-array>
 </resources>

@@ -1,0 +1,294 @@
+package com.quenan.duji.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import com.quenan.duji.R
+import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.SnackbarHost
+import top.yukonga.miuix.kmp.basic.SnackbarHostState
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassBottomSheet
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.squircle.squircleBackground
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+
+@Composable
+internal fun AddDaySheet(
+    show: Boolean,
+    backdrop: Backdrop?,
+    onDismiss: () -> Unit,
+    onDismissFinished: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    val name = rememberTextFieldState()
+    val customCycle = rememberTextFieldState()
+    var pinned by rememberSaveable { mutableStateOf(false) }
+    var repeat by rememberSaveable { mutableIntStateOf(0) }
+    var targetDate by rememberSaveable { mutableStateOf<Long?>(null) }
+    var lunar by rememberSaveable { mutableStateOf(false) }
+    var hideYear by rememberSaveable { mutableStateOf(false) }
+    var emoji by rememberSaveable { mutableStateOf<String?>(null) }
+    var includeStartDay by rememberSaveable { mutableStateOf(false) }
+    var reminder by rememberSaveable { mutableIntStateOf(0) }
+    var reminderMinutes by rememberSaveable { mutableIntStateOf(9 * 60) }
+    var preciseTime by rememberSaveable { mutableStateOf(false) }
+    var eventColor by rememberSaveable { mutableStateOf<Int?>(null) }
+    var overlay by rememberSaveable { mutableIntStateOf(0) }
+    var overlayVisible by rememberSaveable { mutableStateOf(false) }
+    val formBackdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val repeatOptions = stringArrayResource(R.array.repeat_options).toList()
+    val reminderOptions = stringArrayResource(R.array.reminder_options).toList()
+    val nameRequired = stringResource(R.string.event_name_required)
+    val dateRequired = stringResource(R.string.target_date_required)
+    val cycleRequired = stringResource(R.string.custom_cycle_required)
+    val birthday = repeat == 4
+
+    fun openOverlay(value: Int) {
+        overlay = value
+        overlayVisible = true
+    }
+
+    GlassBottomSheet(
+        show = show,
+        backdrop = backdrop,
+        title = stringResource(R.string.add_day),
+        onDismissRequest = onDismiss,
+        onDismissFinished = onDismissFinished,
+        insideMargin = DpSize(0.dp, 12.dp),
+        startAction = { DayCloseButton(onDismiss) },
+        endAction = {
+            GlassIconButton(onClick = {
+                val message = when {
+                    name.text.toString().trim().isEmpty() -> nameRequired
+                    targetDate == null -> dateRequired
+                    repeat == 5 && (customCycle.text.toString().trim().toIntOrNull() ?: 0) <= 0 -> cycleRequired
+                    else -> null
+                }
+                if (message == null) {
+                    onConfirm()
+                } else {
+                    scope.launch {
+                        snackbar.newestSnackbarData()?.dismiss()
+                        snackbar.showSnackbar(message)
+                    }
+                }
+            }) {
+                Icon(
+                    imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
+                    contentDescription = stringResource(R.string.confirm),
+                    tint = MiuixTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+        },
+    ) { padding ->
+        Box(
+            modifier = Modifier.fillMaxWidth()
+                .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.8f).dp),
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth()
+                    .pageBackdrop(formBackdrop)
+                    .horizontalCutoutPadding()
+                    .scrollEndHaptic().overScrollVertical(),
+                contentPadding = padding,
+            ) {
+                item { Spacer(Modifier.height(12.dp)) }
+                dayCardGroup("name", listOf(
+                    DayCardItem("input") {
+                        DayInputRow(stringResource(R.string.event_name), name, stringResource(R.string.required))
+                    },
+                ))
+                dayCardGroup("repeat", buildList {
+                    add(DayCardItem("pin") {
+                        SwitchPreference(
+                            checked = pinned,
+                            onCheckedChange = { pinned = it },
+                            title = stringResource(R.string.pin_event),
+                        )
+                    })
+                    add(DayCardItem("cycle") {
+                        GlassDropdownPreference(
+                            items = repeatOptions,
+                            selectedIndex = repeat,
+                            onSelectedIndexChange = { repeat = it },
+                            title = stringResource(R.string.repeat),
+                            backdrop = formBackdrop,
+                        )
+                    })
+                    if (repeat == 5) {
+                        add(DayCardItem("custom") {
+                            DayInputRow(
+                                title = stringResource(R.string.custom_cycle),
+                                state = customCycle,
+                                label = stringResource(R.string.custom_cycle_hint),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            )
+                        })
+                    }
+                })
+                dayCardGroup("date", listOf(
+                    DayCardItem("target") {
+                        DayValueRow(
+                            title = stringResource(R.string.target_date),
+                            value = dayDateLabel(targetDate, lunar, hideYear && birthday),
+                            onClick = { openOverlay(1) },
+                        )
+                    },
+                ))
+                dayCardGroup("icon", listOf(
+                    DayCardItem("emoji") {
+                        DayValueRow(
+                            title = stringResource(R.string.event_icon),
+                            value = emoji ?: stringResource(R.string.not_set),
+                            onClick = { openOverlay(2) },
+                        )
+                    },
+                ))
+                dayCardGroup("options", listOf(
+                    DayCardItem("start_day") {
+                        SwitchPreference(
+                            checked = includeStartDay,
+                            onCheckedChange = { includeStartDay = it },
+                            title = stringResource(R.string.include_start_day),
+                        )
+                    },
+                    DayCardItem("reminder") {
+                        GlassDropdownPreference(
+                            items = reminderOptions,
+                            selectedIndex = reminder,
+                            onSelectedIndexChange = { reminder = it },
+                            title = stringResource(R.string.advance_reminder),
+                            backdrop = formBackdrop,
+                        )
+                    },
+                    DayCardItem("time") {
+                        DayValueRow(
+                            title = stringResource(R.string.reminder_time),
+                            value = "${(reminderMinutes / 60).toString().padStart(2, '0')}:${(reminderMinutes % 60).toString().padStart(2, '0')}",
+                            onClick = { openOverlay(3) },
+                        )
+                    },
+                    DayCardItem("precision") {
+                        SwitchPreference(
+                            checked = preciseTime,
+                            onCheckedChange = { preciseTime = it },
+                            title = stringResource(R.string.show_precise_time),
+                        )
+                    },
+                    DayCardItem("color") {
+                        DayValueRow(
+                            title = stringResource(R.string.event_color),
+                            value = stringResource(if (eventColor == null) R.string.not_set else R.string.color_selected),
+                            onClick = { openOverlay(4) },
+                            preview = {
+                                eventColor?.let {
+                                    Box(
+                                        Modifier.padding(end = 8.dp).size(20.dp)
+                                            .squircleBackground(Color(it), 10.dp),
+                                    )
+                                }
+                            },
+                        )
+                    },
+                ))
+                item { Spacer(Modifier.height(24.dp).navigationBarsPadding()) }
+            }
+            SnackbarHost(
+                state = snackbar,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp).navigationBarsPadding(),
+            )
+        }
+    }
+
+    val dismissOverlay = { overlayVisible = false }
+    val finishOverlay = { overlay = 0 }
+    when (overlay) {
+        1 -> DayDatePicker(
+            show = show && overlayVisible,
+            backdrop = formBackdrop,
+            initialDate = targetDate,
+            initialLunar = lunar,
+            initialHideYear = hideYear,
+            birthday = birthday,
+            onDismiss = dismissOverlay,
+            onDismissFinished = finishOverlay,
+            onConfirm = { date, isLunar, hidden ->
+                targetDate = date
+                lunar = isLunar
+                hideYear = hidden
+                overlayVisible = false
+            },
+        )
+        2 -> DayEmojiPicker(
+            show = show && overlayVisible,
+            backdrop = formBackdrop,
+            currentEmoji = emoji,
+            onDismiss = dismissOverlay,
+            onDismissFinished = finishOverlay,
+            onSelect = {
+                emoji = it
+                overlayVisible = false
+            },
+        )
+        3 -> DayTimePicker(
+            show = show && overlayVisible,
+            backdrop = formBackdrop,
+            initialMinutes = reminderMinutes,
+            onDismiss = dismissOverlay,
+            onDismissFinished = finishOverlay,
+            onConfirm = {
+                reminderMinutes = it
+                overlayVisible = false
+            },
+        )
+        4 -> DayColorPicker(
+            show = show && overlayVisible,
+            backdrop = formBackdrop,
+            initialColor = eventColor,
+            onDismiss = dismissOverlay,
+            onDismissFinished = finishOverlay,
+            onConfirm = {
+                eventColor = it
+                overlayVisible = false
+            },
+        )
+    }
+}

@@ -197,6 +197,6 @@ private fun AdaptiveTopAppBar(
 }
 
 @Composable
-private fun Modifier.horizontalCutoutPadding(): Modifier = windowInsetsPadding(
+internal fun Modifier.horizontalCutoutPadding(): Modifier = windowInsetsPadding(
     WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal),
 )
