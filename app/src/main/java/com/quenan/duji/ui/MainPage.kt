@@ -98,7 +98,7 @@ internal fun MainPage(onOpenSettings: () -> Unit) {
             pageNestedScrollConnection = PagerGestureNestedScrollConnection,
             verticalAlignment = Alignment.Top,
             flingBehavior = flingBehavior,
-            beyondViewportPageCount = 1,
+            beyondViewportPageCount = tabs.lastIndex,
             key = { tabs[it].name },
         ) { page ->
             PageScaffold(
