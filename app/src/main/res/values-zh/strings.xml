@@ -27,7 +27,7 @@
     <string name="pin_event">置顶</string>
     <string name="repeat">重复</string>
     <string name="custom_cycle">重复周期</string>
-    <string name="custom_cycle_hint">每 N 天</string>
+    <string name="custom_cycle_hint">必填，每 N 天</string>
     <string name="target_date">目标日期</string>
     <string name="please_select">请选择</string>
     <string name="solar_calendar">公历</string>
@@ -84,6 +84,15 @@
         <item>每年</item>
         <item>生日</item>
         <item>自定义</item>
+    </string-array>
+    <string-array name="weekday_names">
+        <item>周一</item>
+        <item>周二</item>
+        <item>周三</item>
+        <item>周四</item>
+        <item>周五</item>
+        <item>周六</item>
+        <item>周日</item>
     </string-array>
     <string-array name="reminder_options">
         <item>当天</item>

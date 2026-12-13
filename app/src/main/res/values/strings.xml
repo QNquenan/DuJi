@@ -27,7 +27,7 @@
     <string name="pin_event">Pin event</string>
     <string name="repeat">Repeat</string>
     <string name="custom_cycle">Repeat interval</string>
-    <string name="custom_cycle_hint">Every N days</string>
+    <string name="custom_cycle_hint">Required, every N days</string>
     <string name="target_date">Target date</string>
     <string name="please_select">Select a date</string>
     <string name="solar_calendar">Gregorian</string>
@@ -84,6 +84,15 @@
         <item>Yearly</item>
         <item>Birthday</item>
         <item>Custom</item>
+    </string-array>
+    <string-array name="weekday_names">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
     </string-array>
     <string-array name="reminder_options">
         <item>On the day</item>

@@ -194,7 +194,9 @@ private fun DayCount(count: Long, textStyle: TextStyle) {
         )
         Text(
             text = stringResource(R.string.day_unit),
-            style = textStyle,
+            modifier = Modifier.padding(start = UiSpacing.compactGap),
+            style = MiuixTheme.textStyles.body1,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             maxLines = 1,
             softWrap = false,
         )

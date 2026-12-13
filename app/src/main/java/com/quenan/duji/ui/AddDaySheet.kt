@@ -37,8 +37,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
+import com.quenan.duji.calendar.DayCalendar
 import com.quenan.duji.data.day.DayDraft
 import com.quenan.duji.data.day.DayRepeat
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
@@ -94,7 +97,11 @@ internal fun AddDaySheet(
     val nameRequired = stringResource(R.string.event_name_required)
     val dateRequired = stringResource(R.string.target_date_required)
     val cycleRequired = stringResource(R.string.custom_cycle_required)
-    val birthday = repeat == 4
+    val repeatRule = DayRepeat.entries[repeat]
+    val birthday = repeatRule == DayRepeat.BIRTHDAY
+    val monthly = repeatRule == DayRepeat.MONTHLY
+    val weekly = repeatRule == DayRepeat.WEEKLY
+    val custom = repeatRule == DayRepeat.CUSTOM
     val isSaving = saveState == DaySaveState.SAVING
     val saveFailed = stringResource(R.string.day_save_failed)
     LaunchedEffect(saveState, show) {
@@ -159,7 +166,7 @@ internal fun AddDaySheet(
                                 onExpandedChange = { dropdownExpanded = it },
                             )
                         })
-                        if (repeat == 5) {
+                        if (custom) {
                             add(DayCardItem("custom") {
                                 DayInputRow(
                                     title = stringResource(R.string.custom_cycle),
@@ -171,16 +178,18 @@ internal fun AddDaySheet(
                             })
                         }
                     }, revealStartIndex = 1, revealIndex = 1)
-                    dayCardGroup("date", listOf(
-                        DayCardItem("target") {
-                            DayValueRow(
-                                title = stringResource(R.string.target_date),
-                                enabled = !isSaving,
-                                value = dayDateLabel(targetDate, lunar, hideYear && birthday),
-                                onClick = { openOverlay(1) },
-                            )
-                        },
-                    ), revealStartIndex = 4, revealIndex = 2)
+                    if (!custom) {
+                        dayCardGroup("date", listOf(
+                            DayCardItem("target") {
+                                DayValueRow(
+                                    title = stringResource(R.string.target_date),
+                                    enabled = !isSaving,
+                                    value = dayDateLabel(targetDate, lunar, monthly || (hideYear && birthday), weekly),
+                                    onClick = { openOverlay(1) },
+                                )
+                            },
+                        ), revealStartIndex = 4, revealIndex = 2)
+                    }
                     dayCardGroup("icon", listOf(
                         DayCardItem("emoji") {
                             DayValueRow(
@@ -278,21 +287,30 @@ internal fun AddDaySheet(
                 contentDescription = stringResource(if (isSaving) R.string.saving_day else R.string.confirm),
                 enabled = !isSaving && saveState != DaySaveState.SAVED,
                 onClick = {
+                    val interval = customCycle.text.toString().trim().toIntOrNull()
                     val message = when {
                         name.text.toString().trim().isEmpty() -> nameRequired
-                        targetDate == null -> dateRequired
-                        repeat == 5 && (customCycle.text.toString().trim().toIntOrNull() ?: 0) <= 0 -> cycleRequired
+                        custom && (interval ?: 0) <= 0 -> cycleRequired
+                        !custom && targetDate == null -> dateRequired
                         else -> null
                     }
                     if (message == null) {
+                        val today = DayCalendar.clamp(LocalDate.now())
+                        val target = when (repeatRule) {
+                            DayRepeat.CUSTOM -> today.plusDays(requireNotNull(interval).toLong())
+                            DayRepeat.WEEKLY -> today.with(TemporalAdjusters.nextOrSame(
+                                LocalDate.ofEpochDay(requireNotNull(targetDate)).dayOfWeek,
+                            ))
+                            else -> LocalDate.ofEpochDay(requireNotNull(targetDate))
+                        }
                         onConfirm(DayDraft(
                             name = name.text.toString().trim(),
-                            targetEpochDay = requireNotNull(targetDate),
-                            isLunar = lunar,
-                            repeatRule = DayRepeat.entries[repeat],
-                            customCycleDays = customCycle.text.toString().trim().toIntOrNull().takeIf { repeat == 5 },
+                            targetEpochDay = target.toEpochDay(),
+                            isLunar = lunar && !weekly && !custom,
+                            repeatRule = repeatRule,
+                            customCycleDays = interval.takeIf { custom },
                             pinned = pinned,
-                            hideYear = hideYear && birthday,
+                            hideYear = monthly || (hideYear && birthday),
                             emoji = emoji,
                             includeStartDay = includeStartDay,
                             reminderLeadDays = when (reminder) { 1 -> 1; 2 -> 7; else -> 0 },
@@ -338,7 +356,7 @@ internal fun AddDaySheet(
             initialDate = targetDate,
             initialLunar = lunar,
             initialHideYear = hideYear,
-            birthday = birthday,
+            repeatRule = repeatRule,
             onDismiss = dismissOverlay,
             onDismissFinished = finishOverlay,
             onConfirm = { date, isLunar, hidden ->

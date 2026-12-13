@@ -81,7 +81,7 @@ internal class DayRepository(private val dao: DayDao) {
     private fun event(draft: DayDraft, today: LocalDate, now: Long): DayEvent {
         require(draft.name.isNotBlank())
         val target = LocalDate.ofEpochDay(draft.targetEpochDay)
-        require(target in DayCalendar.minimum..DayCalendar.maximum)
+        if (draft.repeatRule != DayRepeat.CUSTOM) require(target in DayCalendar.minimum..DayCalendar.maximum)
         require(draft.reminderMinutes in 0..1439)
         require(draft.reminderLeadDays in setOf(0, 1, 7))
         if (draft.repeatRule == DayRepeat.CUSTOM) require((draft.customCycleDays ?: 0) > 0)
@@ -89,7 +89,8 @@ internal class DayRepository(private val dao: DayDao) {
             name = draft.name.trim(),
             emoji = draft.emoji?.trim()?.takeIf { it.isNotEmpty() },
             customCycleDays = draft.customCycleDays.takeIf { draft.repeatRule == DayRepeat.CUSTOM },
-            hideYear = draft.hideYear && draft.repeatRule == DayRepeat.BIRTHDAY,
+            hideYear = draft.repeatRule == DayRepeat.MONTHLY ||
+                (draft.hideYear && draft.repeatRule == DayRepeat.BIRTHDAY),
         )
         val lunar = if (normalized.isLunar) DayCalendar.lunar(target) else null
         return DayEvent(
