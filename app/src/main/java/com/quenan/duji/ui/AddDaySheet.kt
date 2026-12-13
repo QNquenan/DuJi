@@ -1,7 +1,7 @@
 package com.quenan.duji.ui
 
-import android.os.SystemClock
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,6 +15,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -71,7 +74,10 @@ internal fun AddDaySheet(
     var overlayVisible by rememberSaveable { mutableStateOf(false) }
     val sampleBackground = MiuixTheme.colorScheme.surface
     val formBackdrop = rememberLayerBackdrop(onDrawUnderlay = { drawRect(sampleBackground) })
-    val openedAt = remember { SystemClock.uptimeMillis() }
+    val reveal = rememberDaySheetReveal(show, cardMotion = true)
+    var wasOpened by remember { mutableStateOf(show) }
+    var dropdownExpanded by remember { mutableStateOf(false) }
+    SideEffect { if (show) wasOpened = true }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
@@ -85,6 +91,136 @@ internal fun AddDaySheet(
     fun openOverlay(value: Int) {
         overlay = value
         overlayVisible = true
+    }
+
+    val body: @Composable (PaddingValues) -> Unit = { padding ->
+        CompositionLocalProvider(LocalDaySheetReveal provides if (show || wasOpened) reveal else null) {
+            Box(
+                modifier = Modifier.fillMaxWidth()
+                    .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.8f).dp),
+            ) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxWidth()
+                        .then(if (overlay != 0 || dropdownExpanded) Modifier.pageBackdrop(formBackdrop) else Modifier)
+                        .horizontalCutoutPadding()
+                        .scrollEndHaptic().overScrollVertical(),
+                    contentPadding = padding,
+                ) {
+                    item { Spacer(Modifier.height(12.dp)) }
+                    dayCardGroup("name", listOf(
+                        DayCardItem("input") {
+                            DayInputRow(stringResource(R.string.event_name), name, stringResource(R.string.required))
+                        },
+                    ), revealIndex = 0)
+                    dayCardGroup("repeat", buildList {
+                        add(DayCardItem("pin") {
+                            SwitchPreference(
+                                checked = pinned,
+                                onCheckedChange = { pinned = it },
+                                title = stringResource(R.string.pin_event),
+                            )
+                        })
+                        add(DayCardItem("cycle") {
+                            GlassDropdownPreference(
+                                items = repeatOptions,
+                                selectedIndex = repeat,
+                                onSelectedIndexChange = { repeat = it },
+                                title = stringResource(R.string.repeat),
+                                backdrop = formBackdrop,
+                                onExpandedChange = { dropdownExpanded = it },
+                            )
+                        })
+                        if (repeat == 5) {
+                            add(DayCardItem("custom") {
+                                DayInputRow(
+                                    title = stringResource(R.string.custom_cycle),
+                                    state = customCycle,
+                                    label = stringResource(R.string.custom_cycle_hint),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                )
+                            })
+                        }
+                    }, revealStartIndex = 1, revealIndex = 1)
+                    dayCardGroup("date", listOf(
+                        DayCardItem("target") {
+                            DayValueRow(
+                                title = stringResource(R.string.target_date),
+                                value = dayDateLabel(targetDate, lunar, hideYear && birthday),
+                                onClick = { openOverlay(1) },
+                            )
+                        },
+                    ), revealStartIndex = 4, revealIndex = 2)
+                    dayCardGroup("icon", listOf(
+                        DayCardItem("emoji") {
+                            DayValueRow(
+                                title = stringResource(R.string.event_icon),
+                                value = emoji ?: stringResource(R.string.not_set),
+                                onClick = { openOverlay(2) },
+                            )
+                        },
+                    ), revealStartIndex = 5, revealIndex = 3)
+                    dayCardGroup("options", listOf(
+                        DayCardItem("start_day") {
+                            SwitchPreference(
+                                checked = includeStartDay,
+                                onCheckedChange = { includeStartDay = it },
+                                title = stringResource(R.string.include_start_day),
+                            )
+                        },
+                        DayCardItem("reminder") {
+                            GlassDropdownPreference(
+                                items = reminderOptions,
+                                selectedIndex = reminder,
+                                onSelectedIndexChange = { reminder = it },
+                                title = stringResource(R.string.advance_reminder),
+                                backdrop = formBackdrop,
+                                onExpandedChange = { dropdownExpanded = it },
+                            )
+                        },
+                        DayCardItem("time") {
+                            DayValueRow(
+                                title = stringResource(R.string.reminder_time),
+                                value = "${(reminderMinutes / 60).toString().padStart(2, '0')}:${(reminderMinutes % 60).toString().padStart(2, '0')}",
+                                onClick = { openOverlay(3) },
+                            )
+                        },
+                        DayCardItem("precision") {
+                            SwitchPreference(
+                                checked = preciseTime,
+                                onCheckedChange = { preciseTime = it },
+                                title = stringResource(R.string.show_precise_time),
+                            )
+                        },
+                        DayCardItem("color") {
+                            DayValueRow(
+                                title = stringResource(R.string.event_color),
+                                value = stringResource(if (eventColor == null) R.string.not_set else R.string.color_selected),
+                                onClick = { openOverlay(4) },
+                                preview = {
+                                    eventColor?.let {
+                                        Box(
+                                            Modifier.padding(end = 8.dp).size(20.dp)
+                                                .squircleBackground(Color(it), 10.dp),
+                                        )
+                                    }
+                                },
+                            )
+                        },
+                    ), revealStartIndex = 6, revealIndex = 4)
+                    item { Spacer(Modifier.height(24.dp).navigationBarsPadding()) }
+                }
+                SnackbarHost(
+                    state = snackbar,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp).navigationBarsPadding(),
+                )
+            }
+        }
+    }
+    val latestBody by rememberUpdatedState(body)
+    val preparedContent = remember { movableContentOf<PaddingValues> { latestBody(it) } }
+    if (!show && !wasOpened) {
+        DaySheetPreparation { preparedContent(PaddingValues()) }
     }
 
     GlassBottomSheet(
@@ -121,128 +257,7 @@ internal fun AddDaySheet(
                 },
             )
         },
-    ) { padding ->
-        CompositionLocalProvider(LocalDaySheetOpenedAt provides openedAt) {
-            Box(
-                modifier = Modifier.fillMaxWidth()
-                    .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.8f).dp),
-            ) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxWidth()
-                        .pageBackdrop(formBackdrop)
-                        .horizontalCutoutPadding()
-                        .scrollEndHaptic().overScrollVertical(),
-                    contentPadding = padding,
-                ) {
-                    item { Spacer(Modifier.height(12.dp)) }
-                    dayCardGroup("name", listOf(
-                        DayCardItem("input") {
-                            DayInputRow(stringResource(R.string.event_name), name, stringResource(R.string.required))
-                        },
-                    ))
-                    dayCardGroup("repeat", buildList {
-                        add(DayCardItem("pin") {
-                            SwitchPreference(
-                                checked = pinned,
-                                onCheckedChange = { pinned = it },
-                                title = stringResource(R.string.pin_event),
-                            )
-                        })
-                        add(DayCardItem("cycle") {
-                            GlassDropdownPreference(
-                                items = repeatOptions,
-                                selectedIndex = repeat,
-                                onSelectedIndexChange = { repeat = it },
-                                title = stringResource(R.string.repeat),
-                                backdrop = formBackdrop,
-                            )
-                        })
-                        if (repeat == 5) {
-                            add(DayCardItem("custom") {
-                                DayInputRow(
-                                    title = stringResource(R.string.custom_cycle),
-                                    state = customCycle,
-                                    label = stringResource(R.string.custom_cycle_hint),
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                )
-                            })
-                        }
-                    }, revealStartIndex = 1)
-                    dayCardGroup("date", listOf(
-                        DayCardItem("target") {
-                            DayValueRow(
-                                title = stringResource(R.string.target_date),
-                                value = dayDateLabel(targetDate, lunar, hideYear && birthday),
-                                onClick = { openOverlay(1) },
-                            )
-                        },
-                    ), revealStartIndex = 4)
-                    dayCardGroup("icon", listOf(
-                        DayCardItem("emoji") {
-                            DayValueRow(
-                                title = stringResource(R.string.event_icon),
-                                value = emoji ?: stringResource(R.string.not_set),
-                                onClick = { openOverlay(2) },
-                            )
-                        },
-                    ), revealStartIndex = 5)
-                    dayCardGroup("options", listOf(
-                        DayCardItem("start_day") {
-                            SwitchPreference(
-                                checked = includeStartDay,
-                                onCheckedChange = { includeStartDay = it },
-                                title = stringResource(R.string.include_start_day),
-                            )
-                        },
-                        DayCardItem("reminder") {
-                            GlassDropdownPreference(
-                                items = reminderOptions,
-                                selectedIndex = reminder,
-                                onSelectedIndexChange = { reminder = it },
-                                title = stringResource(R.string.advance_reminder),
-                                backdrop = formBackdrop,
-                            )
-                        },
-                        DayCardItem("time") {
-                            DayValueRow(
-                                title = stringResource(R.string.reminder_time),
-                                value = "${(reminderMinutes / 60).toString().padStart(2, '0')}:${(reminderMinutes % 60).toString().padStart(2, '0')}",
-                                onClick = { openOverlay(3) },
-                            )
-                        },
-                        DayCardItem("precision") {
-                            SwitchPreference(
-                                checked = preciseTime,
-                                onCheckedChange = { preciseTime = it },
-                                title = stringResource(R.string.show_precise_time),
-                            )
-                        },
-                        DayCardItem("color") {
-                            DayValueRow(
-                                title = stringResource(R.string.event_color),
-                                value = stringResource(if (eventColor == null) R.string.not_set else R.string.color_selected),
-                                onClick = { openOverlay(4) },
-                                preview = {
-                                    eventColor?.let {
-                                        Box(
-                                            Modifier.padding(end = 8.dp).size(20.dp)
-                                                .squircleBackground(Color(it), 10.dp),
-                                        )
-                                    }
-                                },
-                            )
-                        },
-                    ), revealStartIndex = 6)
-                    item { Spacer(Modifier.height(24.dp).navigationBarsPadding()) }
-                }
-                SnackbarHost(
-                    state = snackbar,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp).navigationBarsPadding(),
-                )
-            }
-        }
-    }
+    ) { padding -> preparedContent(padding) }
 
     val dismissOverlay = { overlayVisible = false }
     val finishOverlay = { overlay = 0 }

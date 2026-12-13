@@ -1,6 +1,5 @@
 package com.quenan.duji.ui
 
-import android.os.SystemClock
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +68,7 @@ import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
@@ -98,7 +98,7 @@ internal fun DayEmojiPicker(
     }
     var selectedPreset by rememberSaveable { mutableStateOf(currentEmoji?.takeIf { it in PresetEmojis }) }
     val listState = rememberLazyListState()
-    val openedAt = remember { SystemClock.uptimeMillis() }
+    val reveal = rememberDaySheetReveal(show)
     LaunchedEffect(custom) {
         snapshotFlow { custom.text.toString().trim() }.collect { value ->
             if (value.isNotEmpty()) selectionMode = 2
@@ -127,7 +127,7 @@ internal fun DayEmojiPicker(
             }
         },
     ) { padding ->
-        CompositionLocalProvider(LocalDaySheetOpenedAt provides openedAt) {
+        CompositionLocalProvider(LocalDaySheetReveal provides reveal) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxWidth()
@@ -137,17 +137,15 @@ internal fun DayEmojiPicker(
             ) {
                 item { Spacer(Modifier.height(12.dp)) }
                 dayCardGroup("emoji_controls", listOf(
-                    DayCardItem("remove") {
-                        Box(Modifier.squircleBorder(
-                            width = if (selectionMode == 0) 2.dp else 0.dp,
-                            color = MiuixTheme.colorScheme.primary,
-                            cornerRadius = 20.dp,
-                        )) {
-                            DayValueRow(stringResource(R.string.remove_icon), "", onClick = {
-                                custom.setTextAndPlaceCursorAtEnd("")
-                                selectionMode = 0
-                            })
-                        }
+                    DayCardItem("no_icon") {
+                        SwitchPreference(
+                            title = stringResource(R.string.no_event_icon),
+                            checked = selectionMode == 0,
+                            onCheckedChange = { checked ->
+                                selectionMode = if (checked) 0 else if (custom.text.isNotBlank()) 2 else 1
+                                if (!checked && selectedPreset == null) selectedPreset = EmojiCategories.first().second.first().first()
+                            },
+                        )
                     },
                     DayCardItem("custom") {
                         Box(Modifier.squircleBorder(
@@ -161,14 +159,14 @@ internal fun DayEmojiPicker(
                 ))
                 EmojiCategories.forEachIndexed { categoryIndex, (title, rows) ->
                     item(key = "emoji_title/$title", contentType = "emoji_title") {
-                        DayRowReveal(index = 2 + categoryIndex * 3, minHeight = 40.dp) { SmallTitle(stringResource(title)) }
+                        DayRowReveal(index = 2 + categoryIndex * 3) { SmallTitle(stringResource(title)) }
                     }
                     itemsIndexed(
                         items = rows,
                         key = { index, _ -> "emoji_row/$title/$index" },
                         contentType = { _, _ -> "emoji_row" },
                     ) { rowIndex, row ->
-                        DayRowReveal(index = 3 + categoryIndex * 3 + rowIndex, minHeight = 56.dp) {
+                        DayRowReveal(index = 3 + categoryIndex * 3 + rowIndex) {
                             Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                 row.forEach { emoji ->
                                     Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {

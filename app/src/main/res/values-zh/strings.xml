@@ -39,7 +39,7 @@
     <string name="lunar_month_day">农历 %1$s%2$s</string>
     <string name="event_icon">事件图标</string>
     <string name="select_event_icon">选择事件图标</string>
-    <string name="remove_icon">去除图标</string>
+    <string name="no_event_icon">不使用图标</string>
     <string name="custom_emoji">自定义 emoji</string>
     <string name="not_set">未设置</string>
     <string name="emoji_celebrations">庆祝</string>

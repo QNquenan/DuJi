@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,21 +39,25 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal class DayCardItem(val key: String, val content: @Composable () -> Unit)
 
-internal fun LazyListScope.dayCardGroup(key: String, rows: List<DayCardItem>, revealStartIndex: Int = 0) {
+internal fun LazyListScope.dayCardGroup(
+    key: String,
+    rows: List<DayCardItem>,
+    revealStartIndex: Int = 0,
+    revealIndex: Int? = null,
+) {
     rows.forEachIndexed { index, row ->
         item(key = "$key/${row.key}") {
             val top = if (index == 0) GlassCardDefaults.CornerRadius else 0.dp
             val bottom = if (index == rows.lastIndex) GlassCardDefaults.CornerRadius else 0.dp
             val color = GlassCardDefaults.color()
             DayRowReveal(
-                index = revealStartIndex + index,
-                minHeight = if (index == rows.lastIndex) 72.dp else 60.dp,
+                index = revealIndex ?: (revealStartIndex + index),
+                preparationIndex = revealStartIndex + index,
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = if (index == rows.lastIndex) 12.dp else 0.dp)
-                        .heightIn(min = 60.dp)
                         .then(
                             if (top > 0.dp || bottom > 0.dp) {
                                 Modifier.squircleSurface(color, top, top, bottom, bottom)
@@ -62,7 +65,6 @@ internal fun LazyListScope.dayCardGroup(key: String, rows: List<DayCardItem>, re
                                 Modifier.background(color)
                             },
                         ),
-                    contentAlignment = Alignment.Center,
                 ) {
                     row.content()
                 }

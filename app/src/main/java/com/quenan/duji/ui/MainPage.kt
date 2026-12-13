@@ -30,6 +30,7 @@ import com.quenan.duji.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -83,6 +84,12 @@ internal fun MainPage(onOpenSettings: () -> Unit) {
         state = pagerState,
         snapAnimationSpec = PagerNavigationSpringSpec,
     )
+    LaunchedEffect(addSheetMounted) {
+        if (!addSheetMounted) {
+            delay(150)
+            addSheetMounted = true
+        }
+    }
     LaunchedEffect(navigation) {
         snapshotFlow { pagerState.currentPage }.collect { navigation.syncPage() }
     }
@@ -124,6 +131,24 @@ internal fun MainPage(onOpenSettings: () -> Unit) {
             }
         },
     ) { contentPadding ->
+        if (addSheetMounted) {
+            AddDaySheet(
+                show = showAddSheet,
+                backdrop = backdrop,
+                onDismiss = { showAddSheet = false },
+                onConfirm = {
+                    creationConfirmed = true
+                    showAddSheet = false
+                },
+                onDismissFinished = {
+                    addSheetMounted = false
+                    if (creationConfirmed) {
+                        creationConfirmed = false
+                        scope.launch { snackbar.showSnackbar(successMessage) }
+                    }
+                },
+            )
+        }
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
@@ -151,24 +176,7 @@ internal fun MainPage(onOpenSettings: () -> Unit) {
                 emptyStateCard(tabs[page].emptyMessage)
             }
         }
-        if (addSheetMounted) {
-            AddDaySheet(
-                show = showAddSheet,
-                backdrop = backdrop,
-                onDismiss = { showAddSheet = false },
-                onConfirm = {
-                    creationConfirmed = true
-                    showAddSheet = false
-                },
-                onDismissFinished = {
-                    addSheetMounted = false
-                    if (creationConfirmed) {
-                        creationConfirmed = false
-                        scope.launch { snackbar.showSnackbar(successMessage) }
-                    }
-                },
-            )
-        }
+
     }
 }
 
