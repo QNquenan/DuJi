@@ -207,13 +207,13 @@ internal fun AddDaySheet(
                         DayCardItem("color") {
                             DayValueRow(
                                 title = stringResource(R.string.event_color),
-                                value = stringResource(if (eventColor == null) R.string.not_set else R.string.color_selected),
+                                value = if (eventColor == null) stringResource(R.string.not_set) else null,
                                 onClick = { openOverlay(4) },
                                 preview = {
                                     eventColor?.let {
                                         Box(
-                                            Modifier.padding(end = 8.dp).size(20.dp)
-                                                .squircleBackground(Color(it), 10.dp),
+                                            Modifier.padding(end = 8.dp).size(width = 36.dp, height = 22.dp)
+                                                .squircleBackground(Color(it), 6.dp),
                                         )
                                     }
                                 },

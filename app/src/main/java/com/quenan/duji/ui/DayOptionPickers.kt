@@ -40,7 +40,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -66,7 +65,6 @@ import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close2
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -309,25 +307,23 @@ internal fun DayColorPicker(
                             },
                             inheritTopBarMaterial = false,
                             fill = color ?: GlassCardDefaults.color(),
+                            shadow = null,
+                            stroke = null,
                             size = 40.dp,
-                            modifier = Modifier.semantics {
+                            modifier = Modifier.squircleBorder(
+                                width = if (isSelected) 2.dp else 0.dp,
+                                color = MiuixTheme.colorScheme.primary,
+                                cornerRadius = 24.dp,
+                            ).padding(4.dp).semantics {
                                 contentDescription = description
                                 selected = isSelected
                             },
                         ) {
-                            if (color == null || isSelected) {
+                            if (color == null) {
                                 Icon(
-                                    imageVector = if (color == null) {
-                                        MiuixIcons.Symbol.Close2.toImageVector()
-                                    } else {
-                                        MiuixIcons.Symbol.Ok.toImageVector()
-                                    },
+                                    imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
                                     contentDescription = null,
-                                    tint = if (color != null && color.luminance() < 0.45f) {
-                                        MiuixTheme.colorScheme.surface
-                                    } else {
-                                        MiuixTheme.colorScheme.onSurface
-                                    },
+                                    tint = MiuixTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(28.dp),
                                 )
                             }

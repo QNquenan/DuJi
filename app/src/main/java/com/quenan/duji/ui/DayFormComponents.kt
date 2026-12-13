@@ -125,7 +125,7 @@ internal fun DayInputRow(
 @Composable
 internal fun DayValueRow(
     title: String,
-    value: String,
+    value: String?,
     onClick: () -> Unit,
     preview: @Composable (RowScope.() -> Unit)? = null,
 ) {
@@ -135,14 +135,16 @@ internal fun DayValueRow(
         insideMargin = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
         endActions = {
             preview?.invoke(this)
-            Text(
-                text = value,
-                modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
-                color = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                style = MiuixTheme.textStyles.body2,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (value != null) {
+                Text(
+                    text = value,
+                    modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
+                    color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                    style = MiuixTheme.textStyles.body2,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Icon(
                 imageVector = MiuixIcons.Symbol.ChevronForward.toImageVector(),
                 contentDescription = null,
