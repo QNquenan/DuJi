@@ -13,17 +13,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,22 +44,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.StatusColors
-import top.yukonga.miuix.kmp.basic.ColorPicker
+import top.yukonga.miuix.kmp.basic.ColorPalette
 import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.NumberPicker
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
+import top.yukonga.miuix.kmp.glass.GlassBottomSheetDefaults
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassTextField
-import top.yukonga.miuix.kmp.glass.GlassTextFieldDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Close2
+import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -65,7 +76,7 @@ private val EmojiCategories = listOf(
     R.string.emoji_work_study to listOf("📚", "✏️", "🎒", "🏫", "💼", "💻", "📅", "📝", "🎯", "💡"),
     R.string.emoji_life to listOf("🏠", "🐱", "🐶", "☕", "🍰", "🍜", "🏃", "🎵", "🎬", "🛍️"),
     R.string.emoji_travel_nature to listOf("✈️", "🚄", "🚗", "🏖️", "🏔️", "🏕️", "🌸", "🌻", "🌈", "🌙"),
-)
+).map { (title, emojis) -> title to emojis.chunked(5) }
 
 @Composable
 internal fun DayEmojiPicker(
@@ -77,15 +88,22 @@ internal fun DayEmojiPicker(
     onSelect: (String?) -> Unit,
 ) {
     val custom = rememberTextFieldState()
+    val listState = rememberLazyListState()
     GlassBottomSheet(
         show = show,
         backdrop = backdrop,
         title = stringResource(R.string.select_event_icon),
         onDismissRequest = onDismiss,
         onDismissFinished = onDismissFinished,
+        progressiveBlur = true,
+        scrollOffset = {
+            if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset.toFloat()
+            else Float.MAX_VALUE
+        },
         startAction = { DayCloseButton(onDismiss) },
     ) { padding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxWidth()
                 .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.75f).dp)
                 .scrollEndHaptic().overScrollVertical(),
@@ -97,52 +115,50 @@ internal fun DayEmojiPicker(
                     DayValueRow(stringResource(R.string.remove_icon), "", onClick = { onSelect(null) })
                 },
                 DayCardItem("custom") {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        GlassTextField(
-                            state = custom,
-                            label = stringResource(R.string.custom_emoji),
-                            useLabelAsPlaceholder = true,
-                            lineLimits = TextFieldLineLimits.SingleLine,
-                            colors = GlassTextFieldDefaults.textFieldColors(backgroundColor = Color.Transparent),
-                            modifier = Modifier.weight(1f),
-                        )
-                        GlassIconButton(onClick = {
-                            custom.text.toString().trim().takeIf { it.isNotEmpty() }?.let(onSelect)
-                        }) {
-                            Icon(
-                                imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
-                                contentDescription = stringResource(R.string.apply),
-                                tint = MiuixTheme.colorScheme.primary,
-                                modifier = Modifier.size(28.dp),
-                            )
-                        }
-                    }
+                    DayInputRow(
+                        title = stringResource(R.string.custom_emoji),
+                        state = custom,
+                        label = "😀",
+                        trailingAction = {
+                            GlassIconButton(onClick = {
+                                custom.text.toString().trim().takeIf { it.isNotEmpty() }?.let(onSelect)
+                            }) {
+                                Icon(
+                                    imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
+                                    contentDescription = stringResource(R.string.apply),
+                                    tint = MiuixTheme.colorScheme.primary,
+                                    modifier = Modifier.size(28.dp),
+                                )
+                            }
+                        },
+                    )
                 },
             ))
-            EmojiCategories.forEach { (title, emojis) ->
-                item(key = "emoji_title/$title") { SmallTitle(stringResource(title)) }
-                itemsIndexed(emojis.chunked(5), key = { index, _ -> "emoji_row/$title/$index" }) { _, row ->
-                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+            EmojiCategories.forEach { (title, rows) ->
+                item(key = "emoji_title/$title", contentType = "emoji_title") { SmallTitle(stringResource(title)) }
+                itemsIndexed(
+                    items = rows,
+                    key = { index, _ -> "emoji_row/$title/$index" },
+                    contentType = { _, _ -> "emoji_row" },
+                ) { _, row ->
+                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                         row.forEach { emoji ->
                             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                                GlassIconButton(
+                                IconButton(
                                     onClick = { onSelect(emoji) },
-                                    backdrop = backdrop,
-                                    size = 44.dp,
-                                    fill = if (emoji == currentEmoji) {
-                                        MiuixTheme.colorScheme.primary.copy(alpha = 0.2f)
-                                    } else {
-                                        GlassCardDefaults.color()
-                                    },
-                                    modifier = Modifier.semantics {
+                                    backgroundColor = Color.Transparent,
+                                    modifier = Modifier.size(48.dp).semantics {
                                         contentDescription = emoji
                                         selected = emoji == currentEmoji
                                     },
                                 ) {
-                                    Text(emoji, fontSize = 26.sp)
+                                    Text(emoji, fontSize = 28.sp)
+                                    if (emoji == currentEmoji) {
+                                        Box(
+                                            Modifier.align(Alignment.BottomCenter).size(4.dp)
+                                                .squircleBackground(MiuixTheme.colorScheme.primary, 2.dp),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -182,6 +198,7 @@ internal fun DayTimePicker(
                     value = hour,
                     onValueChange = { hour = it },
                     range = 0..23,
+                    wrapAround = true,
                     label = { it.toString().padStart(2, '0') },
                     modifier = Modifier.weight(1f),
                 )
@@ -190,6 +207,7 @@ internal fun DayTimePicker(
                     value = minute,
                     onValueChange = { minute = it },
                     range = 0..59,
+                    wrapAround = true,
                     label = { it.toString().padStart(2, '0') },
                     modifier = Modifier.weight(1f),
                 )
@@ -237,7 +255,7 @@ internal fun DayColorPicker(
                                 selectedColor = color?.toArgb()
                                 if (color != null) customColor = color.toArgb()
                             },
-                            backdrop = backdrop,
+                            inheritTopBarMaterial = false,
                             fill = color ?: GlassCardDefaults.color(),
                             size = 40.dp,
                             modifier = Modifier.semantics {
@@ -265,14 +283,19 @@ internal fun DayColorPicker(
                     }
                 }
             }
-            ColorPicker(
+            ColorPalette(
                 color = Color(customColor),
                 onColorChanged = {
                     customColor = it.toArgb()
                     selectedColor = customColor
                 },
                 modifier = Modifier.fillMaxWidth(),
+                showPreview = false,
             )
+            DayColorHexInput(Color(customColor)) {
+                customColor = it.toArgb()
+                selectedColor = customColor
+            }
             DayDialogActions(onCancel = onDismiss, onConfirm = { onConfirm(selectedColor) })
         }
     }
@@ -280,12 +303,48 @@ internal fun DayColorPicker(
 
 @Composable
 internal fun DayCloseButton(onClick: () -> Unit) {
-    GlassIconButton(onClick = onClick) {
+    DaySheetActionButton(MiuixIcons.Symbol.Close1, stringResource(R.string.close), onClick)
+}
+
+@Composable
+internal fun DaySheetActionButton(symbol: VariableSymbol, contentDescription: String, onClick: () -> Unit) {
+    GlassIconButton(onClick = onClick, size = GlassBottomSheetDefaults.ButtonSize) {
         Icon(
-            imageVector = MiuixIcons.Symbol.Close2.toImageVector(),
-            contentDescription = stringResource(R.string.close),
+            painter = rememberSymbolPainter(symbol),
+            contentDescription = contentDescription,
             tint = MiuixTheme.colorScheme.onSurface,
             modifier = Modifier.size(28.dp),
         )
     }
 }
+
+@Composable
+private fun DayColorHexInput(color: Color, onColorChanged: (Color) -> Unit) {
+    val expected = color.toArgb().toUInt().toString(16).uppercase().padStart(8, '0')
+    val state = rememberTextFieldState(initialText = expected)
+    val currentExpected by rememberUpdatedState(expected)
+    val currentOnColorChanged by rememberUpdatedState(onColorChanged)
+    LaunchedEffect(expected) {
+        if (state.text.toString() != expected) state.setTextAndPlaceCursorAtEnd(expected)
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.collect { hex ->
+            if (hex.length == 8 && hex != currentExpected) {
+                hex.toUIntOrNull(16)?.let { currentOnColorChanged(Color(it.toInt())) }
+            }
+        }
+    }
+    GlassTextField(
+        state = state,
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        lineLimits = TextFieldLineLimits.SingleLine,
+        inputTransformation = DayHexInputTransformation,
+        leadingIcon = { Text("HEX: #", modifier = Modifier.padding(start = 16.dp)) },
+    )
+}
+
+private val DayHexInputTransformation = InputTransformation {
+    val filtered = asCharSequence().filter { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+        .toString().uppercase()
+    if (asCharSequence().toString() != filtered) replace(0, length, filtered)
+}.maxLengthReject(8)

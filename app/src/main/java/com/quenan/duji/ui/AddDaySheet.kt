@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
@@ -26,23 +27,19 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
-import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.squircle.squircleBackground
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -73,6 +70,7 @@ internal fun AddDaySheet(
     val formBackdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
     val repeatOptions = stringArrayResource(R.array.repeat_options).toList()
     val reminderOptions = stringArrayResource(R.array.reminder_options).toList()
     val nameRequired = stringResource(R.string.event_name_required)
@@ -91,32 +89,33 @@ internal fun AddDaySheet(
         title = stringResource(R.string.add_day),
         onDismissRequest = onDismiss,
         onDismissFinished = onDismissFinished,
-        insideMargin = DpSize(0.dp, 12.dp),
+        progressiveBlur = true,
+        scrollOffset = {
+            if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset.toFloat()
+            else Float.MAX_VALUE
+        },
         startAction = { DayCloseButton(onDismiss) },
         endAction = {
-            GlassIconButton(onClick = {
-                val message = when {
-                    name.text.toString().trim().isEmpty() -> nameRequired
-                    targetDate == null -> dateRequired
-                    repeat == 5 && (customCycle.text.toString().trim().toIntOrNull() ?: 0) <= 0 -> cycleRequired
-                    else -> null
-                }
-                if (message == null) {
-                    onConfirm()
-                } else {
-                    scope.launch {
-                        snackbar.newestSnackbarData()?.dismiss()
-                        snackbar.showSnackbar(message)
+            DaySheetActionButton(
+                symbol = MiuixIcons.Symbol.Ok,
+                contentDescription = stringResource(R.string.confirm),
+                onClick = {
+                    val message = when {
+                        name.text.toString().trim().isEmpty() -> nameRequired
+                        targetDate == null -> dateRequired
+                        repeat == 5 && (customCycle.text.toString().trim().toIntOrNull() ?: 0) <= 0 -> cycleRequired
+                        else -> null
                     }
-                }
-            }) {
-                Icon(
-                    imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
-                    contentDescription = stringResource(R.string.confirm),
-                    tint = MiuixTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp),
-                )
-            }
+                    if (message == null) {
+                        onConfirm()
+                    } else {
+                        scope.launch {
+                            snackbar.newestSnackbarData()?.dismiss()
+                            snackbar.showSnackbar(message)
+                        }
+                    }
+                },
+            )
         },
     ) { padding ->
         Box(
@@ -124,6 +123,7 @@ internal fun AddDaySheet(
                 .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.8f).dp),
         ) {
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxWidth()
                     .pageBackdrop(formBackdrop)
                     .horizontalCutoutPadding()

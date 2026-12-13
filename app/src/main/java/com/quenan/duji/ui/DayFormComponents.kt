@@ -19,7 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.quenan.duji.R
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Icon
@@ -46,7 +50,6 @@ internal fun LazyListScope.dayCardGroup(key: String, rows: List<DayCardItem>) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp)
                     .padding(bottom = if (index == rows.lastIndex) 12.dp else 0.dp)
                     .then(
                         if (top > 0.dp || bottom > 0.dp) {
@@ -68,21 +71,37 @@ internal fun DayInputRow(
     state: TextFieldState,
     label: String,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    trailingAction: @Composable (() -> Unit)? = null,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, modifier = Modifier.width(112.dp), style = MiuixTheme.textStyles.main)
-        GlassTextField(
-            state = state,
-            modifier = Modifier.weight(1f),
-            label = label,
-            useLabelAsPlaceholder = true,
-            colors = GlassTextFieldDefaults.textFieldColors(backgroundColor = Color.Transparent),
-            lineLimits = TextFieldLineLimits.SingleLine,
-            keyboardOptions = keyboardOptions,
-        )
+        val textStyle = MiuixTheme.textStyles.main.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium)
+        Text(title, modifier = Modifier.weight(0.35f), style = textStyle)
+        Box(modifier = Modifier.weight(0.65f), contentAlignment = Alignment.CenterEnd) {
+            GlassTextField(
+                state = state,
+                modifier = Modifier.fillMaxWidth(),
+                insideMargin = DpSize.Zero,
+                colors = GlassTextFieldDefaults.textFieldColors(
+                    backgroundColor = Color.Transparent,
+                    borderColor = Color.Transparent,
+                ),
+                textStyle = textStyle.copy(textAlign = TextAlign.End),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                keyboardOptions = keyboardOptions,
+            )
+            if (state.text.isEmpty()) {
+                Text(
+                    text = label,
+                    style = textStyle,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    textAlign = TextAlign.End,
+                )
+            }
+        }
+        trailingAction?.invoke()
     }
 }
 
@@ -103,6 +122,7 @@ internal fun DayValueRow(
                 text = value,
                 modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
                 color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                style = MiuixTheme.textStyles.body2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
 import java.time.LocalDate
@@ -31,8 +32,10 @@ import top.yukonga.miuix.kmp.basic.NumberPicker
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.glass.GlassDialogDefaults
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
 import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun DayDatePicker(
@@ -78,7 +81,6 @@ internal fun DayDatePicker(
     GlassDialog(
         show = show,
         backdrop = backdrop,
-        title = stringResource(R.string.target_date),
         onDismissRequest = onDismiss,
         onDismissFinished = onDismissFinished,
     ) {
@@ -87,6 +89,12 @@ internal fun DayDatePicker(
                 .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.65f).dp)
                 .verticalScroll(rememberScrollState()),
         ) {
+            Text(
+                text = stringResource(R.string.target_date),
+                style = MiuixTheme.textStyles.title4,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+            )
             GlassSegmentedTabRow(
                 tabs = listOf(stringResource(R.string.solar_calendar), stringResource(R.string.lunar_calendar)),
                 selectedIndex = if (useLunar) 1 else 0,
@@ -96,6 +104,7 @@ internal fun DayDatePicker(
                     useLunar = it == 1
                 },
                 backdrop = backdrop,
+                material = GlassDialogDefaults.material(),
                 modifier = Modifier.fillMaxWidth(),
             )
             if (birthday) {
@@ -122,6 +131,7 @@ internal fun DayDatePicker(
                                 label = { resources.getString(R.string.picker_year, it) },
                                 enabled = !changingYear,
                                 modifier = Modifier.weight(1f),
+                                textStyle = MiuixTheme.textStyles.main,
                             )
                         }
                         NumberPicker(
@@ -135,6 +145,7 @@ internal fun DayDatePicker(
                             },
                             enabled = !changingYear,
                             modifier = Modifier.weight(1f),
+                            textStyle = MiuixTheme.textStyles.main,
                         )
                         NumberPicker(
                             value = lunar.day,
@@ -143,6 +154,7 @@ internal fun DayDatePicker(
                             label = { dayNames[it - 1] },
                             enabled = !changingYear,
                             modifier = Modifier.weight(1f),
+                            textStyle = MiuixTheme.textStyles.main,
                         )
                     }
                 }
@@ -155,6 +167,7 @@ internal fun DayDatePicker(
                             range = 1901..2100,
                             label = { resources.getString(R.string.picker_year, it) },
                             modifier = Modifier.weight(1f),
+                            textStyle = MiuixTheme.textStyles.main,
                         )
                     }
                     NumberPicker(
@@ -163,6 +176,7 @@ internal fun DayDatePicker(
                         range = 1..12,
                         label = { resources.getString(R.string.picker_month, it) },
                         modifier = Modifier.weight(1f),
+                        textStyle = MiuixTheme.textStyles.main,
                     )
                     NumberPicker(
                         value = date.dayOfMonth,
@@ -170,6 +184,7 @@ internal fun DayDatePicker(
                         range = 1..date.lengthOfMonth(),
                         label = { resources.getString(R.string.picker_day, it) },
                         modifier = Modifier.weight(1f),
+                        textStyle = MiuixTheme.textStyles.main,
                     )
                 }
             }
