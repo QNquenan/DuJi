@@ -41,6 +41,7 @@
     <string name="select_event_icon">Select event icon</string>
     <string name="no_event_icon">No event icon</string>
     <string name="custom_emoji">Custom emoji</string>
+    <string name="input_emoji">Enter emoji</string>
     <string name="not_set">Not set</string>
     <string name="emoji_celebrations">Celebrations</string>
     <string name="emoji_people">People</string>

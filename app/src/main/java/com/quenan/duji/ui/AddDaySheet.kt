@@ -19,6 +19,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +33,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
 import kotlinx.coroutines.launch
@@ -72,9 +74,11 @@ internal fun AddDaySheet(
     var eventColor by rememberSaveable { mutableStateOf<Int?>(null) }
     var overlay by rememberSaveable { mutableIntStateOf(0) }
     var overlayVisible by rememberSaveable { mutableStateOf(false) }
+    var emojiPickerSession by rememberSaveable { mutableIntStateOf(0) }
     val sampleBackground = MiuixTheme.colorScheme.surface
     val formBackdrop = rememberLayerBackdrop(onDrawUnderlay = { drawRect(sampleBackground) })
     val reveal = rememberDaySheetReveal(show, cardMotion = true)
+    val prepareEmojiPicker = show && !reveal.active
     var wasOpened by remember { mutableStateOf(show) }
     var dropdownExpanded by remember { mutableStateOf(false) }
     SideEffect { if (show) wasOpened = true }
@@ -102,7 +106,7 @@ internal fun AddDaySheet(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxWidth()
-                        .then(if (overlay != 0 || dropdownExpanded) Modifier.pageBackdrop(formBackdrop) else Modifier)
+                        .then(if (overlay != 0 || dropdownExpanded || prepareEmojiPicker) Modifier.pageBackdrop(formBackdrop) else Modifier)
                         .horizontalCutoutPadding()
                         .scrollEndHaptic().overScrollVertical(),
                     contentPadding = padding,
@@ -110,7 +114,15 @@ internal fun AddDaySheet(
                     item { Spacer(Modifier.height(12.dp)) }
                     dayCardGroup("name", listOf(
                         DayCardItem("input") {
-                            DayInputRow(stringResource(R.string.event_name), name, stringResource(R.string.required))
+                            DayInputRow(
+                                title = stringResource(R.string.event_name),
+                                state = name,
+                                label = stringResource(R.string.required),
+                                textStyle = MiuixTheme.textStyles.main.copy(
+                                    color = MiuixTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.End,
+                                ),
+                            )
                         },
                     ), revealIndex = 0)
                     dayCardGroup("repeat", buildList {
@@ -261,6 +273,24 @@ internal fun AddDaySheet(
 
     val dismissOverlay = { overlayVisible = false }
     val finishOverlay = { overlay = 0 }
+    if (overlay == 2 || (prepareEmojiPicker && overlay == 0 && !dropdownExpanded)) {
+        key(emojiPickerSession) {
+            DayEmojiPicker(
+                show = show && overlay == 2 && overlayVisible,
+                backdrop = formBackdrop,
+                currentEmoji = emoji,
+                onDismiss = dismissOverlay,
+                onDismissFinished = {
+                    finishOverlay()
+                    emojiPickerSession++
+                },
+                onSelect = {
+                    emoji = it
+                    overlayVisible = false
+                },
+            )
+        }
+    }
     when (overlay) {
         1 -> DayDatePicker(
             show = show && overlayVisible,
@@ -275,17 +305,6 @@ internal fun AddDaySheet(
                 targetDate = date
                 lunar = isLunar
                 hideYear = hidden
-                overlayVisible = false
-            },
-        )
-        2 -> DayEmojiPicker(
-            show = show && overlayVisible,
-            backdrop = formBackdrop,
-            currentEmoji = emoji,
-            onDismiss = dismissOverlay,
-            onDismissFinished = finishOverlay,
-            onSelect = {
-                emoji = it
                 overlayVisible = false
             },
         )

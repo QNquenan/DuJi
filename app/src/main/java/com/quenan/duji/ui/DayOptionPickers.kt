@@ -1,8 +1,10 @@
 package com.quenan.duji.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -24,9 +27,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quenan.duji.R
@@ -84,6 +90,7 @@ private val EmojiCategories = listOf(
 private val PresetEmojis = EmojiCategories.flatMap { (_, rows) -> rows.flatten() }.toSet()
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 internal fun DayEmojiPicker(
     show: Boolean,
     backdrop: Backdrop,
@@ -97,37 +104,20 @@ internal fun DayEmojiPicker(
         mutableIntStateOf(if (currentEmoji == null) 0 else if (currentEmoji in PresetEmojis) 1 else 2)
     }
     var selectedPreset by rememberSaveable { mutableStateOf(currentEmoji?.takeIf { it in PresetEmojis }) }
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(
+        cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.5f) },
+    )
     val reveal = rememberDaySheetReveal(show)
+    var wasOpened by remember { mutableStateOf(show) }
+    SideEffect { if (show) wasOpened = true }
     LaunchedEffect(custom) {
         snapshotFlow { custom.text.toString().trim() }.collect { value ->
             if (value.isNotEmpty()) selectionMode = 2
             else if (selectionMode == 2) selectionMode = 0
         }
     }
-    GlassBottomSheet(
-        show = show,
-        backdrop = backdrop,
-        title = stringResource(R.string.select_event_icon),
-        onDismissRequest = onDismiss,
-        onDismissFinished = onDismissFinished,
-        progressiveBlur = true,
-        scrollOffset = {
-            if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset.toFloat()
-            else Float.MAX_VALUE
-        },
-        startAction = { DayCloseButton(onDismiss) },
-        endAction = {
-            DaySheetActionButton(MiuixIcons.Symbol.Ok, stringResource(R.string.confirm)) {
-                onSelect(when (selectionMode) {
-                    1 -> selectedPreset
-                    2 -> custom.text.toString().trim().takeIf { it.isNotEmpty() }
-                    else -> null
-                })
-            }
-        },
-    ) { padding ->
-        CompositionLocalProvider(LocalDaySheetReveal provides reveal) {
+    val body: @Composable (PaddingValues) -> Unit = { padding ->
+        CompositionLocalProvider(LocalDaySheetReveal provides if (show || wasOpened) reveal else null) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxWidth()
@@ -153,7 +143,12 @@ internal fun DayEmojiPicker(
                             color = MiuixTheme.colorScheme.primary,
                             cornerRadius = 20.dp,
                         )) {
-                            DayInputRow(title = stringResource(R.string.custom_emoji), state = custom, label = "")
+                            DayInputRow(
+                                title = stringResource(R.string.custom_emoji),
+                                state = custom,
+                                label = stringResource(R.string.input_emoji),
+                                titleFontWeight = FontWeight.Bold,
+                            )
                         }
                     },
                 ))
@@ -198,6 +193,33 @@ internal fun DayEmojiPicker(
             }
         }
     }
+    val latestBody by rememberUpdatedState(body)
+    val preparedContent = remember { movableContentOf<PaddingValues> { latestBody(it) } }
+    if (!show && !wasOpened) {
+        DaySheetPreparation { preparedContent(PaddingValues()) }
+    }
+    GlassBottomSheet(
+        show = show,
+        backdrop = backdrop,
+        title = stringResource(R.string.select_event_icon),
+        onDismissRequest = onDismiss,
+        onDismissFinished = onDismissFinished,
+        progressiveBlur = true,
+        scrollOffset = {
+            if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset.toFloat()
+            else Float.MAX_VALUE
+        },
+        startAction = { DayCloseButton(onDismiss) },
+        endAction = {
+            DaySheetActionButton(MiuixIcons.Symbol.Ok, stringResource(R.string.confirm)) {
+                onSelect(when (selectionMode) {
+                    1 -> selectedPreset
+                    2 -> custom.text.toString().trim().takeIf { it.isNotEmpty() }
+                    else -> null
+                })
+            }
+        },
+    ) { padding -> preparedContent(padding) }
 }
 
 @Composable

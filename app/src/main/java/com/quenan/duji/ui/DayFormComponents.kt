@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -79,12 +80,14 @@ internal fun DayInputRow(
     state: TextFieldState,
     label: String,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    textStyle: TextStyle? = null,
+    titleFontWeight: FontWeight = FontWeight.Normal,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val titleStyle = MiuixTheme.textStyles.main.copy(fontWeight = FontWeight.Normal)
+        val titleStyle = MiuixTheme.textStyles.main.copy(fontWeight = titleFontWeight)
         val valueStyle = MiuixTheme.textStyles.body2.copy(
             fontWeight = FontWeight.Normal,
             textAlign = TextAlign.End,
@@ -95,7 +98,7 @@ internal fun DayInputRow(
         BasicTextField(
             state = state,
             modifier = Modifier.weight(0.65f),
-            textStyle = valueStyle,
+            textStyle = textStyle ?: valueStyle,
             cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
             lineLimits = TextFieldLineLimits.SingleLine,
             keyboardOptions = keyboardOptions,
