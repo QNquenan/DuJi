@@ -1,6 +1,5 @@
 package com.quenan.duji.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,7 +87,6 @@ private val EmojiCategories = listOf(
 private val PresetEmojis = EmojiCategories.flatMap { (_, rows) -> rows.flatten() }.toSet()
 
 @Composable
-@OptIn(ExperimentalFoundationApi::class)
 internal fun DayEmojiPicker(
     show: Boolean,
     backdrop: Backdrop,
@@ -102,9 +100,8 @@ internal fun DayEmojiPicker(
         mutableIntStateOf(if (currentEmoji == null) 0 else if (currentEmoji in PresetEmojis) 1 else 2)
     }
     var selectedPreset by rememberSaveable { mutableStateOf(currentEmoji?.takeIf { it in PresetEmojis }) }
-    val listState = rememberLazyListState(
-        cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.5f) },
-    )
+    val listState = rememberLazyListState()
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.5f) }
     val reveal = rememberDaySheetReveal(show)
     var wasOpened by remember { mutableStateOf(show) }
     SideEffect { if (show) wasOpened = true }
@@ -118,6 +115,7 @@ internal fun DayEmojiPicker(
         CompositionLocalProvider(LocalDaySheetReveal provides if (show || wasOpened) reveal else null) {
             LazyColumn(
                 state = listState,
+                cacheWindow = cacheWindow,
                 modifier = Modifier.fillMaxWidth()
                     .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.75f).dp)
                     .scrollEndHaptic().overScrollVertical(),
