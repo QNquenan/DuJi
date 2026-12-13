@@ -44,5 +44,6 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.miuix.glass)
     implementation(libs.miuix.icons.symbol)
+    implementation(libs.miuix.preference)
     implementation(libs.miuix.ui)
 }
