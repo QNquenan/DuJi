@@ -5,7 +5,6 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.quenan.duji.calendar.LunarDay
-import java.time.LocalDate
 
 internal enum class DayRepeat {
     NONE, WEEKLY, MONTHLY, YEARLY, BIRTHDAY, CUSTOM,
@@ -65,10 +64,4 @@ internal data class DayListItem(
     val includeStartDay: Boolean,
     val preciseTime: Boolean,
     val color: Int?,
-)
-
-internal data class DaySummary(
-    val event: DayListItem,
-    val date: LocalDate,
-    val lunarDate: LunarDay?,
 )

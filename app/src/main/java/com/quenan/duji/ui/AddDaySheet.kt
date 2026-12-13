@@ -62,6 +62,7 @@ internal fun AddDaySheet(
     show: Boolean,
     backdrop: Backdrop?,
     saveState: DaySaveState,
+    preparationAllowed: () -> Boolean,
     onDismiss: () -> Unit,
     onDismissFinished: () -> Unit,
     onConfirm: (DayDraft) -> Unit,
@@ -265,7 +266,7 @@ internal fun AddDaySheet(
     val latestBody by rememberUpdatedState(body)
     val preparedContent = remember { movableContentOf<PaddingValues> { latestBody(it) } }
     if (!show && !wasOpened) {
-        DaySheetPreparation { preparedContent(PaddingValues()) }
+        DaySheetPreparation(preparationAllowed) { preparedContent(PaddingValues()) }
     }
 
     GlassBottomSheet(

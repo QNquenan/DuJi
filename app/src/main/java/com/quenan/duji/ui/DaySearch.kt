@@ -27,6 +27,7 @@ internal fun DaySearchResults(
     scrollBehavior: ScrollBehavior,
     viewModel: DayViewModel,
     environment: DayEnvironment,
+    countLayout: DayCountLayout,
     scheduleError: Boolean,
 ) {
     val days = viewModel.searchDays.collectAsLazyPagingItems()
@@ -44,6 +45,7 @@ internal fun DaySearchResults(
         dayList(
             days = days,
             environment = environment,
+            countLayout = countLayout,
             scheduleError = scheduleError,
             onAddDay = {},
             onRetrySchedule = viewModel::refresh,

@@ -7,7 +7,7 @@ import androidx.paging.cachedIn
 import com.quenan.duji.data.day.DayDraft
 import com.quenan.duji.data.day.DayEnvironment
 import com.quenan.duji.data.day.DayRepository
-import com.quenan.duji.data.day.DaySummary
+import com.quenan.duji.data.day.DayListItem
 import com.quenan.duji.data.day.DayTimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,7 +28,7 @@ internal class DayViewModel(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val searchDays = searchQuery.flatMapLatest { query ->
-        if (query == null) flowOf(PagingData.empty<DaySummary>()) else repository.observeDays(query)
+        if (query == null) flowOf(PagingData.empty<DayListItem>()) else repository.observeDays(query)
     }.cachedIn(viewModelScope)
     private val _environment = MutableStateFlow(DayEnvironment.current())
     val environment = _environment.asStateFlow()

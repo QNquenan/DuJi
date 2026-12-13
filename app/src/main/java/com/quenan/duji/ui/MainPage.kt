@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -26,15 +24,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.collectAsLazyPagingItems
 import com.quenan.duji.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -54,9 +50,6 @@ import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
-import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
-import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
 private enum class MainTab(val title: Int, val emptyMessage: Int, val emptyDescription: Int, val icon: VariableSymbol) {
@@ -85,11 +78,7 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
     }
     val snackbar = remember { SnackbarHostState() }
     val successMessage = stringResource(R.string.event_created)
-    val days = viewModel.days.collectAsLazyPagingItems()
     val saveState by viewModel.saveState.collectAsStateWithLifecycle()
-    val environment by viewModel.environment.collectAsStateWithLifecycle()
-    val scheduleError by viewModel.scheduleError.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     LaunchedEffect(saveState) {
         if (saveState == DaySaveState.SAVED) {
             if (showAddSheet) {
@@ -109,14 +98,15 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
             GlassNavigationItem(icon = tab.icon.toImageVector(), label = labels[index])
         }
     }
-    val flingBehavior = PagerDefaults.flingBehavior(
-        state = pagerState,
-        snapAnimationSpec = PagerNavigationSpringSpec,
-    )
+    val preparationAllowed = remember(pagerState) { { !pagerState.isScrollInProgress } }
     LaunchedEffect(addSheetMounted) {
         if (!addSheetMounted) {
-            delay(150)
-            addSheetMounted = true
+            snapshotFlow { pagerState.isScrollInProgress }.collectLatest { moving ->
+                if (!moving) {
+                    delay(150)
+                    addSheetMounted = true
+                }
+            }
         }
     }
     LaunchedEffect(navigation) {
@@ -163,6 +153,7 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
                 show = showAddSheet,
                 backdrop = backdrop,
                 saveState = saveState,
+                preparationAllowed = preparationAllowed,
                 onDismiss = { if (saveState != DaySaveState.SAVING) showAddSheet = false },
                 onConfirm = viewModel::create,
                 onDismissFinished = {
@@ -175,55 +166,32 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
                 },
             )
         }
-        HorizontalPager(
+        MainTabPager(
             state = pagerState,
-            modifier = Modifier
-                .fillMaxSize()
-                .pageBackdrop(backdrop)
-                .then(if (!daySearchExpanded) Modifier.pagerGestureOverride(pagerState, flingBehavior) else Modifier),
-            userScrollEnabled = false,
-            pageNestedScrollConnection = PagerGestureNestedScrollConnection,
-            verticalAlignment = Alignment.Top,
-            flingBehavior = flingBehavior,
-            beyondViewportPageCount = tabs.lastIndex,
-            key = { tabs[it].name },
+            modifier = Modifier.fillMaxSize().pageBackdrop(backdrop),
+            userScrollEnabled = !daySearchExpanded,
         ) { page ->
-            PageScaffold(
-                title = labels[page],
-                bottomBarPadding = contentPadding,
-                searchLabel = if (page == MainTab.ThoseDays.ordinal) stringResource(R.string.search_days) else null,
-                searchExpanded = page == MainTab.ThoseDays.ordinal && daySearchExpanded,
-                onSearchExpandedChange = { daySearchExpanded = it },
-                searchContent = if (page == MainTab.ThoseDays.ordinal) {
-                    { query, padding, listState, scrollBehavior ->
-                        DaySearchResults(
-                            query = query,
-                            contentPadding = padding,
-                            listState = listState,
-                            scrollBehavior = scrollBehavior,
-                            viewModel = viewModel,
-                            environment = environment,
-                            scheduleError = scheduleError,
+            if (page == MainTab.ThoseDays.ordinal) {
+                ThoseDaysPage(
+                    viewModel = viewModel,
+                    bottomBarPadding = contentPadding,
+                    searchExpanded = daySearchExpanded,
+                    onSearchExpandedChange = { daySearchExpanded = it },
+                    onAddDay = onAddDay,
+                    onOpenSettings = onOpenSettings,
+                )
+            } else {
+                PageScaffold(
+                    title = labels[page],
+                    bottomBarPadding = contentPadding,
+                    actions = {
+                        TopBarIconButton(
+                            icon = MiuixIcons.Symbol.Settings,
+                            contentDescription = stringResource(R.string.settings),
+                            onClick = onOpenSettings,
                         )
-                    }
-                } else null,
-                actions = {
-                    TopBarIconButton(
-                        icon = MiuixIcons.Symbol.Settings,
-                        contentDescription = stringResource(R.string.settings),
-                        onClick = onOpenSettings,
-                    )
-                },
-            ) {
-                if (page == MainTab.ThoseDays.ordinal) {
-                    dayList(
-                        days = days,
-                        environment = environment,
-                        scheduleError = scheduleError,
-                        onAddDay = onAddDay,
-                        onRetrySchedule = viewModel::refresh,
-                    )
-                } else {
+                    },
+                ) {
                     emptyState(
                         title = tabs[page].emptyMessage,
                         description = tabs[page].emptyDescription,
@@ -232,7 +200,6 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
                 }
             }
         }
-
     }
 }
 

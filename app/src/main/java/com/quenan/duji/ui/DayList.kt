@@ -25,13 +25,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayEnvironment
-import com.quenan.duji.data.day.DaySummary
+import com.quenan.duji.data.day.DayListItem
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.abs
 import top.yukonga.miuix.kmp.basic.Card
@@ -43,8 +44,9 @@ import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal fun LazyListScope.dayList(
-    days: LazyPagingItems<DaySummary>,
+    days: LazyPagingItems<DayListItem>,
     environment: DayEnvironment,
+    countLayout: DayCountLayout,
     scheduleError: Boolean,
     onAddDay: () -> Unit,
     onRetrySchedule: () -> Unit,
@@ -81,8 +83,8 @@ internal fun LazyListScope.dayList(
     } else if (days.itemCount > 0) {
         item(key = "day_top_space") { Spacer(Modifier.height(UiSpacing.cardGap)) }
     }
-    items(count = days.itemCount, key = days.itemKey { it.event.id }, contentType = { "day" }) { index ->
-        days[index]?.let { DayEventCard(it, environment) }
+    items(count = days.itemCount, key = days.itemKey { it.id }, contentType = { "day" }) { index ->
+        days[index]?.let { DayEventCard(it, environment, countLayout) }
     }
     when (days.loadState.append) {
         is LoadState.Error -> item(key = "day_append_error") { DayReadError(days::retry) }
@@ -113,8 +115,7 @@ private fun DayReadError(onRetry: () -> Unit) {
 }
 
 @Composable
-private fun DayEventCard(summary: DaySummary, environment: DayEnvironment) {
-    val event = summary.event
+private fun DayEventCard(event: DayListItem, environment: DayEnvironment, countLayout: DayCountLayout) {
     val difference = event.nextOccurrenceEpochDay - environment.today.toEpochDay()
     val count = abs(difference) + if (event.includeStartDay) 1 else 0
     val textStyle = MiuixTheme.textStyles.main
@@ -168,27 +169,38 @@ private fun DayEventCard(summary: DaySummary, environment: DayEnvironment) {
                     softWrap = false,
                 )
             }
-            DayCount(count, textStyle)
+            DayCount(count, countLayout)
         }
     }
 }
 
+internal data class DayCountLayout(val style: TextStyle, val width: Dp)
+
 @Composable
-private fun DayCount(count: Long, textStyle: TextStyle) {
-    val numberStyle = textStyle.copy(
-        fontFamily = FontFamily.Monospace,
-        fontWeight = FontWeight.SemiBold,
-        fontFeatureSettings = "tnum",
-    )
-    val textMeasurer = rememberTextMeasurer()
-    val numberWidth = remember(textMeasurer, numberStyle) {
-        textMeasurer.measure("00000", style = numberStyle, maxLines = 1).size.width
+internal fun rememberDayCountLayout(): DayCountLayout {
+    val textStyle = MiuixTheme.textStyles.main
+    val numberStyle = remember(textStyle) {
+        textStyle.copy(
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.SemiBold,
+            fontFeatureSettings = "tnum",
+        )
     }
+    val textMeasurer = rememberTextMeasurer(cacheSize = 1)
+    val density = LocalDensity.current
+    return remember(textMeasurer, numberStyle, density) {
+        val width = textMeasurer.measure("00000", style = numberStyle, maxLines = 1).size.width
+        DayCountLayout(numberStyle, with(density) { width.toDp() })
+    }
+}
+
+@Composable
+private fun DayCount(count: Long, layout: DayCountLayout) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = count.toString(),
-            modifier = Modifier.width(with(LocalDensity.current) { numberWidth.toDp() }),
-            style = numberStyle,
+            modifier = Modifier.width(layout.width),
+            style = layout.style,
             textAlign = TextAlign.Center,
             maxLines = 1,
             softWrap = false,

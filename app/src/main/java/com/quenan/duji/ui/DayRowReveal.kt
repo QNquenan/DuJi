@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.first
 import top.yukonga.miuix.kmp.glass.GlassBottomSheetDefaults
 import top.yukonga.miuix.kmp.layout.BottomSheetDefaults
 
@@ -116,12 +118,13 @@ internal fun DayRowReveal(
 }
 
 @Composable
-internal fun DaySheetPreparation(content: @Composable () -> Unit) {
+internal fun DaySheetPreparation(canPrepare: () -> Boolean = { true }, content: @Composable () -> Unit) {
     var rows by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        repeat(LastRevealIndex + 1) {
+    LaunchedEffect(canPrepare) {
+        while (rows <= LastRevealIndex) {
+            snapshotFlow { canPrepare() }.first { it }
             withFrameNanos { }
-            rows++
+            if (canPrepare()) rows++
         }
         rows = Int.MAX_VALUE
     }

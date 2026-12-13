@@ -3,12 +3,10 @@ package com.quenan.duji.data.day
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import androidx.paging.map
 import com.quenan.duji.calendar.DayCalendar
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -17,7 +15,7 @@ internal class DayRepository(private val dao: DayDao) {
     private val writes = Mutex()
     private var refreshedFor: LocalDate? = null
 
-    fun observeDays(query: String = ""): Flow<PagingData<DaySummary>> = Pager(
+    fun observeDays(query: String = ""): Flow<PagingData<DayListItem>> = Pager(
         config = PagingConfig(
             pageSize = 50,
             initialLoadSize = 50,
@@ -26,14 +24,7 @@ internal class DayRepository(private val dao: DayDao) {
             maxSize = 200,
         ),
         pagingSourceFactory = { dao.pagingSource(query) },
-    ).flow.map { page ->
-        page.map { item ->
-            withContext(Dispatchers.Default) {
-                val date = LocalDate.ofEpochDay(item.nextOccurrenceEpochDay)
-                DaySummary(item, date, if (item.isLunar) DayCalendar.lunar(date) else null)
-            }
-        }
-    }
+    ).flow
 
     suspend fun get(id: Long): DayEvent? = dao.get(id)
 
