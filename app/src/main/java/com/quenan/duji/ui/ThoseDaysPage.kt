@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.quenan.duji.R
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -15,15 +14,16 @@ import top.yukonga.miuix.kmp.icon.symbol.Settings
 @Composable
 internal fun ThoseDaysPage(
     viewModel: DayViewModel,
+    workState: MainPageWorkState,
     bottomBarPadding: PaddingValues,
     searchExpanded: Boolean,
     onSearchExpandedChange: (Boolean) -> Unit,
     onAddDay: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    val days = viewModel.days.collectAsLazyPagingItems()
-    val environment by viewModel.environment.collectAsStateWithLifecycle()
-    val scheduleError by viewModel.scheduleError.collectAsStateWithLifecycle()
+    val days = rememberDayListPresentation(viewModel.days.collectAsLazyPagingItems(), workState)
+    val environment by viewModel.environment.collectAsStateWhenMainPageIdle(workState)
+    val scheduleError by viewModel.scheduleError.collectAsStateWhenMainPageIdle(workState)
     val countLayout = rememberDayCountLayout()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     PageScaffold(

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -50,6 +52,9 @@ import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
+import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
+import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
 private enum class MainTab(val title: Int, val emptyMessage: Int, val emptyDescription: Int, val icon: VariableSymbol) {
@@ -65,6 +70,9 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
     val pagerState = rememberPagerState { tabs.size }
     val scope = rememberCoroutineScope()
     val navigation = remember(pagerState, scope) { MainPagerNavigation(pagerState, scope) }
+    val workState = rememberMainPageWorkState(navigation) {
+        navigation.isNavigating || pagerState.isScrollInProgress
+    }
     val backdrop = rememberBlurBackdrop()
     var daySearchExpanded by rememberSaveable { mutableStateOf(false) }
     var addSheetMounted by rememberSaveable { mutableStateOf(false) }
@@ -98,11 +106,15 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
             GlassNavigationItem(icon = tab.icon.toImageVector(), label = labels[index])
         }
     }
-    val preparationAllowed = remember(pagerState) { { !pagerState.isScrollInProgress } }
+    val preparationAllowed = remember(workState) { { workState.preparationAllowed } }
+    val flingBehavior = PagerDefaults.flingBehavior(
+        state = pagerState,
+        snapAnimationSpec = PagerNavigationSpringSpec,
+    )
     LaunchedEffect(addSheetMounted) {
         if (!addSheetMounted) {
-            snapshotFlow { pagerState.isScrollInProgress }.collectLatest { moving ->
-                if (!moving) {
+            snapshotFlow { workState.preparationAllowed }.collectLatest { allowed ->
+                if (allowed) {
                     delay(150)
                     addSheetMounted = true
                 }
@@ -119,11 +131,17 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
         snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.padding(horizontal = 12.dp)) },
         bottomBar = {
             if (!daySearchExpanded) {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().trackMainNavigationInput(workState),
+                    contentAlignment = Alignment.Center,
+                ) {
                     GlassNavigationBar(
                         items = navigationItems,
                         selectedIndex = navigation.selectedPage,
-                        onSelect = navigation::animateToPage,
+                        onSelect = { page ->
+                            workState.prioritizeTransition()
+                            navigation.animateToPage(page)
+                        },
                         backdrop = backdrop,
                         modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp),
                         trailingAction = if (navigation.selectedPage == MainTab.ThoseDays.ordinal) {
@@ -166,14 +184,26 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel) {
                 },
             )
         }
-        MainTabPager(
+        HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize().pageBackdrop(backdrop),
-            userScrollEnabled = !daySearchExpanded,
+            modifier = Modifier.fillMaxSize().pageBackdrop(backdrop).pagerGestureOverride(
+                pagerState = pagerState,
+                flingBehavior = flingBehavior,
+                enabled = !daySearchExpanded,
+                onTriggered = workState::prioritizeTransition,
+            ),
+            userScrollEnabled = false,
+            pageNestedScrollConnection = PagerGestureNestedScrollConnection,
+            verticalAlignment = Alignment.Top,
+            flingBehavior = flingBehavior,
+            overscrollEffect = null,
+            beyondViewportPageCount = tabs.lastIndex,
+            key = { tabs[it].name },
         ) { page ->
             if (page == MainTab.ThoseDays.ordinal) {
                 ThoseDaysPage(
                     viewModel = viewModel,
+                    workState = workState,
                     bottomBarPadding = contentPadding,
                     searchExpanded = daySearchExpanded,
                     onSearchExpandedChange = { daySearchExpanded = it },
@@ -210,11 +240,14 @@ private class MainPagerNavigation(
 ) {
     var selectedPage by mutableIntStateOf(pagerState.currentPage)
         private set
+    var isNavigating by mutableStateOf(false)
+        private set
     private var navigationJob: Job? = null
 
     fun animateToPage(page: Int) {
         if (page == selectedPage) return
         val previousJob = navigationJob
+        isNavigating = true
         selectedPage = page
         navigationJob = scope.launch(start = CoroutineStart.LAZY) {
             try {
@@ -222,6 +255,7 @@ private class MainPagerNavigation(
             } finally {
                 if (navigationJob === coroutineContext.job) {
                     navigationJob = null
+                    isNavigating = false
                     selectedPage = pagerState.currentPage
                 }
             }

@@ -30,7 +30,7 @@ internal fun DaySearchResults(
     countLayout: DayCountLayout,
     scheduleError: Boolean,
 ) {
-    val days = viewModel.searchDays.collectAsLazyPagingItems()
+    val days = rememberDayListPresentation(viewModel.searchDays.collectAsLazyPagingItems())
     LaunchedEffect(query) { viewModel.search(query) }
     DisposableEffect(viewModel) {
         onDispose { viewModel.search(null) }

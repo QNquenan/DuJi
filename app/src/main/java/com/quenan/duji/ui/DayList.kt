@@ -28,8 +28,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.itemKey
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayEnvironment
 import com.quenan.duji.data.day.DayListItem
@@ -44,7 +42,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal fun LazyListScope.dayList(
-    days: LazyPagingItems<DayListItem>,
+    days: DayListPresentation,
     environment: DayEnvironment,
     countLayout: DayCountLayout,
     scheduleError: Boolean,
@@ -83,7 +81,7 @@ internal fun LazyListScope.dayList(
     } else if (days.itemCount > 0) {
         item(key = "day_top_space") { Spacer(Modifier.height(UiSpacing.cardGap)) }
     }
-    items(count = days.itemCount, key = days.itemKey { it.id }, contentType = { "day" }) { index ->
+    items(count = days.itemCount, key = days::itemKey, contentType = { "day" }) { index ->
         days[index]?.let { DayEventCard(it, environment, countLayout) }
     }
     when (days.loadState.append) {

@@ -123,9 +123,10 @@ internal fun DaySheetPreparation(canPrepare: () -> Boolean = { true }, content: 
     LaunchedEffect(canPrepare) {
         while (rows <= LastRevealIndex) {
             snapshotFlow { canPrepare() }.first { it }
-            withFrameNanos { }
+            repeat(2) { withFrameNanos { } }
             if (canPrepare()) rows++
         }
+        snapshotFlow { canPrepare() }.first { it }
         rows = Int.MAX_VALUE
     }
     SubcomposeLayout(
