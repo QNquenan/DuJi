@@ -37,6 +37,8 @@
     <string name="picker_year">%1$d年</string>
     <string name="picker_month">%1$d月</string>
     <string name="picker_day">%1$d日</string>
+    <string name="monthly_day">每月 %1$d 日</string>
+    <string name="monthly_short_month_hint">当月没有该日时取月末，下月仍按原日号计算</string>
     <string name="leap_month">闰%1$s</string>
     <string name="solar_full_date">%1$d年%2$d月%3$d日</string>
     <string name="solar_month_day">%1$d月%2$d日</string>

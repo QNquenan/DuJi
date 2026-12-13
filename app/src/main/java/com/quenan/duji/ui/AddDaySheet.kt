@@ -184,7 +184,7 @@ internal fun AddDaySheet(
                                 DayValueRow(
                                     title = stringResource(R.string.target_date),
                                     enabled = !isSaving,
-                                    value = dayDateLabel(targetDate, lunar, monthly || (hideYear && birthday), weekly),
+                                    value = dayDateLabel(targetDate, lunar, hideYear && birthday, weekly, monthly),
                                     onClick = { openOverlay(1) },
                                 )
                             },
@@ -301,12 +301,15 @@ internal fun AddDaySheet(
                             DayRepeat.WEEKLY -> today.with(TemporalAdjusters.nextOrSame(
                                 LocalDate.ofEpochDay(requireNotNull(targetDate)).dayOfWeek,
                             ))
+                            DayRepeat.MONTHLY -> DayCalendar.monthlyAnchor(
+                                LocalDate.ofEpochDay(requireNotNull(targetDate)).dayOfMonth, today,
+                            )
                             else -> LocalDate.ofEpochDay(requireNotNull(targetDate))
                         }
                         onConfirm(DayDraft(
                             name = name.text.toString().trim(),
                             targetEpochDay = target.toEpochDay(),
-                            isLunar = lunar && !weekly && !custom,
+                            isLunar = lunar && !weekly && !monthly && !custom,
                             repeatRule = repeatRule,
                             customCycleDays = interval.takeIf { custom },
                             pinned = pinned,

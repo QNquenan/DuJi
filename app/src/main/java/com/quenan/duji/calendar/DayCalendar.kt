@@ -32,6 +32,11 @@ internal object DayCalendar {
 
     fun clamp(date: LocalDate): LocalDate = date.coerceIn(minimum, maximum)
 
+    fun monthlyAnchor(day: Int, today: LocalDate): LocalDate {
+        val month = if (day <= today.lengthOfMonth()) today else today.minusMonths(1)
+        return month.withDayOfMonth(day)
+    }
+
     fun lunar(date: LocalDate): LunarDay {
         val calendar = newCalendar()
         calendar.timeInMillis = date.atTime(12, 0).toInstant(zone).toEpochMilli()
