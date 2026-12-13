@@ -3,10 +3,13 @@ package com.quenan.duji.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -50,6 +53,7 @@ import top.yukonga.miuix.kmp.glass.GlassDialogDefaults
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
 @Composable
 internal fun DayDatePicker(
@@ -66,66 +70,19 @@ internal fun DayDatePicker(
     val birthday = repeatRule == DayRepeat.BIRTHDAY
     val weekly = repeatRule == DayRepeat.WEEKLY
     val monthly = repeatRule == DayRepeat.MONTHLY
-    var epoch by rememberSaveable { mutableStateOf(initialDate ?: DayCalendar.clamp(LocalDate.now()).toEpochDay()) }
+    val initialEpoch = rememberSaveable { initialDate ?: DayCalendar.clamp(LocalDate.now()).toEpochDay() }
+    var solarEpoch by rememberSaveable { mutableStateOf(initialEpoch) }
+    var lunarEpoch by rememberSaveable { mutableStateOf(initialEpoch) }
+    var lunarReady by remember { mutableStateOf(false) }
     var useLunar by rememberSaveable { mutableStateOf(initialLunar) }
     var hideYear by rememberSaveable { mutableStateOf(initialHideYear && birthday) }
-    val date = remember(epoch) { LocalDate.ofEpochDay(epoch) }
+    val date = remember(initialEpoch) { LocalDate.ofEpochDay(initialEpoch) }
     var weekday by rememberSaveable { mutableIntStateOf(date.dayOfWeek.value) }
     var monthDay by rememberSaveable { mutableIntStateOf(date.dayOfMonth) }
     val weekdayNames = stringArrayResource(R.array.weekday_names)
-    // 滚轮已提供农历月日，复用结果以避免停滚时再次调用 ICU 换算。
-    var knownLunar by remember { mutableStateOf<Pair<Long, LunarDay>?>(null) }
-    val lunar = remember(date, useLunar, weekly, monthly, knownLunar) {
-        if (useLunar && !weekly && !monthly) {
-            knownLunar?.takeIf { it.first == epoch }?.second ?: DayCalendar.lunar(date)
-        } else null
-    }
-    var monthResult by remember { mutableStateOf<Pair<Int, List<LunarMonth>>?>(null) }
-    LaunchedEffect(lunar?.year) {
-        if (lunar != null && monthResult?.first != lunar.year) {
-            monthResult = withContext(Dispatchers.Default) { lunar.year to DayCalendar.months(lunar.year) }
-        }
-    }
-    val months = monthResult?.second
     val resources = LocalContext.current.resources
-    val monthNames = stringArrayResource(R.array.lunar_month_names)
-    val dayNames = stringArrayResource(R.array.lunar_day_names)
-    val scope = rememberCoroutineScope()
-    var yearChangeJob by remember { mutableStateOf<Job?>(null) }
-    var changingYear by remember { mutableStateOf(false) }
-    var pendingYear by remember { mutableStateOf<Int?>(null) }
+    val pagerState = rememberPagerState(initialPage = if (initialLunar) 1 else 0) { 2 }
     var confirmedSelection by remember { mutableStateOf<Triple<Long, Boolean, Boolean>?>(null) }
-
-    fun selectLunarDate(year: Int, month: LunarMonth, day: Int) {
-        val next = month.date(day).toEpochDay()
-        val selectedDay = (next - month.start.toEpochDay() + 1).toInt()
-        knownLunar = next to LunarDay(year, month.month, month.leap, selectedDay)
-        epoch = next
-    }
-
-    fun changeLunarYear(year: Int) {
-        val selectedLunar = lunar ?: return
-        yearChangeJob?.cancel()
-        changingYear = true
-        pendingYear = year
-        yearChangeJob = scope.launch {
-            val nextMonths = withContext(Dispatchers.Default) { DayCalendar.months(year) }
-            val next = nextMonths.firstOrNull { it.month == selectedLunar.month && it.leap == selectedLunar.leap }
-                ?: nextMonths.firstOrNull { it.month == selectedLunar.month }
-                ?: nextMonths.last()
-            monthResult = year to nextMonths
-            selectLunarDate(year, next, selectedLunar.day)
-            changingYear = false
-            pendingYear = null
-        }
-    }
-
-    fun selectDate(next: LocalDate) {
-        yearChangeJob?.cancel()
-        changingYear = false
-        pendingYear = null
-        epoch = next.toEpochDay()
-    }
 
     GlassDialog(
         show = show,
@@ -171,15 +128,14 @@ internal fun DayDatePicker(
                     modifier = Modifier.fillMaxWidth().padding(top = UiSpacing.inlineGap),
                 )
             } else {
+                val calendarPage = if (useLunar) 1 else 0
+                LaunchedEffect(calendarPage) {
+                    pagerState.springAnimateToPage(calendarPage)
+                }
                 GlassSegmentedTabRow(
                     tabs = listOf(stringResource(R.string.solar_calendar), stringResource(R.string.lunar_calendar)),
-                    selectedIndex = if (useLunar) 1 else 0,
-                    onSelect = {
-                        yearChangeJob?.cancel()
-                        changingYear = false
-                        pendingYear = null
-                        useLunar = it == 1
-                    },
+                    selectedIndex = calendarPage,
+                    onSelect = { useLunar = it == 1 },
                     backdrop = backdrop,
                     material = GlassDialogDefaults.material(),
                     modifier = Modifier.fillMaxWidth(),
@@ -191,77 +147,27 @@ internal fun DayDatePicker(
                         title = stringResource(R.string.hide_year),
                     )
                 }
-                if (useLunar && lunar != null) {
-                    val currentMonths = months
-                    if (currentMonths == null) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(top = UiSpacing.itemGap)
-                                .height(NumberPickerDefaults.ItemHeight * 5),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            CircularProgressIndicator()
-                        }
-                    } else {
-                        val monthsReady = !changingYear && monthResult?.first == lunar.year
-                        val monthIndex = currentMonths.indexOfFirst { it.month == lunar.month && it.leap == lunar.leap }
-                            .coerceAtLeast(0)
-                        val month = currentMonths[monthIndex]
-                        Row(modifier = Modifier.fillMaxWidth().padding(top = UiSpacing.itemGap)) {
-                            if (!hideYear) {
-                                DayDateNumberPicker(
-                                    value = pendingYear ?: lunar.year,
-                                    onValueChange = ::changeLunarYear,
-                                    range = 1900..2100,
-                                    label = { resources.getString(R.string.picker_year, it) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                            DayDateNumberPicker(
-                                value = monthIndex,
-                                onValueChange = { selectLunarDate(lunar.year, currentMonths[it], lunar.day) },
-                                range = currentMonths.indices,
-                                label = {
-                                    val value = currentMonths[it]
-                                    val name = monthNames[value.month - 1]
-                                    if (value.leap) resources.getString(R.string.leap_month, name) else name
-                                },
-                                enabled = monthsReady,
-                                modifier = Modifier.weight(1f),
-                            )
-                            DayDateNumberPicker(
-                                value = lunar.day,
-                                onValueChange = { selectLunarDate(lunar.year, month, it) },
-                                range = month.firstSelectableDay..month.lastSelectableDay,
-                                label = { dayNames[it - 1] },
-                                enabled = monthsReady,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                } else {
-                    Row(modifier = Modifier.fillMaxWidth().padding(top = UiSpacing.itemGap)) {
-                        if (!hideYear) {
-                            DayDateNumberPicker(
-                                value = date.year,
-                                onValueChange = { selectDate(date.withYear(it)) },
-                                range = 1901..2100,
-                                label = { resources.getString(R.string.picker_year, it) },
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        DayDateNumberPicker(
-                            value = date.monthValue,
-                            onValueChange = { selectDate(date.withMonth(it)) },
-                            range = 1..12,
-                            label = { resources.getString(R.string.picker_month, it) },
-                            modifier = Modifier.weight(1f),
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxWidth().padding(top = UiSpacing.itemGap)
+                        .height(NumberPickerDefaults.ItemHeight * 5),
+                    userScrollEnabled = false,
+                    beyondViewportPageCount = 1,
+                    key = { it },
+                    verticalAlignment = Alignment.Top,
+                ) { page ->
+                    if (page == 0) {
+                        SolarDayDatePicker(
+                            epoch = solarEpoch,
+                            hideYear = hideYear,
+                            onSelect = { solarEpoch = it },
                         )
-                        DayDateNumberPicker(
-                            value = date.dayOfMonth,
-                            onValueChange = { selectDate(date.withDayOfMonth(it)) },
-                            range = 1..date.lengthOfMonth(),
-                            label = { resources.getString(R.string.picker_day, it) },
-                            modifier = Modifier.weight(1f),
+                    } else {
+                        LunarDayDatePicker(
+                            initialEpoch = lunarEpoch,
+                            hideYear = hideYear,
+                            onSelect = { lunarEpoch = it },
+                            onReadyChange = { lunarReady = it },
                         )
                     }
                 }
@@ -273,12 +179,140 @@ internal fun DayDatePicker(
                     val selectedDate = when {
                         weekly -> today.with(TemporalAdjusters.nextOrSame(DayOfWeek.of(weekday))).toEpochDay()
                         monthly -> DayCalendar.monthlyAnchor(monthDay, today).toEpochDay()
-                        else -> epoch
+                        useLunar -> lunarEpoch
+                        else -> solarEpoch
                     }
                     confirmedSelection = Triple(selectedDate, useLunar && !weekly && !monthly, hideYear && birthday)
                     onDismiss()
                 },
-                enabled = weekly || monthly || (!changingYear && (!useLunar || monthResult?.first == lunar?.year)),
+                enabled = weekly || monthly || (!pagerState.isScrollInProgress && (!useLunar || lunarReady)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SolarDayDatePicker(
+    epoch: Long,
+    hideYear: Boolean,
+    onSelect: (Long) -> Unit,
+) {
+    val date = remember(epoch) { LocalDate.ofEpochDay(epoch) }
+    val resources = LocalContext.current.resources
+    Row(modifier = Modifier.fillMaxWidth()) {
+        if (!hideYear) {
+            DayDateNumberPicker(
+                value = date.year,
+                onValueChange = { onSelect(date.withYear(it).toEpochDay()) },
+                range = 1901..2100,
+                label = { resources.getString(R.string.picker_year, it) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        DayDateNumberPicker(
+            value = date.monthValue,
+            onValueChange = { onSelect(date.withMonth(it).toEpochDay()) },
+            range = 1..12,
+            label = { resources.getString(R.string.picker_month, it) },
+            modifier = Modifier.weight(1f),
+        )
+        DayDateNumberPicker(
+            value = date.dayOfMonth,
+            onValueChange = { onSelect(date.withDayOfMonth(it).toEpochDay()) },
+            range = 1..date.lengthOfMonth(),
+            label = { resources.getString(R.string.picker_day, it) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+private data class LunarPickerSelection(val lunar: LunarDay, val months: List<LunarMonth>)
+
+@Composable
+private fun LunarDayDatePicker(
+    initialEpoch: Long,
+    hideYear: Boolean,
+    onSelect: (Long) -> Unit,
+    onReadyChange: (Boolean) -> Unit,
+) {
+    var selection by remember { mutableStateOf<LunarPickerSelection?>(null) }
+    var pendingYear by remember { mutableStateOf<Int?>(null) }
+    var yearChangeJob by remember { mutableStateOf<Job?>(null) }
+    val scope = rememberCoroutineScope()
+    val resources = LocalContext.current.resources
+    val monthNames = stringArrayResource(R.array.lunar_month_names)
+    val dayNames = stringArrayResource(R.array.lunar_day_names)
+    LaunchedEffect(Unit) {
+        selection = withContext(Dispatchers.Default) {
+            val lunar = DayCalendar.lunar(LocalDate.ofEpochDay(initialEpoch))
+            LunarPickerSelection(lunar, DayCalendar.months(lunar.year))
+        }
+        onReadyChange(true)
+    }
+
+    fun selectDate(current: LunarPickerSelection, month: LunarMonth, day: Int) {
+        val next = month.date(day)
+        val selectedDay = (next.toEpochDay() - month.start.toEpochDay() + 1).toInt()
+        selection = current.copy(lunar = LunarDay(current.lunar.year, month.month, month.leap, selectedDay))
+        onSelect(next.toEpochDay())
+    }
+
+    fun changeYear(year: Int) {
+        val current = selection ?: return
+        yearChangeJob?.cancel()
+        pendingYear = year
+        onReadyChange(false)
+        yearChangeJob = scope.launch {
+            val months = withContext(Dispatchers.Default) { DayCalendar.months(year) }
+            val month = months.firstOrNull { it.month == current.lunar.month && it.leap == current.lunar.leap }
+                ?: months.firstOrNull { it.month == current.lunar.month }
+                ?: months.last()
+            selectDate(LunarPickerSelection(current.lunar.copy(year = year), months), month, current.lunar.day)
+            pendingYear = null
+            onReadyChange(true)
+        }
+    }
+
+    val current = selection
+    if (current == null) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+    } else {
+        val lunar = current.lunar
+        val monthIndex = current.months.indexOfFirst { it.month == lunar.month && it.leap == lunar.leap }
+            .coerceAtLeast(0)
+        val month = current.months[monthIndex]
+        val dateEnabled = pendingYear == null
+        Row(modifier = Modifier.fillMaxWidth()) {
+            if (!hideYear) {
+                DayDateNumberPicker(
+                    value = pendingYear ?: lunar.year,
+                    onValueChange = ::changeYear,
+                    range = 1900..2100,
+                    label = { resources.getString(R.string.picker_year, it) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            DayDateNumberPicker(
+                value = monthIndex,
+                onValueChange = { selectDate(current, current.months[it], lunar.day) },
+                range = current.months.indices,
+                label = {
+                    val value = current.months[it]
+                    val name = monthNames[value.month - 1]
+                    if (value.leap) resources.getString(R.string.leap_month, name) else name
+                },
+                enabled = dateEnabled,
+                modifier = Modifier.weight(1f),
+            )
+            DayDateNumberPicker(
+                value = lunar.day,
+                onValueChange = { selectDate(current, month, it) },
+                range = month.firstSelectableDay..month.lastSelectableDay,
+                label = { dayNames[it - 1] },
+                enabled = dateEnabled,
+                modifier = Modifier.weight(1f),
             )
         }
     }
