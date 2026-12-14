@@ -17,8 +17,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -42,6 +45,7 @@ import com.quenan.duji.ui.theme.UiSpacing
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.Period
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import top.yukonga.miuix.kmp.basic.Card
@@ -143,20 +147,33 @@ private fun DayDetailNumbers(
     val duration = if (event.draft.preciseTime) Duration.between(clock.value, target).abs() else Duration.ZERO
     val days = (if (event.draft.preciseTime) duration.toDays()
         else abs(date.toEpochDay() - environment.today.toEpochDay())) + if (event.draft.includeStartDay) 1 else 0
+    var calendarFormat by rememberSaveable(event.id) { mutableStateOf(false) }
+    val grouped = calendarFormat && days >= 7
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            text = days.toString(),
-            autoSize = TextAutoSize.StepBased(minFontSize = 32.sp, maxFontSize = 96.sp, stepSize = 2.sp),
-            fontWeight = FontWeight.Bold,
-            color = MiuixTheme.colorScheme.onSurface,
-            maxLines = 1,
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center,
-        )
+            cornerRadius = UiSpacing.inlineGap,
+            showIndication = true,
+            onClick = if (days >= 7) ({ calendarFormat = !calendarFormat }) else null,
+        ) {
+            Text(
+                text = if (grouped) dayDetailPeriodLabel(days, date, environment.today) else days.toString(),
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = if (grouped) 20.sp else 32.sp,
+                    maxFontSize = if (grouped) 56.sp else 96.sp,
+                    stepSize = 2.sp,
+                ),
+                fontWeight = FontWeight.Bold,
+                color = MiuixTheme.colorScheme.onSurface,
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
+        }
         if (event.draft.preciseTime) {
             val timeStyle = MiuixTheme.textStyles.body1.copy(
                 fontFamily = FontFamily.Monospace,
@@ -181,6 +198,19 @@ private fun DayDetailNumbers(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun dayDetailPeriodLabel(days: Long, date: LocalDate, today: LocalDate): String {
+    val period = remember(days, date, today) {
+        val start = if (date < today) date else date.minusDays(days)
+        Period.between(start, start.plusDays(days))
+    }
+    return when {
+        period.years > 0 -> stringResource(R.string.day_detail_years_months_days, period.years, period.months, period.days)
+        period.months > 0 -> stringResource(R.string.day_detail_months_days, period.months, period.days)
+        else -> stringResource(R.string.day_detail_weeks_days, days / 7, days % 7)
     }
 }
 
