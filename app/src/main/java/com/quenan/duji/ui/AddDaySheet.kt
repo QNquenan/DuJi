@@ -29,7 +29,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +39,7 @@ import com.quenan.duji.R
 import com.quenan.duji.calendar.DayCalendar
 import com.quenan.duji.data.day.DayDraft
 import com.quenan.duji.data.day.DayRepeat
+import com.quenan.duji.ui.theme.StatusColors
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import kotlinx.coroutines.launch
@@ -238,16 +238,21 @@ internal fun AddDaySheet(
                             )
                         },
                         DayCardItem("color") {
+                            val previewColor = StatusColors.eventColor(eventColor)
                             DayValueRow(
                                 title = stringResource(R.string.event_color),
                                 enabled = !isSaving,
-                                value = if (eventColor == null) stringResource(R.string.not_set) else null,
+                                value = when {
+                                    eventColor == null -> stringResource(R.string.theme_color)
+                                    previewColor.alpha == 0f -> stringResource(R.string.no_color)
+                                    else -> null
+                                },
                                 onClick = { openOverlay(4) },
                                 preview = {
-                                    eventColor?.let {
+                                    if (previewColor.alpha > 0f) {
                                         Box(
                                             Modifier.padding(end = 8.dp).size(width = 36.dp, height = 22.dp)
-                                                .squircleBackground(Color(it), 6.dp),
+                                                .squircleBackground(previewColor, 6.dp),
                                         )
                                     }
                                 },

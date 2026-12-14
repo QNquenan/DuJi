@@ -34,6 +34,7 @@
     <string name="event_name">事件名称</string>
     <string name="required">必填</string>
     <string name="pin_event">置顶</string>
+    <string name="day_pinned">置顶</string>
     <string name="repeat">重复</string>
     <string name="custom_cycle">重复周期</string>
     <string name="custom_cycle_hint">必填，每 N 天</string>
@@ -70,7 +71,8 @@
     <string name="reminder_time">提醒时间</string>
     <string name="show_precise_time">显示精确时间</string>
     <string name="event_color">事件颜色</string>
-    <string name="no_color">取消颜色</string>
+    <string name="theme_color">主题色</string>
+    <string name="no_color">不要颜色</string>
     <string name="color_selected">已选择</string>
     <string name="preset_color">预设颜色 %1$d</string>
     <string name="event_name_required">请输入事件名称</string>

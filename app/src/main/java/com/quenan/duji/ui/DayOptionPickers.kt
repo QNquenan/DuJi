@@ -277,7 +277,12 @@ internal fun DayColorPicker(
 ) {
     var selectedColor by rememberSaveable { mutableStateOf(initialColor) }
     val primary = MiuixTheme.colorScheme.primary.toArgb()
-    var customColor by rememberSaveable { mutableIntStateOf(initialColor ?: primary) }
+    var customColor by rememberSaveable {
+        mutableIntStateOf(initialColor?.takeIf { Color(it).alpha > 0f } ?: primary)
+    }
+    val options = remember {
+        listOf<Int?>(null, Color.Transparent.toArgb()) + StatusColors.eventPresets.map { it.toArgb() }
+    }
     GlassDialog(
         show = show,
         backdrop = backdrop,
@@ -291,21 +296,22 @@ internal fun DayColorPicker(
                 .verticalScroll(rememberScrollState()),
         ) {
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
-                (listOf<Color?>(null) + StatusColors.eventPresets).forEachIndexed { index, color ->
-                    val isSelected = selectedColor == color?.toArgb()
-                    val description = if (color == null) {
-                        stringResource(R.string.no_color)
-                    } else {
-                        stringResource(R.string.preset_color, index)
+                options.forEachIndexed { index, option ->
+                    val color = StatusColors.eventColor(option)
+                    val isSelected = selectedColor == option
+                    val description = when {
+                        option == null -> stringResource(R.string.theme_color)
+                        color.alpha == 0f -> stringResource(R.string.no_color)
+                        else -> stringResource(R.string.preset_color, index - 1)
                     }
                     Box(modifier = Modifier.padding(end = 8.dp)) {
                         GlassIconButton(
                             onClick = {
-                                selectedColor = color?.toArgb()
-                                if (color != null) customColor = color.toArgb()
+                                selectedColor = option
+                                if (color.alpha > 0f) customColor = color.toArgb()
                             },
                             inheritTopBarMaterial = false,
-                            fill = color ?: GlassCardDefaults.color(),
+                            fill = if (color.alpha > 0f) color else GlassCardDefaults.color(),
                             shadow = null,
                             stroke = null,
                             size = 40.dp,
@@ -318,7 +324,7 @@ internal fun DayColorPicker(
                                 selected = isSelected
                             },
                         ) {
-                            if (color == null) {
+                            if (color.alpha == 0f) {
                                 Icon(
                                     imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
                                     contentDescription = null,

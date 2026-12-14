@@ -10,5 +10,6 @@ internal object UiSpacing {
     val itemGap = 12.dp
     val inlineGap = 8.dp
     val compactGap = 4.dp
+    val badgeVertical = 2.dp
     val dayItemVertical = 10.dp
 }
