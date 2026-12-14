@@ -3,11 +3,15 @@ package com.quenan.duji.ui
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.quenan.duji.R
+import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 
@@ -25,6 +29,9 @@ internal fun ThoseDaysPage(
     val environment by viewModel.environment.collectAsStateWhenMainPageIdle(workState)
     val scheduleError by viewModel.scheduleError.collectAsStateWhenMainPageIdle(workState)
     val countLayout = rememberDayCountLayout()
+    val sort by viewModel.sort.collectAsStateWhenMainPageIdle(workState)
+    val sortAnchor = rememberGlassPopupAnchor()
+    var sortExpanded by remember { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     PageScaffold(
         title = stringResource(R.string.those_days),
@@ -44,11 +51,25 @@ internal fun ThoseDaysPage(
                 scheduleError = scheduleError,
             )
         },
-        actions = {
+        navigationIcon = {
             TopBarIconButton(
                 icon = MiuixIcons.Symbol.Settings,
                 contentDescription = stringResource(R.string.settings),
                 onClick = onOpenSettings,
+            )
+        },
+        actions = {
+            DaySortButton(anchor = sortAnchor, onClick = { sortExpanded = true })
+        },
+        topLayer = { backdrop ->
+            DaySortMenu(
+                expanded = sortExpanded,
+                onDismissRequest = { sortExpanded = false },
+                anchor = sortAnchor,
+                backdrop = backdrop,
+                sort = sort,
+                onFieldChange = viewModel::setSortField,
+                onDirectionChange = viewModel::setSortDirection,
             )
         },
     ) {

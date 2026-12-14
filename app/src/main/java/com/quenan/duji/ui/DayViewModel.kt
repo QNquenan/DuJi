@@ -6,29 +6,41 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.quenan.duji.data.day.DayDraft
 import com.quenan.duji.data.day.DayEnvironment
-import com.quenan.duji.data.day.DayRepository
 import com.quenan.duji.data.day.DayListItem
+import com.quenan.duji.data.day.DayRepository
+import com.quenan.duji.data.day.DaySort
+import com.quenan.duji.data.day.DaySortDirection
+import com.quenan.duji.data.day.DaySortField
 import com.quenan.duji.data.day.DayTimeSource
+import com.quenan.duji.data.settings.SettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 internal enum class DaySaveState { IDLE, SAVING, SAVED, ERROR }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 internal class DayViewModel(
     private val repository: DayRepository,
     timeSource: DayTimeSource,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
-    val days = repository.observeDays().cachedIn(viewModelScope)
+    val sort = settings.settings.map { it.daySort }.distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, DaySort())
+    val days = sort.flatMapLatest { repository.observeDays(sort = it) }.cachedIn(viewModelScope)
     private val searchQuery = MutableStateFlow<String?>(null)
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val searchDays = searchQuery.flatMapLatest { query ->
-        if (query == null) flowOf(PagingData.empty<DayListItem>()) else repository.observeDays(query)
+    val searchDays = combine(searchQuery, sort) { query, sort -> query to sort }.flatMapLatest { (query, sort) ->
+        if (query == null) flowOf(PagingData.empty<DayListItem>()) else repository.observeDays(query, sort)
     }.cachedIn(viewModelScope)
     private val _environment = MutableStateFlow(DayEnvironment.current())
     val environment = _environment.asStateFlow()
@@ -49,6 +61,14 @@ internal class DayViewModel(
 
     fun search(query: String?) {
         searchQuery.value = query?.trim()
+    }
+
+    fun setSortField(field: DaySortField) {
+        viewModelScope.launch { settings.setDaySortField(field) }
+    }
+
+    fun setSortDirection(direction: DaySortDirection) {
+        viewModelScope.launch { settings.setDaySortDirection(direction) }
     }
 
     private suspend fun refresh(environment: DayEnvironment) {

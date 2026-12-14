@@ -4,18 +4,14 @@ import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import androidx.room.Update
 
 @Dao
 internal interface DayDao {
-    @Query("""
-        SELECT id, name, nextOccurrenceEpochDay, isLunar, hideYear, pinned,
-               emoji, includeStartDay, preciseTime, color
-        FROM day_events
-        WHERE :query = '' OR instr(lower(name), lower(:query)) > 0
-        ORDER BY pinned DESC, nextOccurrenceEpochDay ASC, id DESC
-    """)
-    fun pagingSource(query: String): PagingSource<Int, DayListItem>
+    @RawQuery(observedEntities = [DayEvent::class])
+    fun pagingSource(query: RoomRawQuery): PagingSource<Int, DayListItem>
 
     @Query("SELECT * FROM day_events WHERE id = :id")
     suspend fun get(id: Long): DayEvent?

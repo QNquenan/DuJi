@@ -3,6 +3,7 @@ package com.quenan.duji.data.day
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.room.RoomRawQuery
 import com.quenan.duji.calendar.DayCalendar
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -15,16 +16,39 @@ internal class DayRepository(private val dao: DayDao) {
     private val writes = Mutex()
     private var refreshedFor: LocalDate? = null
 
-    fun observeDays(query: String = ""): Flow<PagingData<DayListItem>> = Pager(
-        config = PagingConfig(
-            pageSize = 50,
-            initialLoadSize = 50,
-            prefetchDistance = 10,
-            enablePlaceholders = false,
-            maxSize = 200,
-        ),
-        pagingSourceFactory = { dao.pagingSource(query) },
-    ).flow
+    fun observeDays(query: String = "", sort: DaySort = DaySort()): Flow<PagingData<DayListItem>> {
+        val column = when (sort.field) {
+            DaySortField.NAME -> "name COLLATE LOCALIZED"
+            DaySortField.DATE -> "nextOccurrenceEpochDay"
+        }
+        val direction = when (sort.direction) {
+            DaySortDirection.ASCENDING -> "ASC"
+            DaySortDirection.DESCENDING -> "DESC"
+        }
+        val sql = RoomRawQuery(
+            sql = """
+                SELECT id, name, nextOccurrenceEpochDay, isLunar, hideYear, pinned,
+                       emoji, includeStartDay, preciseTime, color
+                FROM day_events
+                WHERE ? = '' OR instr(lower(name), lower(?)) > 0
+                ORDER BY pinned DESC, $column $direction, id DESC
+            """.trimIndent(),
+            onBindStatement = {
+                it.bindText(1, query)
+                it.bindText(2, query)
+            },
+        )
+        return Pager(
+            config = PagingConfig(
+                pageSize = 50,
+                initialLoadSize = 50,
+                prefetchDistance = 10,
+                enablePlaceholders = false,
+                maxSize = 200,
+            ),
+            pagingSourceFactory = { dao.pagingSource(sql) },
+        ).flow
+    }
 
     suspend fun get(id: Long): DayEvent? = dao.get(id)
 

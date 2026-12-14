@@ -2,6 +2,7 @@ package com.quenan.duji.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -80,6 +81,7 @@ internal fun PageScaffold(
     searchExpanded: Boolean = false,
     onSearchExpandedChange: (Boolean) -> Unit = {},
     searchContent: (@Composable (String, PaddingValues, LazyListState, ScrollBehavior) -> Unit)? = null,
+    topLayer: @Composable BoxScope.(LayerBackdrop?) -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
     val backdrop = rememberBlurBackdrop()
@@ -142,6 +144,7 @@ internal fun PageScaffold(
                 item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }
             }
         }
+        topLayer(backdrop)
         if (searchLabel != null && searchContent != null) {
             GlassSearchOverlay(
                 expanded = searchExpanded,
@@ -213,8 +216,9 @@ internal fun TopBarIconButton(
     contentDescription: String,
     onClick: () -> Unit,
     iconModifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,
 ) {
-    GlassIconButton(onClick = onClick) {
+    GlassIconButton(onClick = onClick, modifier = modifier) {
         Icon(
             imageVector = remember(icon) { icon.toImageVector() },
             contentDescription = contentDescription,

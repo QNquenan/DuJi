@@ -3,6 +3,12 @@
     <string name="app_name">嘟记</string>
     <string name="those_days">那些日子</string>
     <string name="search_days">搜索日子</string>
+    <string name="sort_days">排序日子</string>
+    <string name="sort_ascending">正序</string>
+    <string name="sort_descending">倒序</string>
+    <string name="sort_by">排序依据</string>
+    <string name="sort_by_name">名字</string>
+    <string name="sort_by_date">日期</string>
     <string name="days_search_empty">没有找到匹配的日子</string>
     <string name="days_search_empty_description">试试其他事件名称。</string>
     <string name="people">人物档案</string>
