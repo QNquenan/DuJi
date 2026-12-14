@@ -34,7 +34,6 @@
     <string name="event_name">Event name</string>
     <string name="required">Required</string>
     <string name="pin_event">Pin event</string>
-    <string name="day_pinned">Pinned</string>
     <string name="repeat">Repeat</string>
     <string name="custom_cycle">Repeat interval</string>
     <string name="custom_cycle_hint">Required, every N days</string>

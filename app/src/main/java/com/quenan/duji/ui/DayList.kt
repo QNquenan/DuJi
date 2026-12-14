@@ -26,7 +26,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayEnvironment
@@ -36,11 +35,11 @@ import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.abs
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Years
-import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal fun LazyListScope.dayList(
@@ -84,7 +83,15 @@ internal fun LazyListScope.dayList(
         item(key = "day_top_space") { Spacer(Modifier.height(UiSpacing.cardGap)) }
     }
     items(count = days.itemCount, key = days::itemKey, contentType = { "day" }) { index ->
-        days[index]?.let { DayEventCard(it, environment, countLayout) }
+        days[index]?.let { event ->
+            if (index > 0 && !event.pinned && days.snapshot.items[index - 1]?.pinned == true) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = UiSpacing.pageHorizontal)
+                        .padding(bottom = UiSpacing.cardGap),
+                )
+            }
+            DayEventCard(event, environment, countLayout)
+        }
     }
     when (days.loadState.append) {
         is LoadState.Error -> item(key = "day_append_error") { DayReadError(days::retry) }
@@ -152,7 +159,6 @@ private fun DayEventCard(event: DayListItem, environment: DayEnvironment, countL
                 modifier = Modifier.weight(1f).padding(end = UiSpacing.itemGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (event.pinned) DayPinnedBadge()
                 Text(
                     text = event.name,
                     modifier = Modifier.weight(1f, fill = false),
@@ -173,24 +179,6 @@ private fun DayEventCard(event: DayListItem, environment: DayEnvironment, countL
             DayCount(count, countLayout)
         }
     }
-}
-
-@Composable
-private fun DayPinnedBadge() {
-    val color = MiuixTheme.colorScheme.primary
-    Text(
-        text = stringResource(R.string.day_pinned),
-        style = MiuixTheme.textStyles.footnote2.copy(
-            fontSize = 9.sp,
-            lineHeight = 12.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace,
-        ),
-        color = color,
-        modifier = Modifier.padding(end = UiSpacing.inlineGap)
-            .squircleBackground(color.copy(alpha = 0.12f), 3.dp)
-            .padding(horizontal = UiSpacing.compactGap, vertical = UiSpacing.badgeVertical),
-    )
 }
 
 internal data class DayCountLayout(val style: TextStyle, val width: Dp)

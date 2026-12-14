@@ -34,7 +34,6 @@
     <string name="event_name">事件名称</string>
     <string name="required">必填</string>
     <string name="pin_event">置顶</string>
-    <string name="day_pinned">置顶</string>
     <string name="repeat">重复</string>
     <string name="custom_cycle">重复周期</string>
     <string name="custom_cycle_hint">必填，每 N 天</string>

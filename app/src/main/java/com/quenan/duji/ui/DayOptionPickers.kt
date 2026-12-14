@@ -57,6 +57,7 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.NumberPicker
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.VerticalDivider
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassBottomSheetDefaults
@@ -281,7 +282,7 @@ internal fun DayColorPicker(
         mutableIntStateOf(initialColor?.takeIf { Color(it).alpha > 0f } ?: primary)
     }
     val options = remember {
-        listOf<Int?>(null, Color.Transparent.toArgb()) + StatusColors.eventPresets.map { it.toArgb() }
+        listOf<Int?>(Color.Transparent.toArgb(), null) + StatusColors.eventPresets.map { it.toArgb() }
     }
     GlassDialog(
         show = show,
@@ -295,8 +296,14 @@ internal fun DayColorPicker(
                 .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.65f).dp)
                 .verticalScroll(rememberScrollState()),
         ) {
-            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 options.forEachIndexed { index, option ->
+                    if (index == 2) {
+                        VerticalDivider(modifier = Modifier.height(32.dp).padding(end = 8.dp))
+                    }
                     val color = StatusColors.eventColor(option)
                     val isSelected = selectedColor == option
                     val description = when {

@@ -242,11 +242,7 @@ internal fun AddDaySheet(
                             DayValueRow(
                                 title = stringResource(R.string.event_color),
                                 enabled = !isSaving,
-                                value = when {
-                                    eventColor == null -> stringResource(R.string.theme_color)
-                                    previewColor.alpha == 0f -> stringResource(R.string.no_color)
-                                    else -> null
-                                },
+                                value = if (previewColor.alpha == 0f) stringResource(R.string.no_color) else null,
                                 onClick = { openOverlay(4) },
                                 preview = {
                                     if (previewColor.alpha > 0f) {
