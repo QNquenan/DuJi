@@ -11,4 +11,6 @@ internal object UiSpacing {
     val inlineGap = 8.dp
     val compactGap = 4.dp
     val dayItemVertical = 10.dp
+    val dayDetailMaxWidth = 360.dp
+    val dayDetailCorner = 32.dp
 }

@@ -34,6 +34,7 @@ import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.abs
 import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Text
@@ -41,6 +42,7 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.nav.transition.navTransitionSource
 
 internal fun LazyListScope.dayList(
     days: DayListPresentation,
@@ -49,6 +51,7 @@ internal fun LazyListScope.dayList(
     scheduleError: Boolean,
     onAddDay: () -> Unit,
     onRetrySchedule: () -> Unit,
+    onOpenDay: (Long) -> Unit,
     searchResult: Boolean = false,
 ) {
     val loadError = days.loadState.refresh is LoadState.Error
@@ -91,7 +94,7 @@ internal fun LazyListScope.dayList(
                     thickness = 1.dp,
                 )
             }
-            DayEventCard(event, environment, countLayout)
+            DayEventCard(event, environment, countLayout, onOpenDay, searchResult)
         }
     }
     when (days.loadState.append) {
@@ -123,7 +126,13 @@ private fun DayReadError(onRetry: () -> Unit) {
 }
 
 @Composable
-private fun DayEventCard(event: DayListItem, environment: DayEnvironment, countLayout: DayCountLayout) {
+private fun DayEventCard(
+    event: DayListItem,
+    environment: DayEnvironment,
+    countLayout: DayCountLayout,
+    onOpenDay: (Long) -> Unit,
+    searchResult: Boolean,
+) {
     val difference = event.nextOccurrenceEpochDay - environment.today.toEpochDay()
     val count = abs(difference) + if (event.includeStartDay) 1 else 0
     val textStyle = MiuixTheme.textStyles.main
@@ -139,8 +148,15 @@ private fun DayEventCard(event: DayListItem, environment: DayEnvironment, countL
     }
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
-            .padding(bottom = UiSpacing.cardGap).semantics(mergeDescendants = true) {},
+            .padding(bottom = UiSpacing.cardGap)
+            .navTransitionSource(
+                route = DayRoute.Detail(event.id),
+                cornerRadius = CardDefaults.CornerRadius,
+                containerColor = MiuixTheme.colorScheme.surfaceContainer,
+                sourceKey = "${if (searchResult) "search" else "list"}/day/${event.id}",
+            ).semantics(mergeDescendants = true) {},
         insideMargin = PaddingValues(0.dp),
+        onClick = { onOpenDay(event.id) },
     ) {
         Row(
             modifier = Modifier.fillMaxWidth()

@@ -2,6 +2,7 @@ package com.quenan.duji.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -74,6 +75,8 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 @Composable
 internal fun PageScaffold(
     title: String,
+    compactTitle: Boolean = false,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     bottomBarPadding: PaddingValues? = null,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
@@ -105,6 +108,7 @@ internal fun PageScaffold(
                 BlurredBar(backdrop) {
                     AdaptiveTopAppBar(
                         title = title,
+                        compactTitle = compactTitle,
                         isContentScrolled = isContentScrolled,
                         scrollBehavior = scrollBehavior,
                         backdrop = backdrop,
@@ -139,6 +143,7 @@ internal fun PageScaffold(
                     .overScrollVertical(onOffsetChanged = onOverscroll)
                     .nestedScroll(scrollBehavior.nestedScrollConnection),
                 contentPadding = contentPadding,
+                verticalArrangement = verticalArrangement,
             ) {
                 content()
                 item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }
@@ -257,6 +262,7 @@ private fun BlurredBar(backdrop: LayerBackdrop?, content: @Composable () -> Unit
 @Composable
 private fun AdaptiveTopAppBar(
     title: String,
+    compactTitle: Boolean,
     isContentScrolled: Boolean,
     scrollBehavior: ScrollBehavior,
     backdrop: LayerBackdrop?,
@@ -269,7 +275,7 @@ private fun AdaptiveTopAppBar(
     GlassTopAppBar(
         title = title,
         isContentScrolled = isContentScrolled,
-        expandable = configuration.screenWidthDp < 600 && configuration.screenHeightDp >= 480,
+        expandable = !compactTitle && configuration.screenWidthDp < 600 && configuration.screenHeightDp >= 480,
         progressiveBlur = backdrop != null,
         backdrop = backdrop,
         scrollBehavior = scrollBehavior,

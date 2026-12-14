@@ -52,6 +52,12 @@ internal class DayRepository(private val dao: DayDao) {
 
     suspend fun get(id: Long): DayEvent? = dao.get(id)
 
+    fun observe(id: Long): Flow<DayEvent?> = dao.observe(id)
+
+    suspend fun updateColor(id: Long, color: Int?): Boolean = writes.withLock {
+        dao.updateColor(id, color, System.currentTimeMillis()) == 1
+    }
+
     suspend fun create(draft: DayDraft): Long = writes.withLock {
         withContext(Dispatchers.Default) {
             val now = System.currentTimeMillis()

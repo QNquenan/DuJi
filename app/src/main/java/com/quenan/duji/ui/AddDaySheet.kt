@@ -66,20 +66,23 @@ internal fun AddDaySheet(
     onDismiss: () -> Unit,
     onDismissFinished: () -> Unit,
     onConfirm: (DayDraft) -> Unit,
+    initialDraft: DayDraft? = null,
 ) {
-    val name = rememberTextFieldState()
-    val customCycle = rememberTextFieldState()
-    var pinned by rememberSaveable { mutableStateOf(false) }
-    var repeat by rememberSaveable { mutableIntStateOf(0) }
-    var targetDate by rememberSaveable { mutableStateOf<Long?>(null) }
-    var lunar by rememberSaveable { mutableStateOf(false) }
-    var hideYear by rememberSaveable { mutableStateOf(false) }
-    var emoji by rememberSaveable { mutableStateOf<String?>(null) }
-    var includeStartDay by rememberSaveable { mutableStateOf(false) }
-    var reminder by rememberSaveable { mutableIntStateOf(0) }
-    var reminderMinutes by rememberSaveable { mutableIntStateOf(9 * 60) }
-    var preciseTime by rememberSaveable { mutableStateOf(false) }
-    var eventColor by rememberSaveable { mutableStateOf<Int?>(null) }
+    val name = rememberTextFieldState(initialDraft?.name.orEmpty())
+    val customCycle = rememberTextFieldState(initialDraft?.customCycleDays?.toString().orEmpty())
+    var pinned by rememberSaveable { mutableStateOf(initialDraft?.pinned ?: false) }
+    var repeat by rememberSaveable { mutableIntStateOf(initialDraft?.repeatRule?.ordinal ?: 0) }
+    var targetDate by rememberSaveable { mutableStateOf(initialDraft?.targetEpochDay) }
+    var lunar by rememberSaveable { mutableStateOf(initialDraft?.isLunar ?: false) }
+    var hideYear by rememberSaveable { mutableStateOf(initialDraft?.hideYear ?: false) }
+    var emoji by rememberSaveable { mutableStateOf(initialDraft?.emoji) }
+    var includeStartDay by rememberSaveable { mutableStateOf(initialDraft?.includeStartDay ?: false) }
+    var reminder by rememberSaveable {
+        mutableIntStateOf(when (initialDraft?.reminderLeadDays) { 1 -> 1; 7 -> 2; else -> 0 })
+    }
+    var reminderMinutes by rememberSaveable { mutableIntStateOf(initialDraft?.reminderMinutes ?: (9 * 60)) }
+    var preciseTime by rememberSaveable { mutableStateOf(initialDraft?.preciseTime ?: false) }
+    var eventColor by rememberSaveable { mutableStateOf(initialDraft?.color) }
     var overlay by rememberSaveable { mutableIntStateOf(0) }
     var overlayVisible by rememberSaveable { mutableStateOf(false) }
     var emojiPickerSession by rememberSaveable { mutableIntStateOf(0) }
@@ -273,7 +276,7 @@ internal fun AddDaySheet(
     GlassBottomSheet(
         show = show,
         backdrop = backdrop,
-        title = stringResource(R.string.add_day),
+        title = stringResource(if (initialDraft == null) R.string.add_day else R.string.edit_day),
         allowDismiss = !isSaving,
         onDismissRequest = onDismiss,
         onDismissFinished = onDismissFinished,
@@ -298,7 +301,11 @@ internal fun AddDaySheet(
                     }
                     if (message == null) {
                         val today = DayCalendar.clamp(LocalDate.now())
-                        val target = when (repeatRule) {
+                        val preservedDate = initialDraft?.takeIf {
+                            repeatRule == it.repeatRule && lunar == it.isLunar &&
+                                (if (custom) interval == it.customCycleDays else targetDate == it.targetEpochDay)
+                        }
+                        val target = preservedDate?.let { LocalDate.ofEpochDay(it.targetEpochDay) } ?: when (repeatRule) {
                             DayRepeat.CUSTOM -> today.plusDays(requireNotNull(interval).toLong())
                             DayRepeat.WEEKLY -> today.with(TemporalAdjusters.nextOrSame(
                                 LocalDate.ofEpochDay(requireNotNull(targetDate)).dayOfWeek,
@@ -311,7 +318,7 @@ internal fun AddDaySheet(
                         onConfirm(DayDraft(
                             name = name.text.toString().trim(),
                             targetEpochDay = target.toEpochDay(),
-                            isLunar = lunar && !weekly && !monthly && !custom,
+                            isLunar = preservedDate?.isLunar ?: (lunar && !weekly && !monthly && !custom),
                             repeatRule = repeatRule,
                             customCycleDays = interval.takeIf { custom },
                             pinned = pinned,

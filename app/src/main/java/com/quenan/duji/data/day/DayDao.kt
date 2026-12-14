@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.RawQuery
 import androidx.room.RoomRawQuery
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 internal interface DayDao {
@@ -15,6 +16,12 @@ internal interface DayDao {
 
     @Query("SELECT * FROM day_events WHERE id = :id")
     suspend fun get(id: Long): DayEvent?
+
+    @Query("SELECT * FROM day_events WHERE id = :id")
+    fun observe(id: Long): Flow<DayEvent?>
+
+    @Query("UPDATE day_events SET color = :color, updatedAt = :updatedAt WHERE id = :id")
+    suspend fun updateColor(id: Long, color: Int?, updatedAt: Long): Int
 
     @Insert
     suspend fun insert(event: DayEvent): Long

@@ -29,6 +29,7 @@ internal fun DaySearchResults(
     environment: DayEnvironment,
     countLayout: DayCountLayout,
     scheduleError: Boolean,
+    onOpenDay: (Long) -> Unit,
 ) {
     val days = rememberDayListPresentation(viewModel.searchDays.collectAsLazyPagingItems())
     LaunchedEffect(query) { viewModel.search(query) }
@@ -49,6 +50,7 @@ internal fun DaySearchResults(
             scheduleError = scheduleError,
             onAddDay = {},
             onRetrySchedule = viewModel::refresh,
+            onOpenDay = onOpenDay,
             searchResult = true,
         )
         item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }

@@ -24,6 +24,7 @@ internal fun ThoseDaysPage(
     onSearchExpandedChange: (Boolean) -> Unit,
     onAddDay: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenDay: (Long) -> Unit,
 ) {
     val days = rememberDayListPresentation(viewModel.days.collectAsLazyPagingItems(), workState)
     val environment by viewModel.environment.collectAsStateWhenMainPageIdle(workState)
@@ -49,6 +50,7 @@ internal fun ThoseDaysPage(
                 environment = environment,
                 countLayout = countLayout,
                 scheduleError = scheduleError,
+                onOpenDay = onOpenDay,
             )
         },
         navigationIcon = {
@@ -80,6 +82,7 @@ internal fun ThoseDaysPage(
             scheduleError = scheduleError,
             onAddDay = onAddDay,
             onRetrySchedule = viewModel::refresh,
+            onOpenDay = onOpenDay,
         )
     }
 }

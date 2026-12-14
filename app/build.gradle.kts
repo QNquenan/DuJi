@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.miuix.icons.symbol)
     implementation(libs.miuix.preference)
     implementation(libs.miuix.ui)
+    implementation(libs.miuix.nav)
     implementation(libs.room.runtime)
     implementation(libs.room.paging)
     ksp(libs.room.compiler)

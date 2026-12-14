@@ -265,11 +265,12 @@ internal fun DayTimePicker(
 @Composable
 internal fun DayColorPicker(
     show: Boolean,
-    backdrop: Backdrop,
+    backdrop: Backdrop?,
     initialColor: Int?,
     onDismiss: () -> Unit,
     onDismissFinished: () -> Unit,
     onConfirm: (Int?) -> Unit,
+    saving: Boolean = false,
 ) {
     var selectedColor by rememberSaveable { mutableStateOf(initialColor) }
     val primary = MiuixTheme.colorScheme.primary.toArgb()
@@ -309,6 +310,7 @@ internal fun DayColorPicker(
                     Box(modifier = Modifier.padding(end = 8.dp)) {
                         GlassIconButton(
                             onClick = {
+                                if (saving) return@GlassIconButton
                                 selectedColor = option
                                 if (color.alpha > 0f) customColor = color.toArgb()
                             },
@@ -341,13 +343,15 @@ internal fun DayColorPicker(
             ColorPalette(
                 color = Color(customColor),
                 onColorChanged = {
-                    customColor = it.toArgb()
-                    selectedColor = customColor
+                    if (!saving) {
+                        customColor = it.toArgb()
+                        selectedColor = customColor
+                    }
                 },
                 modifier = Modifier.fillMaxWidth(),
                 showPreview = false,
             )
-            DayDialogActions(onCancel = onDismiss, onConfirm = { onConfirm(selectedColor) })
+            DayDialogActions(onCancel = onDismiss, onConfirm = { onConfirm(selectedColor) }, enabled = !saving)
         }
     }
 }
