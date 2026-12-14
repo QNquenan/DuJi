@@ -61,7 +61,7 @@ internal fun DayDetailCard(event: DayEvent, occurrenceEpochDay: Long, environmen
     val color = StatusColors.eventColor(draft.color)
     Box(Modifier.fillMaxWidth().padding(horizontal = UiSpacing.section), contentAlignment = Alignment.Center) {
         Card(
-            modifier = Modifier.widthIn(max = UiSpacing.dayDetailMaxWidth).fillMaxWidth().aspectRatio(0.8f),
+            modifier = Modifier.widthIn(max = UiSpacing.dayDetailMaxWidth).fillMaxWidth().aspectRatio(1f),
             cornerRadius = UiSpacing.dayDetailCorner,
             insideMargin = PaddingValues(),
         ) {

@@ -132,12 +132,12 @@ internal fun DaySheetPreparation(canPrepare: () -> Boolean = { true }, content: 
     SubcomposeLayout(
         modifier = Modifier.widthIn(max = BottomSheetDefaults.maxWidth).fillMaxWidth()
             .padding(horizontal = GlassBottomSheetDefaults.InsideMargin.width)
+            .graphicsLayer { alpha = 0f }
             .clearAndSetSemantics { }.focusProperties { canFocus = false },
     ) { constraints ->
         val prepared = subcompose(Unit) {
             CompositionLocalProvider(LocalDaySheetPreparationRows provides rows) { content() }
         }.map { it.measure(Constraints(maxWidth = constraints.maxWidth, maxHeight = constraints.maxHeight)) }
-        // 放在主页不透明内容后面绘制，提前完成控件、字形和绘制资源的首次初始化。
         layout(0, 0) { prepared.forEach { it.placeRelative(0, 0) } }
     }
 }
