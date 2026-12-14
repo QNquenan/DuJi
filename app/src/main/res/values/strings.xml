@@ -39,9 +39,10 @@
     <string name="day_not_found">This day no longer exists</string>
     <string name="day_detail_elapsed">%1$s · elapsed</string>
     <string name="day_detail_remaining">%1$s · remaining</string>
-    <string name="day_detail_time">\u0020%1$02d:%2$02d</string>
-    <string name="day_detail_date">%1$s%2$s · %3$s</string>
-    <string name="day_detail_precise_time">%1$02dh %2$02dm %3$02ds</string>
+    <string name="day_detail_date">%1$s · %2$s</string>
+    <string name="day_detail_hours">%1$02dh</string>
+    <string name="day_detail_minutes">%1$02dm</string>
+    <string name="day_detail_seconds">%1$02ds</string>
     <string name="close">Close</string>
     <string name="confirm">Confirm</string>
     <string name="cancel">Cancel</string>

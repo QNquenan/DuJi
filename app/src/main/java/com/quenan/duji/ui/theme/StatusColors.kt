@@ -2,11 +2,23 @@ package com.quenan.duji.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal object StatusColors {
     @Composable
     fun eventColor(argb: Int?): Color = argb?.let { Color(it) } ?: MiuixTheme.colorScheme.primary
+
+    fun eventTitleColor(background: Color, surface: Color): Color =
+        if (1.05f / (background.compositeOver(surface).luminance() + 0.05f) >= 3f) Color.White else Color.Black
+
+    val dayCardShadow = Color.Black.copy(alpha = 0.08f)
+
+    @Composable
+    fun eventTitleShadow(color: Color): Color =
+        if (color.alpha > 0f) color.copy(alpha = color.alpha * 0.18f)
+        else MiuixTheme.colorScheme.onSurface.copy(alpha = 0.06f)
 
     val eventPresets = listOf(
         Color(0xFFEF6B73),
