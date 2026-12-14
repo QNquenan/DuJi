@@ -17,11 +17,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -64,7 +60,6 @@ import top.yukonga.miuix.kmp.glass.GlassBottomSheetDefaults
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassIconButton
-import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Ok
@@ -352,10 +347,6 @@ internal fun DayColorPicker(
                 modifier = Modifier.fillMaxWidth(),
                 showPreview = false,
             )
-            DayColorHexInput(Color(customColor)) {
-                customColor = it.toArgb()
-                selectedColor = customColor
-            }
             DayDialogActions(onCancel = onDismiss, onConfirm = { onConfirm(selectedColor) })
         }
     }
@@ -386,34 +377,3 @@ internal fun DaySheetActionButton(
         )
     }
 }
-
-@Composable
-private fun DayColorHexInput(color: Color, onColorChanged: (Color) -> Unit) {
-    val expected = color.toArgb().toUInt().toString(16).uppercase().padStart(8, '0')
-    val state = rememberTextFieldState(initialText = expected)
-    val currentExpected by rememberUpdatedState(expected)
-    val currentOnColorChanged by rememberUpdatedState(onColorChanged)
-    LaunchedEffect(expected) {
-        if (state.text.toString() != expected) state.setTextAndPlaceCursorAtEnd(expected)
-    }
-    LaunchedEffect(state) {
-        snapshotFlow { state.text.toString() }.collect { hex ->
-            if (hex.length == 8 && hex != currentExpected) {
-                hex.toUIntOrNull(16)?.let { currentOnColorChanged(Color(it.toInt())) }
-            }
-        }
-    }
-    GlassTextField(
-        state = state,
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-        lineLimits = TextFieldLineLimits.SingleLine,
-        inputTransformation = DayHexInputTransformation,
-        leadingIcon = { Text("HEX: #", modifier = Modifier.padding(start = 16.dp)) },
-    )
-}
-
-private val DayHexInputTransformation = InputTransformation {
-    val filtered = asCharSequence().filter { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
-        .toString().uppercase()
-    if (asCharSequence().toString() != filtered) replace(0, length, filtered)
-}.maxLengthReject(8)

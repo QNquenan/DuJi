@@ -86,8 +86,9 @@ internal fun LazyListScope.dayList(
         days[index]?.let { event ->
             if (index > 0 && !event.pinned && days.snapshot.items[index - 1]?.pinned == true) {
                 HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = UiSpacing.pageHorizontal)
-                        .padding(bottom = UiSpacing.cardGap),
+                    modifier = Modifier.padding(horizontal = UiSpacing.section)
+                        .padding(top = UiSpacing.compactGap, bottom = UiSpacing.cardContent),
+                    thickness = 1.dp,
                 )
             }
             DayEventCard(event, environment, countLayout)
