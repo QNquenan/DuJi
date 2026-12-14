@@ -14,6 +14,11 @@ internal object StatusColors {
         if (1.05f / (background.compositeOver(surface).luminance() + 0.05f) >= 3f) Color.White else Color.Black
 
     val dayCardShadow = Color.Black.copy(alpha = 0.08f)
+    val appearanceBackground = Color(0xFF1A1A1A)
+    val appearanceControl = Color(0xFF363636)
+    val appearanceCancel = Color(0xFF5C5C5C)
+    val appearanceContent = Color.White
+    val appearanceRemove = Color(0xFFB71C1C)
 
     @Composable
     fun eventTitleShadow(color: Color): Color =

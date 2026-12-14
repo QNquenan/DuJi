@@ -20,8 +20,14 @@ internal interface DayDao {
     @Query("SELECT * FROM day_events WHERE id = :id")
     fun observe(id: Long): Flow<DayEvent?>
 
-    @Query("UPDATE day_events SET color = :color, updatedAt = :updatedAt WHERE id = :id")
-    suspend fun updateColor(id: Long, color: Int?, updatedAt: Long): Int
+    @Query("""
+        UPDATE day_events SET color = :color, backgroundPath = :path,
+            backgroundScale = :scale, backgroundOffsetX = :offsetX, backgroundOffsetY = :offsetY,
+            updatedAt = :updatedAt WHERE id = :id
+    """)
+    suspend fun updateAppearance(
+        id: Long, color: Int?, path: String?, scale: Float, offsetX: Float, offsetY: Float, updatedAt: Long,
+    ): Int
 
     @Insert
     suspend fun insert(event: DayEvent): Long

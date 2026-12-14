@@ -1,6 +1,7 @@
 package com.quenan.duji.data.day
 
 import androidx.room.Embedded
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -45,6 +46,10 @@ internal data class DayEvent(
     val calculatedForEpochDay: Long,
     val createdAt: Long,
     val updatedAt: Long,
+    val backgroundPath: String? = null,
+    @ColumnInfo(defaultValue = "1.0") val backgroundScale: Float = 1f,
+    @ColumnInfo(defaultValue = "0.0") val backgroundOffsetX: Float = 0f,
+    @ColumnInfo(defaultValue = "0.0") val backgroundOffsetY: Float = 0f,
 )
 
 internal data class DayScheduleUpdate(

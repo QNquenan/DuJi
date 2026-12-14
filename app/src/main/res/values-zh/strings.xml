@@ -30,6 +30,11 @@
     <string name="more">更多</string>
     <string name="edit_day">编辑</string>
     <string name="appearance">外观</string>
+    <string name="add_background">添加背景</string>
+    <string name="clear_background">清除背景</string>
+    <string name="background_load_failed">图片加载失败，请重新选择。</string>
+    <string name="appearance_edit_hint">点击预览编辑背景</string>
+    <string name="color">颜色</string>
     <string name="delete_day">删除</string>
     <string name="delete_day_confirmation">确定删除“%1$s”吗？删除后无法恢复。</string>
     <string name="deleting_day">正在删除…</string>

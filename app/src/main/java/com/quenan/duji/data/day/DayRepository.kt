@@ -54,8 +54,11 @@ internal class DayRepository(private val dao: DayDao) {
 
     fun observe(id: Long): Flow<DayEvent?> = dao.observe(id)
 
-    suspend fun updateColor(id: Long, color: Int?): Boolean = writes.withLock {
-        dao.updateColor(id, color, System.currentTimeMillis()) == 1
+    suspend fun updateAppearance(
+        id: Long, color: Int?, path: String?, scale: Float, offsetX: Float, offsetY: Float,
+    ): Boolean = writes.withLock {
+        require(scale.isFinite() && scale in 1f..5f && offsetX.isFinite() && offsetY.isFinite())
+        dao.updateAppearance(id, color, path, scale, offsetX, offsetY, System.currentTimeMillis()) == 1
     }
 
     suspend fun create(draft: DayDraft): Long = writes.withLock {
@@ -69,7 +72,11 @@ internal class DayRepository(private val dao: DayDao) {
         withContext(Dispatchers.Default) {
             val previous = dao.get(id) ?: return@withContext false
             val replacement = event(draft, LocalDate.now(), System.currentTimeMillis())
-                .copy(id = id, createdAt = previous.createdAt)
+                .copy(
+                    id = id, createdAt = previous.createdAt,
+                    backgroundPath = previous.backgroundPath, backgroundScale = previous.backgroundScale,
+                    backgroundOffsetX = previous.backgroundOffsetX, backgroundOffsetY = previous.backgroundOffsetY,
+                )
             dao.update(replacement) == 1
         }
     }

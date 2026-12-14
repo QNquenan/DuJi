@@ -76,7 +76,7 @@ internal fun DujiApp(container: AppContainer, onOpenSettings: () -> Unit) {
                 ) { route ->
                     val detailFactory = remember(container, route.id) {
                         viewModelFactory {
-                            initializer { DayDetailViewModel(route.id, container.days, container.dayTime) }
+                            initializer { DayDetailViewModel(route.id, container.days, container.dayTime, container.dayBackgrounds) }
                         }
                     }
                     val detail: DayDetailViewModel = viewModel(factory = detailFactory)

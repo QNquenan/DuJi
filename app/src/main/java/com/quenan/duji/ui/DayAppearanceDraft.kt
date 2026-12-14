@@ -1,0 +1,33 @@
+package com.quenan.duji.ui
+
+import android.graphics.Bitmap
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.quenan.duji.data.day.DayEvent
+
+@Stable
+internal class DayAppearanceDraft(val original: DayEvent, initialBitmap: Bitmap?) {
+    var color by mutableStateOf(original.draft.color)
+    var bitmap by mutableStateOf(initialBitmap)
+    var scale by mutableFloatStateOf(original.backgroundScale)
+    var offsetX by mutableFloatStateOf(original.backgroundOffsetX)
+    var offsetY by mutableFloatStateOf(original.backgroundOffsetY)
+    var imageChanged = false
+    var loading by mutableStateOf(false)
+    var imageFailed by mutableStateOf(false)
+    var exiting by mutableStateOf(false)
+    var adjusting by mutableStateOf(false)
+
+    fun replaceImage(image: Bitmap?) {
+        bitmap = image
+        imageChanged = true
+        scale = 1f
+        offsetX = 0f
+        offsetY = 0f
+    }
+}
+
+internal data class DayBackground(val path: String? = null, val bitmap: Bitmap? = null, val loading: Boolean = false)

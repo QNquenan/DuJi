@@ -46,12 +46,18 @@ internal fun DayDetailPage(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val saveState by viewModel.saveState.collectAsStateWithLifecycle()
     val deleteState by viewModel.deleteState.collectAsStateWithLifecycle()
+    val appearance by viewModel.appearance.collectAsStateWithLifecycle()
+    val background by viewModel.background.collectAsStateWithLifecycle()
     val busy = saveState == DaySaveState.SAVING || deleteState == DayDeleteState.DELETING ||
         deleteState == DayDeleteState.DELETED
-    SideEffect { onBusyChange(busy) }
+    SideEffect { onBusyChange(busy || appearance != null) }
     DisposableEffect(Unit) { onDispose { onBusyChange(false) } }
     BackHandler(enabled = busy) {}
     val transition = LocalNavTransitionScope.current
+    var renderedBackground by remember { mutableStateOf(background.bitmap) }
+    LaunchedEffect(background, transition.isRunning) {
+        if (!transition.isRunning) renderedBackground = background.bitmap
+    }
     val anchor = rememberGlassPopupAnchor()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -65,10 +71,9 @@ internal fun DayDetailPage(
     )) retainedState else state
     val event = displayState.event
     val saved = stringResource(R.string.event_updated)
-    val saveFailed = stringResource(R.string.day_save_failed)
     val deleteFailed = stringResource(R.string.day_delete_failed)
     LaunchedEffect(saveState) {
-        if (saveState == DaySaveState.SAVED) {
+        if (saveState == DaySaveState.SAVED && appearance == null) {
             if (overlayVisible) overlayVisible = false
             else {
                 overlay = 0
@@ -76,7 +81,6 @@ internal fun DayDetailPage(
                 snackbar.showSnackbar(saved)
             }
         }
-        if (saveState == DaySaveState.ERROR && overlay == 2) snackbar.showSnackbar(saveFailed)
     }
     LaunchedEffect(deleteState) {
         when (deleteState) {
@@ -99,78 +103,92 @@ internal fun DayDetailPage(
         else if (saveState == DaySaveState.SAVED) scope.launch { snackbar.showSnackbar(saved) }
         viewModel.resetSaveState()
     }
-    PageScaffold(
-        title = stringResource(R.string.those_days),
-        compactTitle = true,
-        verticalArrangement = Arrangement.Center,
-        navigationIcon = { BackNavigationIcon { if (!busy) onBack() } },
-        actions = { DayMoreButton(anchor) { if (!busy && event != null) menuExpanded = true } },
-        topLayer = { backdrop ->
-            DayDetailMenu(
-                show = menuExpanded,
-                anchor = anchor,
-                backdrop = backdrop,
-                onDismiss = { menuExpanded = false },
-                onEdit = { openOverlay(1) },
-                onAppearance = { openOverlay(2) },
-                onDelete = { openOverlay(3) },
-            )
-            if (event != null) {
-                when (overlay) {
-                    1 -> AddDaySheet(
-                        show = overlayVisible,
-                        backdrop = backdrop,
-                        saveState = saveState,
-                        preparationAllowed = { !transition.isRunning },
-                        onDismiss = dismiss,
-                        onDismissFinished = finishOverlay,
-                        onConfirm = viewModel::update,
-                        initialDraft = event.draft,
-                    )
-                    2 -> DayColorPicker(
-                        show = overlayVisible,
-                        backdrop = backdrop,
-                        initialColor = event.draft.color,
-                        onDismiss = dismiss,
-                        onDismissFinished = finishOverlay,
-                        onConfirm = viewModel::updateColor,
-                        saving = busy,
-                    )
-                    3 -> GlassDialog(
-                        show = overlayVisible,
-                        backdrop = backdrop,
-                        title = stringResource(R.string.delete_day),
-                        summary = stringResource(R.string.delete_day_confirmation, event.draft.name),
-                        onDismissRequest = dismiss,
-                        onDismissFinished = finishOverlay,
-                    ) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(UiSpacing.itemGap)) {
-                            GlassDialogButton(onClick = dismiss, enabled = !busy, modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.cancel))
+    DayAppearanceEditor(
+        draft = appearance,
+        saveState = saveState,
+        onPickImage = viewModel::pickBackground,
+        onApply = viewModel::applyAppearance,
+        onClosed = {
+            val applied = saveState == DaySaveState.SAVED
+            viewModel.closeAppearance()
+            if (applied) scope.launch { snackbar.showSnackbar(saved) }
+        },
+    ) {
+        PageScaffold(
+            title = stringResource(R.string.those_days),
+            compactTitle = true,
+            verticalArrangement = Arrangement.Center,
+            navigationIcon = { BackNavigationIcon { if (!busy) onBack() } },
+            actions = { DayMoreButton(anchor) { if (!busy && event != null) menuExpanded = true } },
+            topLayer = { backdrop ->
+                DayDetailMenu(
+                    show = menuExpanded,
+                    anchor = anchor,
+                    backdrop = backdrop,
+                    onDismiss = { menuExpanded = false },
+                    onEdit = { openOverlay(1) },
+                    onAppearance = {
+                        if (!busy) {
+                            menuExpanded = false
+                            viewModel.openAppearance()
+                        }
+                    },
+                    onDelete = { openOverlay(3) },
+                )
+                if (event != null) {
+                    when (overlay) {
+                        1 -> AddDaySheet(
+                            show = overlayVisible,
+                            backdrop = backdrop,
+                            saveState = saveState,
+                            preparationAllowed = { !transition.isRunning },
+                            onDismiss = dismiss,
+                            onDismissFinished = finishOverlay,
+                            onConfirm = viewModel::update,
+                            initialDraft = event.draft,
+                        )
+                        3 -> GlassDialog(
+                            show = overlayVisible,
+                            backdrop = backdrop,
+                            title = stringResource(R.string.delete_day),
+                            summary = stringResource(R.string.delete_day_confirmation, event.draft.name),
+                            onDismissRequest = dismiss,
+                            onDismissFinished = finishOverlay,
+                        ) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(UiSpacing.itemGap)) {
+                                GlassDialogButton(onClick = dismiss, enabled = !busy, modifier = Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.cancel))
+                                }
+                                GlassDialogButton(
+                                    onClick = viewModel::delete,
+                                    enabled = !busy,
+                                    role = GlassDialogButtonRole.Destructive,
+                                    modifier = Modifier.weight(1f),
+                                ) { Text(stringResource(if (busy) R.string.deleting_day else R.string.delete_day)) }
                             }
-                            GlassDialogButton(
-                                onClick = viewModel::delete,
-                                enabled = !busy,
-                                role = GlassDialogButtonRole.Destructive,
-                                modifier = Modifier.weight(1f),
-                            ) { Text(stringResource(if (busy) R.string.deleting_day else R.string.delete_day)) }
                         }
                     }
                 }
-            }
-            SnackbarHost(
-                state = snackbar,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(UiSpacing.pageHorizontal).navigationBarsPadding(),
-            )
-        },
-    ) {
-        item {
-            when {
-                event != null -> DayDetailCard(event, displayState.occurrenceEpochDay, displayState.environment)
-                state.loading -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                else -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    if (state.failed) TextButton(text = stringResource(R.string.day_read_failed), onClick = viewModel::retry)
-                    else Text(stringResource(R.string.day_not_found))
+                SnackbarHost(
+                    state = snackbar,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(UiSpacing.pageHorizontal).navigationBarsPadding(),
+                )
+            },
+            backgroundContent = {
+                if (event != null) DayWallpaper(if (appearance != null) appearance?.bitmap else renderedBackground, event, appearance)
+            },
+        ) {
+            item {
+                when {
+                    event != null -> DayDetailCard(
+                        appearance?.let { event.copy(draft = event.draft.copy(color = it.color)) } ?: event,
+                        displayState.occurrenceEpochDay, displayState.environment, clockRunning = appearance == null,
+                    )
+                    state.loading -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    else -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        if (state.failed) TextButton(text = stringResource(R.string.day_read_failed), onClick = viewModel::retry)
+                        else Text(stringResource(R.string.day_not_found))
+                    }
                 }
             }
         }

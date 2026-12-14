@@ -85,6 +85,7 @@ internal fun PageScaffold(
     onSearchExpandedChange: (Boolean) -> Unit = {},
     searchContent: (@Composable (String, PaddingValues, LazyListState, ScrollBehavior) -> Unit)? = null,
     topLayer: @Composable BoxScope.(LayerBackdrop?) -> Unit = {},
+    backgroundContent: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val backdrop = rememberBlurBackdrop()
@@ -132,21 +133,23 @@ internal fun PageScaffold(
                     override fun calculateBottomPadding() = bottomBarPadding?.calculateBottomPadding() ?: 0.dp
                 }
             }
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pageBackdrop(backdrop)
-                    .horizontalCutoutPadding()
-                    .consumeWindowInsets(contentPadding)
-                    .scrollEndHaptic()
-                    .overScrollVertical(onOffsetChanged = onOverscroll)
-                    .nestedScroll(scrollBehavior.nestedScrollConnection),
-                contentPadding = contentPadding,
-                verticalArrangement = verticalArrangement,
-            ) {
-                content()
-                item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }
+            Box(Modifier.fillMaxSize().pageBackdrop(backdrop)) {
+                backgroundContent?.invoke()
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .horizontalCutoutPadding()
+                        .consumeWindowInsets(contentPadding)
+                        .scrollEndHaptic()
+                        .overScrollVertical(onOffsetChanged = onOverscroll)
+                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    contentPadding = contentPadding,
+                    verticalArrangement = verticalArrangement,
+                ) {
+                    content()
+                    item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }
+                }
             }
         }
         topLayer(backdrop)

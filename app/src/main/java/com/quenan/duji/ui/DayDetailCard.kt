@@ -58,13 +58,15 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.abs
 
 @Composable
-internal fun DayDetailCard(event: DayEvent, occurrenceEpochDay: Long, environment: DayEnvironment) {
+internal fun DayDetailCard(
+    event: DayEvent, occurrenceEpochDay: Long, environment: DayEnvironment, clockRunning: Boolean = true,
+) {
     val draft = event.draft
     val date = remember(occurrenceEpochDay) { LocalDate.ofEpochDay(occurrenceEpochDay) }
     val target = remember(date, environment.zone) {
         date.atStartOfDay(environment.zone).toInstant()
     }
-    val clock = rememberDayDetailClock(draft.preciseTime, target)
+    val clock = rememberDayDetailClock(draft.preciseTime && clockRunning, target)
     val elapsed by remember(clock, target, draft.preciseTime, environment.today, date) {
         computedStateOf {
             if (draft.preciseTime) clock.value >= target else date < environment.today
