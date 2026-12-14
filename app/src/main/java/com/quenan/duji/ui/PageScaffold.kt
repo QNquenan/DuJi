@@ -146,7 +146,6 @@ internal fun PageScaffold(
             GlassSearchOverlay(
                 expanded = searchExpanded,
                 onDismissRequest = { onSearchExpandedChange(false) },
-                scrollMaterialThreshold = 0.dp,
                 horizontalInsetsModifier = Modifier.horizontalCutoutPadding(),
                 label = searchLabel,
                 scrollOffset = {
