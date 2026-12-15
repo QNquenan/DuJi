@@ -61,6 +61,7 @@ internal fun DayDetailPage(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var menuExpanded by remember { mutableStateOf(false) }
+    var displayUnit by rememberSaveable { mutableStateOf(DayDetailUnit.DAYS) }
     var overlay by rememberSaveable { mutableIntStateOf(0) }
     var overlayVisible by rememberSaveable { mutableStateOf(false) }
     var retainedState by remember { mutableStateOf(state) }
@@ -134,6 +135,8 @@ internal fun DayDetailPage(
                     show = menuExpanded,
                     anchor = anchor,
                     backdrop = backdrop,
+                    unit = displayUnit,
+                    onUnitChange = { displayUnit = it; menuExpanded = false },
                     onDismiss = { menuExpanded = false },
                     controlColor = controlColor,
                     onEdit = { openOverlay(1) },
@@ -195,6 +198,7 @@ internal fun DayDetailPage(
                     event != null -> DayDetailCard(
                         effectiveEvent ?: event,
                         displayState.occurrenceEpochDay, displayState.environment, clockRunning = appearance == null,
+                        unit = displayUnit,
                         wallpaperBackdrop = wallpaperBackdrop.takeIf { wallpaper != null },
                     )
                     state.loading -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }

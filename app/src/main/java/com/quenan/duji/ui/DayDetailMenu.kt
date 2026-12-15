@@ -41,6 +41,8 @@ internal fun BoxScope.DayDetailMenu(
     show: Boolean,
     anchor: GlassPopupAnchor,
     backdrop: Backdrop?,
+    unit: DayDetailUnit,
+    onUnitChange: (DayDetailUnit) -> Unit,
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
     onAppearance: () -> Unit,
@@ -62,6 +64,17 @@ internal fun BoxScope.DayDetailMenu(
         entries = listOf(DropdownEntry(items = listOf(
             DropdownItem(text = stringResource(R.string.edit_day), onClick = onEdit),
             DropdownItem(text = stringResource(R.string.appearance), onClick = onAppearance),
+            DropdownItem(
+                text = stringResource(R.string.day_detail_view),
+                summary = stringResource(unit.title),
+                children = DayDetailUnit.entries.map { option ->
+                    DropdownItem(
+                        text = stringResource(option.title),
+                        selected = unit == option,
+                        onClick = { onUnitChange(option) },
+                    )
+                },
+            ),
             DropdownItem(text = stringResource(R.string.delete_day), onClick = onDelete),
         ))),
         backdrop = backdrop,

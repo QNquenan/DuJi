@@ -17,11 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -39,6 +36,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,7 +55,6 @@ import com.quenan.duji.ui.theme.UiSpacing
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
-import java.time.Period
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import top.yukonga.miuix.kmp.basic.Card
@@ -72,7 +69,8 @@ import kotlin.math.abs
 
 @Composable
 internal fun DayDetailCard(
-    event: DayEvent, occurrenceEpochDay: Long, environment: DayEnvironment, clockRunning: Boolean = true,
+    event: DayEvent, occurrenceEpochDay: Long, environment: DayEnvironment, unit: DayDetailUnit,
+    clockRunning: Boolean = true,
     wallpaperBackdrop: Backdrop? = null,
 ) {
     val color = StatusColors.eventColor(event.draft.color)
@@ -82,13 +80,14 @@ internal fun DayDetailCard(
         else -> null
     }
     val glassBackdrop = wallpaperBackdrop.takeIf { event.appearance.glass && isRuntimeShaderSupported() }
-    DayDetailCardContent(event, occurrenceEpochDay, environment, clockRunning, glassBackdrop, color, textColor)
+    DayDetailCardContent(event, occurrenceEpochDay, environment, clockRunning, glassBackdrop, color, textColor, unit)
 }
 
 @Composable
 private fun DayDetailCardContent(
     event: DayEvent, occurrenceEpochDay: Long, environment: DayEnvironment, clockRunning: Boolean,
     wallpaperBackdrop: Backdrop?, color: Color, textColor: Color?,
+    unit: DayDetailUnit,
 ) {
     val draft = event.draft
     val date = remember(occurrenceEpochDay) { LocalDate.ofEpochDay(occurrenceEpochDay) }
@@ -154,7 +153,7 @@ private fun DayDetailCardContent(
                         .background(bodyBackground).padding(UiSpacing.cardContent),
                     contentAlignment = Alignment.Center,
                 ) {
-                    DayDetailNumbers(event, date, environment, clock, target, bodyBackground, textColor)
+                    DayDetailNumbers(event, date, environment, clock, target, bodyBackground, textColor, unit)
                 }
                 val weekdays = stringArrayResource(R.array.weekday_names)
                 val dateLabel = dayDateLabel(date.toEpochDay(), draft.isLunar, draft.hideYear)
@@ -185,12 +184,12 @@ private fun DayDetailNumbers(
     target: Instant,
     backgroundColor: Color,
     textColor: Color?,
+    unit: DayDetailUnit,
 ) {
     val duration = if (event.draft.preciseTime) Duration.between(clock.value, target).abs() else Duration.ZERO
     val days = (if (event.draft.preciseTime) duration.toDays()
         else abs(date.toEpochDay() - environment.today.toEpochDay())) + if (event.draft.includeStartDay) 1 else 0
-    var calendarFormat by rememberSaveable(event.id) { mutableStateOf(false) }
-    val grouped = calendarFormat && days >= 7
+    val converted = unit != DayDetailUnit.DAYS
     val numberColor = textColor ?: MiuixTheme.colorScheme.onSurface
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -201,14 +200,12 @@ private fun DayDetailNumbers(
             modifier = Modifier.fillMaxWidth(),
             cornerRadius = UiSpacing.inlineGap,
             colors = CardDefaults.defaultColors(color = backgroundColor),
-            showIndication = true,
-            onClick = if (days >= 7) ({ calendarFormat = !calendarFormat }) else null,
         ) {
             Text(
-                text = if (grouped) dayDetailPeriodLabel(days, date, environment.today) else AnnotatedString(days.toString()),
+                text = dayDetailNumberLabel(days, unit),
                 autoSize = TextAutoSize.StepBased(
-                    minFontSize = if (grouped) 20.sp else 32.sp,
-                    maxFontSize = if (grouped) 48.sp else 96.sp,
+                    minFontSize = if (converted) 20.sp else 32.sp,
+                    maxFontSize = if (converted) 80.sp else 96.sp,
                     stepSize = 2.sp,
                 ),
                 fontWeight = FontWeight.Bold,
@@ -257,22 +254,17 @@ private fun dayCardTextStyle(base: TextStyle, color: Color): TextStyle {
 }
 
 @Composable
-private fun dayDetailPeriodLabel(days: Long, date: LocalDate, today: LocalDate): AnnotatedString {
-    val period = remember(days, date, today) {
-        val start = if (date < today) date else date.minusDays(days)
-        Period.between(start, start.plusDays(days))
-    }
-    val label = when {
-        period.years > 0 -> stringResource(R.string.day_detail_years_months_days, period.years, period.months, period.days)
-        period.months > 0 -> stringResource(R.string.day_detail_months_days, period.months, period.days)
-        else -> stringResource(R.string.day_detail_weeks_days, days / 7, days % 7)
-    }
-    return remember(label) {
+private fun dayDetailNumberLabel(days: Long, unit: DayDetailUnit): AnnotatedString {
+    val number = remember(days, unit) { unit.format(days) }
+    val label = stringResource(unit.label)
+    return remember(number, label, unit) {
         buildAnnotatedString {
-            append(label)
-            val unitStyle = SpanStyle(fontSize = 0.65.em, fontWeight = FontWeight.Medium)
-            label.forEachIndexed { index, character ->
-                if (character.isLetter()) addStyle(unitStyle, index, index + 1)
+            append(number)
+            if (unit != DayDetailUnit.DAYS) {
+                append('\u2009')
+                withStyle(SpanStyle(fontSize = 0.45.em, fontWeight = FontWeight.Medium)) {
+                    append(label)
+                }
             }
         }
     }
