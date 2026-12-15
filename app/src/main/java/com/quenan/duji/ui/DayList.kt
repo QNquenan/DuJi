@@ -188,12 +188,14 @@ private fun DayReadError(onRetry: () -> Unit) {
 }
 
 @Composable
-private fun DayEventCard(
+internal fun DayEventCard(
     event: DayListItem,
     environment: DayEnvironment,
     countLayout: DayCountLayout,
     onOpenDay: (Long) -> Unit,
     onLongPressDay: (DayListItem, Rect) -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
+        .padding(bottom = UiSpacing.cardGap),
 ) {
     var bounds by remember(event.id) { mutableStateOf(Rect.Zero) }
     val difference = event.nextOccurrenceEpochDay - environment.today.toEpochDay()
@@ -212,8 +214,7 @@ private fun DayEventCard(
         }
     }
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
-            .padding(bottom = UiSpacing.cardGap)
+        modifier = modifier
             .onGloballyPositioned { bounds = it.boundsInWindow() }
             .semantics(mergeDescendants = true) {},
         insideMargin = PaddingValues(0.dp),

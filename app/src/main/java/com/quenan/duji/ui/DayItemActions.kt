@@ -11,14 +11,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quenan.duji.R
-import com.quenan.duji.data.day.DayListItem
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.Text
@@ -26,46 +23,6 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.glass.GlassPopup
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Edit
-import top.yukonga.miuix.kmp.symbol.toImageVector
-
-internal data class DayItemMenuTarget(val event: DayListItem, val bounds: Rect)
-
-@Composable
-internal fun BoxScope.DayItemMenu(
-    target: DayItemMenuTarget?,
-    show: Boolean,
-    backdrop: Backdrop?,
-    onDismiss: () -> Unit,
-    onAction: (Long, DayItemAction) -> Unit,
-) {
-    if (target == null) return
-    var menuShown by remember { mutableStateOf(false) }
-    LaunchedEffect(show) { menuShown = show }
-    GlassPopup(
-        show = menuShown,
-        onDismissRequest = onDismiss,
-        anchorBounds = Rect(target.bounds.center, target.bounds.center),
-        backdrop = backdrop,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        GlassPopupItem(
-            text = stringResource(R.string.edit_day),
-            icon = remember { MiuixIcons.Symbol.Edit.toImageVector() },
-            onClick = { onDismiss(); onAction(target.event.id, DayItemAction.EDIT) },
-        )
-        GlassPopupItem(
-            text = stringResource(R.string.delete_day),
-            icon = remember { MiuixIcons.Symbol.Delete.toImageVector() },
-            contentColor = StatusColors.danger(),
-            onClick = { onDismiss(); onAction(target.event.id, DayItemAction.DELETE) },
-        )
-    }
-}
 
 @Composable
 internal fun BoxScope.DayItemActionOverlays(

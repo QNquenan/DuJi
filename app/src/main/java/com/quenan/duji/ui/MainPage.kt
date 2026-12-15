@@ -124,108 +124,111 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
         snapshotFlow { pagerState.currentPage }.collect { navigation.syncPage() }
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets(0),
-        bottomBar = {
-            if (!daySearchExpanded) {
-                Box(
-                    modifier = Modifier.fillMaxWidth().trackMainNavigationInput(workState),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    GlassNavigationBar(
-                        items = navigationItems,
-                        selectedIndex = navigation.selectedPage,
-                        onSelect = { page ->
-                            workState.prioritizeTransition()
-                            navigation.animateToPage(page)
-                        },
-                        backdrop = backdrop,
-                        modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp),
-                        trailingAction = if (navigation.selectedPage == MainTab.ThoseDays.ordinal) {
-                            {
-                                GlassFloatingActionButton(
-                                    onClick = onAddDay,
-                                    backdrop = backdrop,
-                                    size = 54.dp,
-                                    fill = MiuixTheme.colorScheme.primary.copy(alpha = 0.85f),
-                                ) {
-                                    Icon(
-                                        imageVector = MiuixIcons.Symbol.Add.toImageVector(),
-                                        contentDescription = stringResource(R.string.add_day),
-                                        tint = MiuixTheme.colorScheme.onPrimary,
-                                        modifier = Modifier.size(28.dp),
-                                    )
+    DayItemMenuHost(onAction = viewModel::openItemAction) { onShowMenu ->
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            contentWindowInsets = WindowInsets(0),
+            bottomBar = {
+                if (!daySearchExpanded) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().trackMainNavigationInput(workState),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        GlassNavigationBar(
+                            items = navigationItems,
+                            selectedIndex = navigation.selectedPage,
+                            onSelect = { page ->
+                                workState.prioritizeTransition()
+                                navigation.animateToPage(page)
+                            },
+                            backdrop = backdrop,
+                            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp),
+                            trailingAction = if (navigation.selectedPage == MainTab.ThoseDays.ordinal) {
+                                {
+                                    GlassFloatingActionButton(
+                                        onClick = onAddDay,
+                                        backdrop = backdrop,
+                                        size = 54.dp,
+                                        fill = MiuixTheme.colorScheme.primary.copy(alpha = 0.85f),
+                                    ) {
+                                        Icon(
+                                            imageVector = MiuixIcons.Symbol.Add.toImageVector(),
+                                            contentDescription = stringResource(R.string.add_day),
+                                            tint = MiuixTheme.colorScheme.onPrimary,
+                                            modifier = Modifier.size(28.dp),
+                                        )
+                                    }
                                 }
-                            }
-                        } else null,
-                    )
-                }
-            }
-        },
-    ) { contentPadding ->
-        if (addSheetMounted) {
-            AddDaySheet(
-                show = showAddSheet,
-                backdrop = backdrop,
-                saveState = saveState,
-                preparationAllowed = preparationAllowed,
-                onDismiss = { if (saveState != DaySaveState.SAVING) showAddSheet = false },
-                onConfirm = viewModel::create,
-                onDismissFinished = {
-                    addSheetMounted = false
-                    viewModel.resetSaveState()
-                    if (creationConfirmed) {
-                        creationConfirmed = false
-                        context.showToast(successMessage)
-                    }
-                },
-            )
-        }
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize().pageBackdrop(backdrop).pagerGestureOverride(
-                pagerState = pagerState,
-                flingBehavior = flingBehavior,
-                enabled = !daySearchExpanded,
-                onTriggered = workState::prioritizeTransition,
-            ),
-            userScrollEnabled = false,
-            pageNestedScrollConnection = PagerGestureNestedScrollConnection,
-            verticalAlignment = Alignment.Top,
-            flingBehavior = flingBehavior,
-            overscrollEffect = null,
-            beyondViewportPageCount = tabs.lastIndex,
-            key = { tabs[it].name },
-        ) { page ->
-            if (page == MainTab.ThoseDays.ordinal) {
-                ThoseDaysPage(
-                    viewModel = viewModel,
-                    workState = workState,
-                    bottomBarPadding = contentPadding,
-                    searchExpanded = daySearchExpanded,
-                    onSearchExpandedChange = { daySearchExpanded = it },
-                    onAddDay = onAddDay,
-                    onOpenSettings = onOpenSettings,
-                    onOpenDay = onOpenDay,
-                )
-            } else {
-                PageScaffold(
-                    title = labels[page],
-                    bottomBarPadding = contentPadding,
-                    actions = {
-                        TopBarIconButton(
-                            icon = MiuixIcons.Symbol.Settings,
-                            contentDescription = stringResource(R.string.settings),
-                            onClick = onOpenSettings,
+                            } else null,
                         )
+                    }
+                }
+            },
+        ) { contentPadding ->
+            if (addSheetMounted) {
+                AddDaySheet(
+                    show = showAddSheet,
+                    backdrop = backdrop,
+                    saveState = saveState,
+                    preparationAllowed = preparationAllowed,
+                    onDismiss = { if (saveState != DaySaveState.SAVING) showAddSheet = false },
+                    onConfirm = viewModel::create,
+                    onDismissFinished = {
+                        addSheetMounted = false
+                        viewModel.resetSaveState()
+                        if (creationConfirmed) {
+                            creationConfirmed = false
+                            context.showToast(successMessage)
+                        }
                     },
-                ) {
-                    emptyState(
-                        title = tabs[page].emptyMessage,
-                        description = tabs[page].emptyDescription,
-                        icon = tabs[page].icon,
+                )
+            }
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize().pageBackdrop(backdrop).pagerGestureOverride(
+                    pagerState = pagerState,
+                    flingBehavior = flingBehavior,
+                    enabled = !daySearchExpanded,
+                    onTriggered = workState::prioritizeTransition,
+                ),
+                userScrollEnabled = false,
+                pageNestedScrollConnection = PagerGestureNestedScrollConnection,
+                verticalAlignment = Alignment.Top,
+                flingBehavior = flingBehavior,
+                overscrollEffect = null,
+                beyondViewportPageCount = tabs.lastIndex,
+                key = { tabs[it].name },
+            ) { page ->
+                if (page == MainTab.ThoseDays.ordinal) {
+                    ThoseDaysPage(
+                        viewModel = viewModel,
+                        workState = workState,
+                        bottomBarPadding = contentPadding,
+                        searchExpanded = daySearchExpanded,
+                        onSearchExpandedChange = { daySearchExpanded = it },
+                        onAddDay = onAddDay,
+                        onOpenSettings = onOpenSettings,
+                        onOpenDay = onOpenDay,
+                        onShowItemMenu = onShowMenu,
                     )
+                } else {
+                    PageScaffold(
+                        title = labels[page],
+                        bottomBarPadding = contentPadding,
+                        actions = {
+                            TopBarIconButton(
+                                icon = MiuixIcons.Symbol.Settings,
+                                contentDescription = stringResource(R.string.settings),
+                                onClick = onOpenSettings,
+                            )
+                        },
+                    ) {
+                        emptyState(
+                            title = tabs[page].emptyMessage,
+                            description = tabs[page].emptyDescription,
+                            icon = tabs[page].icon,
+                        )
+                    }
                 }
             }
         }

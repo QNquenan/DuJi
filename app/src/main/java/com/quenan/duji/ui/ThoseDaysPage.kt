@@ -27,6 +27,7 @@ internal fun ThoseDaysPage(
     onAddDay: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenDay: (Long) -> Unit,
+    onShowItemMenu: (DayItemMenuTarget) -> Unit,
 ) {
     val days = rememberDayListPresentation(viewModel.days.collectAsLazyPagingItems(), workState)
     val environment by viewModel.environment.collectAsStateWhenMainPageIdle(workState)
@@ -38,14 +39,11 @@ internal fun ThoseDaysPage(
     var viewExpanded by remember { mutableStateOf(false) }
     val sortAnchor = rememberGlassPopupAnchor()
     var sortExpanded by remember { mutableStateOf(false) }
-    var itemMenuTarget by remember { mutableStateOf<DayItemMenuTarget?>(null) }
-    var itemMenuExpanded by remember { mutableStateOf(false) }
     val onLongPressDay: (DayListItem, Rect) -> Unit = { event, bounds ->
         if (viewModel.itemAction.value.action == null) {
             sortExpanded = false
             viewExpanded = false
-            itemMenuTarget = DayItemMenuTarget(event, bounds)
-            itemMenuExpanded = true
+            onShowItemMenu(DayItemMenuTarget(event, bounds, viewMode, environment, countLayout))
         }
     }
     val preparationAllowed = remember(workState) { { workState.preparationAllowed } }
@@ -89,13 +87,6 @@ internal fun ThoseDaysPage(
             })
         },
         topLayer = { backdrop ->
-            DayItemMenu(
-                target = itemMenuTarget,
-                show = itemMenuExpanded,
-                backdrop = backdrop.takeUnless { searchExpanded },
-                onDismiss = { itemMenuExpanded = false },
-                onAction = viewModel::openItemAction,
-            )
             DayItemActionOverlays(
                 viewModel = viewModel,
                 backdrop = backdrop.takeUnless { searchExpanded },
