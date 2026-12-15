@@ -13,32 +13,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.quenan.duji.R
-import com.quenan.duji.data.settings.SettingsRepository
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Search
-import top.yukonga.miuix.kmp.nav.core.NavBackStack
-import top.yukonga.miuix.kmp.nav.core.NavDisplay
-import top.yukonga.miuix.kmp.nav.core.NavKey
-import top.yukonga.miuix.kmp.nav.core.navBackStackOf
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-
-private enum class SettingsRoute : NavKey { SETTINGS, PERSONALIZATION }
 
 internal enum class PersonalizationItem(val title: Int, val summary: Int) {
     THEME_MODE(R.string.appearance_mode, R.string.appearance_mode_summary),
@@ -50,35 +38,7 @@ internal enum class PersonalizationItem(val title: Int, val summary: Int) {
 }
 
 @Composable
-internal fun SettingsPage(repository: SettingsRepository, onBack: () -> Unit) {
-    val factory = remember(repository) { viewModelFactory { initializer { SettingsViewModel(repository) } } }
-    val viewModel: SettingsViewModel = viewModel(factory = factory)
-    val stack = rememberSaveable(saver = listSaver<NavBackStack, String>(
-        save = { it.map { route -> (route as SettingsRoute).name } },
-        restore = { it.map(SettingsRoute::valueOf).toMutableStateList<NavKey>() },
-    )) { navBackStackOf(SettingsRoute.SETTINGS) }
-    var target by rememberSaveable { mutableStateOf<PersonalizationItem?>(null) }
-    NavDisplay(backStack = stack) {
-        entry<SettingsRoute> { route ->
-            when (route) {
-                SettingsRoute.SETTINGS -> SettingsHomePage(onBack) { item ->
-                    if (stack.lastOrNull() == SettingsRoute.SETTINGS) {
-                        target = item
-                        stack.add(SettingsRoute.PERSONALIZATION)
-                    }
-                }
-                SettingsRoute.PERSONALIZATION -> PersonalizationPage(
-                    viewModel = viewModel,
-                    target = target,
-                    onBack = { if (stack.size > 1) stack.removeLastOrNull() },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsHomePage(onBack: () -> Unit, onPersonalization: (PersonalizationItem?) -> Unit) {
+internal fun SettingsPage(onBack: () -> Unit, onPersonalization: (PersonalizationItem?) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     PageScaffold(
         title = stringResource(R.string.settings),

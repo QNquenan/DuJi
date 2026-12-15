@@ -11,6 +11,10 @@
             android:label="@string/those_days"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".PersonalizationActivity"
+            android:exported="false"
+            android:label="@string/personalization" />
+        <activity
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="@string/settings" />

@@ -10,6 +10,10 @@ internal object UiSpacing {
     val itemGap = 12.dp
     val inlineGap = 8.dp
     val compactGap = 4.dp
+    val themePreviewInset = 6.dp
+    val themePreviewBorder = 3.dp
+    val themePreviewFrameCorner = 26.dp
+    val themePreviewImageCorner = 20.dp
     val dayItemVertical = 10.dp
     val dayNameBackgroundCorner = 2.dp
     val dayNameBackgroundHeight = 8.dp

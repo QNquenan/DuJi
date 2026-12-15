@@ -1,5 +1,6 @@
 package com.quenan.duji
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,7 +20,14 @@ class SettingsActivity : ComponentActivity() {
             val repository = (application as DujiApplication).container.settings
             DujiTheme(repository) {
                 Scaffold(modifier = Modifier.fillMaxSize(), contentWindowInsets = WindowInsets(0)) {
-                    SettingsPage(repository = repository, onBack = ::finish)
+                    SettingsPage(
+                        onBack = ::finish,
+                        onPersonalization = { target ->
+                            startActivity(Intent(this, PersonalizationActivity::class.java).apply {
+                                target?.let { putExtra(PersonalizationActivity.EXTRA_TARGET, it.name) }
+                            })
+                        },
+                    )
                 }
             }
         }
