@@ -11,16 +11,17 @@ import com.quenan.duji.R
 import com.quenan.duji.data.day.DaySort
 import com.quenan.duji.data.day.DaySortDirection
 import com.quenan.duji.data.day.DaySortField
-import top.yukonga.miuix.kmp.basic.DropdownEntry
-import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
 import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Date
+import top.yukonga.miuix.kmp.icon.symbol.Filter
+import top.yukonga.miuix.kmp.icon.symbol.Rename
+import top.yukonga.miuix.kmp.icon.symbol.Sort2
 import top.yukonga.miuix.kmp.icon.symbol.Sort1
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -57,33 +58,38 @@ internal fun BoxScope.DaySortMenu(
     val date = stringResource(R.string.sort_by_date)
     val entries = remember(sort, ascending, descending, sortBy, name, date, onFieldChange, onDirectionChange) {
         listOf(
-            DropdownEntry(
+            DayMenuGroup(
                 items = listOf(
-                    DropdownItem(
+                    DayMenuItem(
                         text = ascending,
+                        icon = MiuixIcons.Symbol.Sort1,
                         selected = sort.direction == DaySortDirection.ASCENDING,
                         onClick = { onDirectionChange(DaySortDirection.ASCENDING) },
                     ),
-                    DropdownItem(
+                    DayMenuItem(
                         text = descending,
+                        icon = MiuixIcons.Symbol.Sort2,
                         selected = sort.direction == DaySortDirection.DESCENDING,
                         onClick = { onDirectionChange(DaySortDirection.DESCENDING) },
                     ),
                 ),
             ),
-            DropdownEntry(
+            DayMenuGroup(
                 items = listOf(
-                    DropdownItem(
+                    DayMenuItem(
                         text = sortBy,
+                        icon = MiuixIcons.Symbol.Filter,
                         summary = if (sort.field == DaySortField.NAME) name else date,
                         children = listOf(
-                            DropdownItem(
+                            DayMenuItem(
                                 text = name,
+                                icon = MiuixIcons.Symbol.Rename,
                                 selected = sort.field == DaySortField.NAME,
                                 onClick = { onFieldChange(DaySortField.NAME) },
                             ),
-                            DropdownItem(
+                            DayMenuItem(
                                 text = date,
+                                icon = MiuixIcons.Symbol.Date,
                                 selected = sort.field == DaySortField.DATE,
                                 onClick = { onFieldChange(DaySortField.DATE) },
                             ),
@@ -93,7 +99,7 @@ internal fun BoxScope.DaySortMenu(
             ),
         )
     }
-    GlassIconDropdownMenu(
+    DayDropdownMenu(
         show = expanded,
         onDismissRequest = onDismissRequest,
         anchor = anchor,
@@ -107,6 +113,5 @@ internal fun BoxScope.DaySortMenu(
         },
         entries = entries,
         backdrop = backdrop,
-        collapseOnSelection = true,
     )
 }

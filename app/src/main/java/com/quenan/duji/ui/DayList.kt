@@ -34,7 +34,6 @@ import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.abs
 import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Text
@@ -42,7 +41,8 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.nav.transition.navTransitionSource
+import top.yukonga.miuix.kmp.squircle.squircleBackground
+import androidx.compose.ui.graphics.Color
 
 internal fun LazyListScope.dayList(
     days: DayListPresentation,
@@ -94,7 +94,7 @@ internal fun LazyListScope.dayList(
                     thickness = 1.dp,
                 )
             }
-            DayEventCard(event, environment, countLayout, onOpenDay, searchResult)
+            DayEventCard(event, environment, countLayout, onOpenDay)
         }
     }
     when (days.loadState.append) {
@@ -131,12 +131,15 @@ private fun DayEventCard(
     environment: DayEnvironment,
     countLayout: DayCountLayout,
     onOpenDay: (Long) -> Unit,
-    searchResult: Boolean,
 ) {
     val difference = event.nextOccurrenceEpochDay - environment.today.toEpochDay()
     val count = abs(difference) + if (event.includeStartDay) 1 else 0
     val textStyle = MiuixTheme.textStyles.main
     val eventColor = StatusColors.eventColor(event.color)
+    val nameBackground = event.nameBackgroundColor?.let { Color(it) } ?: Color.Transparent
+    val nameColor = if (nameBackground.alpha > 0f) {
+        StatusColors.eventTitleColor(nameBackground, MiuixTheme.colorScheme.surfaceContainer)
+    } else MiuixTheme.colorScheme.onSurface
     val gradient = remember(eventColor) {
         eventColor.takeIf { it.alpha > 0f }?.let { color ->
             Brush.horizontalGradient(
@@ -149,12 +152,7 @@ private fun DayEventCard(
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
             .padding(bottom = UiSpacing.cardGap)
-            .navTransitionSource(
-                route = DayRoute.Detail(event.id),
-                cornerRadius = CardDefaults.CornerRadius,
-                containerColor = MiuixTheme.colorScheme.surfaceContainer,
-                sourceKey = "${if (searchResult) "search" else "list"}/day/${event.id}",
-            ).semantics(mergeDescendants = true) {},
+            .semantics(mergeDescendants = true) {},
         insideMargin = PaddingValues(0.dp),
         onClick = { onOpenDay(event.id) },
     ) {
@@ -172,26 +170,33 @@ private fun DayEventCard(
                     modifier = Modifier.padding(end = UiSpacing.itemGap),
                 )
             }
-            Row(
-                modifier = Modifier.weight(1f).padding(end = UiSpacing.itemGap),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = event.name,
-                    modifier = Modifier.weight(1f, fill = false),
-                    style = textStyle,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = stringResource(if (difference < 0) R.string.day_elapsed else R.string.day_remaining),
-                    modifier = Modifier.padding(start = UiSpacing.compactGap),
-                    style = textStyle,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    maxLines = 1,
-                    softWrap = false,
-                )
+            Box(Modifier.weight(1f).padding(end = UiSpacing.itemGap)) {
+                Row(
+                    modifier = Modifier
+                        .then(if (nameBackground.alpha > 0f) Modifier
+                            .squircleBackground(nameBackground, UiSpacing.dayNameBackgroundCorner)
+                            .padding(horizontal = UiSpacing.dayNameBackgroundHorizontal, vertical = UiSpacing.dayNameBackgroundVertical)
+                        else Modifier),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = event.name,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = textStyle,
+                        fontWeight = FontWeight.SemiBold,
+                        color = nameColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = stringResource(if (difference < 0) R.string.day_elapsed else R.string.day_remaining),
+                        modifier = Modifier.padding(start = UiSpacing.compactGap),
+                        style = textStyle,
+                        color = if (nameBackground.alpha > 0f) nameColor else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
             DayCount(count, countLayout)
         }

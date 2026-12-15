@@ -48,7 +48,7 @@
     <string name="day_detail_hours">%1$02d时</string>
     <string name="day_detail_minutes">%1$02d分</string>
     <string name="day_detail_seconds">%1$02d秒</string>
-    <string name="day_detail_view">切换视图</string>
+    <string name="day_detail_view">视图</string>
     <string name="day_detail_view_years">年视图</string>
     <string name="day_detail_view_months">月视图</string>
     <string name="day_detail_view_weeks">周视图</string>
@@ -99,6 +99,7 @@
     <string name="advance_reminder">提前提醒</string>
     <string name="reminder_time">提醒时间</string>
     <string name="show_precise_time">显示精确时间</string>
+    <string name="event_name_background">事件名背景</string>
     <string name="event_color">事件颜色</string>
     <string name="theme_color">主题色</string>
     <string name="no_color">不要颜色</string>

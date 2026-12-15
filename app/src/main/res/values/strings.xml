@@ -99,6 +99,7 @@
     <string name="advance_reminder">Advance reminder</string>
     <string name="reminder_time">Reminder time</string>
     <string name="show_precise_time">Show precise time</string>
+    <string name="event_name_background">Event name background</string>
     <string name="event_color">Event color</string>
     <string name="theme_color">Theme color</string>
     <string name="no_color">No color</string>

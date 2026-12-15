@@ -25,6 +25,7 @@ internal data class DayDraft(
     val reminderMinutes: Int,
     val preciseTime: Boolean,
     val color: Int?,
+    val nameBackgroundColor: Int? = null,
 )
 
 @Entity(
@@ -73,6 +74,7 @@ internal data class DayListItem(
     val includeStartDay: Boolean,
     val preciseTime: Boolean,
     val color: Int?,
+    val nameBackgroundColor: Int?,
 )
 
 internal data class DayAppearanceEffects(

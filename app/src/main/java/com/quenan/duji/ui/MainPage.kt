@@ -56,7 +56,6 @@ import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
-import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
 
 private enum class MainTab(val title: Int, val emptyMessage: Int, val emptyDescription: Int, val icon: VariableSymbol) {
     ThoseDays(R.string.those_days, R.string.those_days_empty, R.string.those_days_empty_description, MiuixIcons.Symbol.Years),
@@ -71,9 +70,8 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
     val pagerState = rememberPagerState { tabs.size }
     val scope = rememberCoroutineScope()
     val navigation = remember(pagerState, scope) { MainPagerNavigation(pagerState, scope) }
-    val navTransition = LocalNavTransitionScope.current
     val workState = rememberMainPageWorkState(navigation) {
-        navigation.isNavigating || pagerState.isScrollInProgress || navTransition.isRunning
+        navigation.isNavigating || pagerState.isScrollInProgress
     }
     val backdrop = rememberBlurBackdrop()
     var daySearchExpanded by rememberSaveable { mutableStateOf(false) }

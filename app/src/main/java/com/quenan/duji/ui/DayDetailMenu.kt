@@ -9,16 +9,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
-import top.yukonga.miuix.kmp.basic.DropdownEntry
-import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
 import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Background
+import top.yukonga.miuix.kmp.icon.symbol.Date
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.GridView
+import top.yukonga.miuix.kmp.icon.symbol.Months
+import top.yukonga.miuix.kmp.icon.symbol.Weeks
+import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -49,7 +54,7 @@ internal fun BoxScope.DayDetailMenu(
     onDelete: () -> Unit,
     controlColor: Color? = null,
 ) {
-    GlassIconDropdownMenu(
+    DayDropdownMenu(
         show = show,
         onDismissRequest = onDismiss,
         anchor = anchor,
@@ -61,23 +66,29 @@ internal fun BoxScope.DayDetailMenu(
                 modifier = Modifier.size(28.dp),
             )
         },
-        entries = listOf(DropdownEntry(items = listOf(
-            DropdownItem(text = stringResource(R.string.edit_day), onClick = onEdit),
-            DropdownItem(text = stringResource(R.string.appearance), onClick = onAppearance),
-            DropdownItem(
+        entries = listOf(DayMenuGroup(items = listOf(
+            DayMenuItem(text = stringResource(R.string.edit_day), icon = MiuixIcons.Symbol.Edit, onClick = onEdit),
+            DayMenuItem(text = stringResource(R.string.appearance), icon = MiuixIcons.Symbol.Background, onClick = onAppearance),
+            DayMenuItem(
                 text = stringResource(R.string.day_detail_view),
+                icon = MiuixIcons.Symbol.GridView,
                 summary = stringResource(unit.title),
                 children = DayDetailUnit.entries.map { option ->
-                    DropdownItem(
+                    DayMenuItem(
                         text = stringResource(option.title),
+                        icon = when (option) {
+                            DayDetailUnit.YEARS -> MiuixIcons.Symbol.Years
+                            DayDetailUnit.MONTHS -> MiuixIcons.Symbol.Months
+                            DayDetailUnit.WEEKS -> MiuixIcons.Symbol.Weeks
+                            DayDetailUnit.DAYS -> MiuixIcons.Symbol.Date
+                        },
                         selected = unit == option,
                         onClick = { onUnitChange(option) },
                     )
                 },
             ),
-            DropdownItem(text = stringResource(R.string.delete_day), onClick = onDelete),
+            DayMenuItem(text = stringResource(R.string.delete_day), icon = MiuixIcons.Symbol.Delete, destructive = true, onClick = onDelete),
         ))),
         backdrop = backdrop,
-        collapseOnSelection = true,
     )
 }

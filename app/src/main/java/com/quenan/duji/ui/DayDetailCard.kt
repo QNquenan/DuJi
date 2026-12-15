@@ -59,7 +59,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.GlassShadow
 import top.yukonga.miuix.kmp.material.drawGlassShadow
@@ -276,7 +275,7 @@ private fun dayDetailNumberLabel(days: Long, unit: DayDetailUnit): AnnotatedStri
 @Composable
 private fun rememberDayDetailClock(precise: Boolean, target: Instant): State<Instant> {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val ticking = precise && !LocalNavTransitionScope.current.isRunning
+    val ticking = precise
     return produceState(Instant.now(), ticking, target, lifecycle) {
         if (ticking) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {

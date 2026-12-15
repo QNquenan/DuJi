@@ -273,12 +273,13 @@ internal fun DayColorPicker(
     onDismissFinished: () -> Unit,
     onConfirm: (Int?) -> Unit,
     saving: Boolean = false,
+    title: String = stringResource(R.string.event_color),
 ) {
     var selectedColor by rememberSaveable { mutableStateOf(initialColor) }
     GlassDialog(
         show = show,
         backdrop = backdrop,
-        title = stringResource(R.string.event_color),
+        title = title,
         onDismissRequest = onDismiss,
         onDismissFinished = onDismissFinished,
     ) {

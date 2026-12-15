@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import com.quenan.duji.R
+import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
@@ -37,14 +37,12 @@ import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
 
 @Composable
 internal fun DayDetailPage(
     viewModel: DayDetailViewModel,
     onBack: () -> Unit,
     onDeleted: () -> Unit,
-    onBusyChange: (Boolean) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.CREATED)
     val saveState by viewModel.saveState.collectAsStateWithLifecycle()
@@ -53,10 +51,7 @@ internal fun DayDetailPage(
     val background by viewModel.background.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.CREATED)
     val busy = saveState == DaySaveState.SAVING || deleteState == DayDeleteState.DELETING ||
         deleteState == DayDeleteState.DELETED
-    SideEffect { onBusyChange(busy || appearance != null) }
-    DisposableEffect(Unit) { onDispose { onBusyChange(false) } }
     BackHandler(enabled = busy) {}
-    val transition = LocalNavTransitionScope.current
     val anchor = rememberGlassPopupAnchor()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -154,7 +149,7 @@ internal fun DayDetailPage(
                             show = overlayVisible,
                             backdrop = backdrop,
                             saveState = saveState,
-                            preparationAllowed = { !transition.isRunning },
+                            preparationAllowed = { true },
                             onDismiss = dismiss,
                             onDismissFinished = finishOverlay,
                             onConfirm = viewModel::update,
@@ -177,7 +172,12 @@ internal fun DayDetailPage(
                                     enabled = !busy,
                                     role = GlassDialogButtonRole.Destructive,
                                     modifier = Modifier.weight(1f),
-                                ) { Text(stringResource(if (busy) R.string.deleting_day else R.string.delete_day)) }
+                                ) {
+                                    Text(
+                                        stringResource(if (busy) R.string.deleting_day else R.string.delete_day),
+                                        color = StatusColors.danger(),
+                                    )
+                                }
                             }
                         }
                     }

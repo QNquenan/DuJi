@@ -28,6 +28,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
@@ -49,8 +51,15 @@ import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Alarm
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Cycle
+import top.yukonga.miuix.kmp.icon.symbol.Date
+import top.yukonga.miuix.kmp.icon.symbol.Gift
+import top.yukonga.miuix.kmp.icon.symbol.Months
+import top.yukonga.miuix.kmp.icon.symbol.Weeks
+import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.squircle.squircleBackground
@@ -84,10 +93,12 @@ internal fun AddDaySheet(
     var reminderMinutes by rememberSaveable { mutableIntStateOf(initialDraft?.reminderMinutes ?: (9 * 60)) }
     var preciseTime by rememberSaveable { mutableStateOf(initialDraft?.preciseTime ?: false) }
     var eventColor by rememberSaveable { mutableStateOf(initialDraft?.color) }
+    var nameBackgroundColor by rememberSaveable { mutableStateOf(initialDraft?.nameBackgroundColor) }
     var overlay by rememberSaveable { mutableIntStateOf(0) }
     var overlayVisible by rememberSaveable { mutableStateOf(false) }
     var emojiPickerSession by rememberSaveable { mutableIntStateOf(0) }
     val sampleBackground = MiuixTheme.colorScheme.surface
+    val themeColor = MiuixTheme.colorScheme.primary.toArgb()
     val formBackdrop = rememberLayerBackdrop(onDrawUnderlay = { drawRect(sampleBackground) })
     val reveal = rememberDaySheetReveal(show, cardMotion = true)
     val prepareEmojiPicker = show && !reveal.active
@@ -163,8 +174,10 @@ internal fun AddDaySheet(
                             )
                         })
                         add(DayCardItem("cycle") {
-                            GlassDropdownPreference(
+                            DayDropdownPreference(
                                 items = repeatOptions,
+                                icons = listOf(MiuixIcons.Symbol.Close1, MiuixIcons.Symbol.Weeks, MiuixIcons.Symbol.Months,
+                                    MiuixIcons.Symbol.Years, MiuixIcons.Symbol.Gift, MiuixIcons.Symbol.Cycle),
                                 selectedIndex = repeat,
                                 onSelectedIndexChange = { repeat = it },
                                 title = stringResource(R.string.repeat),
@@ -217,8 +230,9 @@ internal fun AddDaySheet(
                             )
                         },
                         DayCardItem("reminder") {
-                            GlassDropdownPreference(
+                            DayDropdownPreference(
                                 items = reminderOptions,
+                                icons = listOf(MiuixIcons.Symbol.Alarm, MiuixIcons.Symbol.Date, MiuixIcons.Symbol.Weeks),
                                 selectedIndex = reminder,
                                 onSelectedIndexChange = { reminder = it },
                                 title = stringResource(R.string.advance_reminder),
@@ -252,6 +266,23 @@ internal fun AddDaySheet(
                                 onClick = { openOverlay(4) },
                                 preview = {
                                     if (previewColor.alpha > 0f) {
+                                        Box(
+                                            Modifier.padding(end = 8.dp).size(width = 36.dp, height = 22.dp)
+                                                .squircleBackground(previewColor, 6.dp),
+                                        )
+                                    }
+                                },
+                            )
+                        },
+                        DayCardItem("name_background") {
+                            val previewColor = StatusColors.eventColor(nameBackgroundColor)
+                            DayValueRow(
+                                title = stringResource(R.string.event_name_background),
+                                enabled = !isSaving,
+                                value = if (nameBackgroundColor == null || previewColor.alpha == 0f) stringResource(R.string.no_color) else null,
+                                onClick = { openOverlay(5) },
+                                preview = {
+                                    if (nameBackgroundColor != null && previewColor.alpha > 0f) {
                                         Box(
                                             Modifier.padding(end = 8.dp).size(width = 36.dp, height = 22.dp)
                                                 .squircleBackground(previewColor, 6.dp),
@@ -331,6 +362,7 @@ internal fun AddDaySheet(
                             reminderMinutes = reminderMinutes,
                             preciseTime = preciseTime,
                             color = eventColor,
+                            nameBackgroundColor = nameBackgroundColor,
                         ))
                     } else {
                         scope.launch {
@@ -399,6 +431,18 @@ internal fun AddDaySheet(
             onDismissFinished = finishOverlay,
             onConfirm = {
                 eventColor = it
+                overlayVisible = false
+            },
+        )
+        5 -> DayColorPicker(
+            show = show && overlayVisible,
+            backdrop = formBackdrop,
+            initialColor = nameBackgroundColor ?: Color.Transparent.toArgb(),
+            title = stringResource(R.string.event_name_background),
+            onDismiss = dismissOverlay,
+            onDismissFinished = finishOverlay,
+            onConfirm = {
+                nameBackgroundColor = it ?: themeColor
                 overlayVisible = false
             },
         )

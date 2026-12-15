@@ -8,6 +8,9 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal object StatusColors {
     @Composable
+    fun danger(): Color = MiuixTheme.colorScheme.error
+
+    @Composable
     fun eventColor(argb: Int?): Color = argb?.let { Color(it) } ?: MiuixTheme.colorScheme.primary
 
     fun eventTitleColor(background: Color, surface: Color): Color =
