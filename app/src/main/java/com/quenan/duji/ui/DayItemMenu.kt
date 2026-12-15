@@ -18,13 +18,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlurEffect
@@ -36,6 +39,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayEnvironment
 import com.quenan.duji.data.day.DayListItem
@@ -44,6 +49,7 @@ import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
@@ -68,6 +74,12 @@ internal data class DayItemMenuTarget(
 
 private val MenuEnterEasing = CubicBezierEasing(0.3f, 1.25f, 0.32f, 1f)
 private val MenuExitEasing = CubicBezierEasing(0.3f, 1f, 0.3f, 1f)
+private const val CardExpandedScale = 1.02f
+private val LocalDayItemMenuEventId = compositionLocalOf<Long?> { null }
+
+@Composable
+internal fun Modifier.dayItemMenuSource(eventId: Long): Modifier =
+    if (LocalDayItemMenuEventId.current == eventId) drawWithContent {} else this
 
 @Composable
 internal fun DayItemMenuHost(
@@ -83,6 +95,7 @@ internal fun DayItemMenuHost(
     val cardScale = remember { Animatable(1f) }
     val backdrop = rememberBlurBackdrop()
     val density = LocalDensity.current
+    val previewDensity = remember(density) { Density(density.density * CardExpandedScale, density.fontScale) }
     var hostOrigin by remember { mutableStateOf(Offset.Zero) }
     LaunchedEffect(target, show) {
         val selected = target ?: return@LaunchedEffect
@@ -96,8 +109,7 @@ internal fun DayItemMenuHost(
             }
             launch { menuAlpha.animateTo(if (show) 1f else 0f, tween(if (show) 240 else 120)) }
             launch {
-                if (show) cardScale.snapTo(0.94f)
-                cardScale.animateTo(if (show) 1.08f else 1f, tween(120))
+                cardScale.animateTo(if (show) CardExpandedScale else 1f, tween(if (show) 120 else 250))
             }
         }
         if (!show) {
@@ -117,11 +129,13 @@ internal fun DayItemMenuHost(
                 renderEffect = if (radius > 0.01f) BlurEffect(radius, radius, TileMode.Clamp) else null
             }.pageBackdrop(backdrop),
         ) {
-            content { selected ->
-                if (target == null) {
-                    target = selected
-                    pendingAction = null
-                    show = true
+            CompositionLocalProvider(LocalDayItemMenuEventId provides target?.event?.id) {
+                content { selected ->
+                    if (target == null) {
+                        target = selected
+                        pendingAction = null
+                        show = true
+                    }
                 }
             }
         }
@@ -134,15 +148,21 @@ internal fun DayItemMenuHost(
             )
             val bounds = selected.bounds.translate(-hostOrigin)
             val cardModifier = with(density) {
-                Modifier.offset(bounds.left.toDp(), bounds.top.toDp()).size(bounds.width.toDp(), bounds.height.toDp())
+                Modifier.offset { IntOffset(bounds.left.roundToInt(), bounds.top.roundToInt()) }
+                    .size(bounds.width.toDp(), bounds.height.toDp())
             }.graphicsLayer {
-                scaleX = cardScale.value
-                scaleY = cardScale.value
+                // Render at the largest size so the squircle's offscreen texture is never enlarged.
+                scaleX = cardScale.value / CardExpandedScale
+                scaleY = cardScale.value / CardExpandedScale
+                translationX = (bounds.width - size.width) / 2
+                translationY = (bounds.height - size.height) / 2
             }
-            if (selected.mode == DayViewMode.CALENDAR) {
-                DayCalendarTile(selected.event, selected.environment, cardModifier, { dismiss() }, { _, _ -> })
-            } else {
-                DayEventCard(selected.event, selected.environment, selected.countLayout, { dismiss() }, { _, _ -> }, cardModifier)
+            CompositionLocalProvider(LocalDensity provides previewDensity) {
+                if (selected.mode == DayViewMode.CALENDAR) {
+                    DayCalendarTile(selected.event, selected.environment, cardModifier, { dismiss() }, { _, _ -> })
+                } else {
+                    DayEventCard(selected.event, selected.environment, selected.countLayout, { dismiss() }, { _, _ -> }, cardModifier)
+                }
             }
             val insets = WindowInsets.systemBars.asPaddingValues()
             val menuWidth = UiSpacing.dayShortcutItemWidth * 2 + UiSpacing.dayShortcutPadding * 2
@@ -153,12 +173,13 @@ internal fun DayItemMenuHost(
             val left = with(density) { bounds.center.x.toDp() - menuWidth / 2 }
                 .coerceIn(margin, (maxWidth - menuWidth - margin).coerceAtLeast(margin))
             val gap = if (selected.mode == DayViewMode.CALENDAR) UiSpacing.cardContent else UiSpacing.inlineGap
-            val cardTop = with(density) { (bounds.top - bounds.height * 0.04f).toDp() }
+            val expansion = (CardExpandedScale - 1f) / 2
+            val cardTop = with(density) { (bounds.top - bounds.height * expansion).toDp() }
             val above = cardTop - gap - menuHeight >= topLimit
             val top = (if (above) cardTop - gap - menuHeight else
-                with(density) { (bounds.bottom + bounds.height * 0.04f).toDp() } + gap)
+                with(density) { (bounds.bottom + bounds.height * expansion).toDp() } + gap)
                 .coerceIn(topLimit, bottomLimit.coerceAtLeast(topLimit))
-            val surface = glassSurface(backdrop, GlassPopupDefaults.visuals(), UiSpacing.dayShortcutCorner)
+            val surface = glassSurface(backdrop, GlassPopupDefaults.visuals(shadow = null), UiSpacing.dayShortcutCorner)
             Row(
                 Modifier.offset(left, top).graphicsLayer {
                     scaleX = menuScale.value

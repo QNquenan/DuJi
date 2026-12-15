@@ -136,7 +136,7 @@ internal fun DayCalendarTile(
         elapsed = difference < 0, color = StatusColors.eventColor(event.color),
         appearance = DayAppearanceEffects(), textColor = null,
         compact = true,
-        modifier = modifier.onGloballyPositioned { bounds = it.boundsInWindow() },
+        modifier = modifier.dayItemMenuSource(event.id).onGloballyPositioned { bounds = it.boundsInWindow() },
         onClick = { onOpenDay(event.id) },
         onLongPress = { onLongPressDay(event, bounds) },
     ) { bodyBackground ->

@@ -215,6 +215,7 @@ internal fun DayEventCard(
     }
     Card(
         modifier = modifier
+            .dayItemMenuSource(event.id)
             .onGloballyPositioned { bounds = it.boundsInWindow() }
             .semantics(mergeDescendants = true) {},
         insideMargin = PaddingValues(0.dp),
