@@ -18,12 +18,17 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
@@ -120,7 +125,9 @@ internal fun DayCalendarTile(
     environment: DayEnvironment,
     modifier: Modifier = Modifier,
     onOpenDay: (Long) -> Unit,
+    onLongPressDay: (DayListItem, Rect) -> Unit,
 ) {
+    var bounds by remember(event.id) { mutableStateOf(Rect.Zero) }
     val date = remember(event.nextOccurrenceEpochDay) { LocalDate.ofEpochDay(event.nextOccurrenceEpochDay) }
     val difference = event.nextOccurrenceEpochDay - environment.today.toEpochDay()
     val days = abs(difference) + if (event.includeStartDay) 1 else 0
@@ -128,7 +135,10 @@ internal fun DayCalendarTile(
         name = event.name, date = date, isLunar = event.isLunar, hideYear = event.hideYear,
         elapsed = difference < 0, color = StatusColors.eventColor(event.color),
         appearance = DayAppearanceEffects(), textColor = null,
-        compact = true, modifier = modifier, onClick = { onOpenDay(event.id) },
+        compact = true,
+        modifier = modifier.onGloballyPositioned { bounds = it.boundsInWindow() },
+        onClick = { onOpenDay(event.id) },
+        onLongPress = { onLongPressDay(event, bounds) },
     ) { bodyBackground ->
         DayCalendarNumber(days, DayDetailUnit.DAYS, bodyBackground, textColor = null, compact = true)
     }
@@ -140,6 +150,7 @@ private fun DayCalendarCard(
     color: Color, appearance: DayAppearanceEffects, textColor: Color?,
     wallpaperBackdrop: Backdrop? = null, compact: Boolean = false,
     modifier: Modifier = Modifier, onClick: (() -> Unit)? = null,
+    onLongPress: (() -> Unit)? = null,
     numbers: @Composable (Color) -> Unit,
 ) {
     val glass = wallpaperBackdrop != null
@@ -173,6 +184,7 @@ private fun DayCalendarCard(
             cornerRadius = corner,
             pressFeedbackType = if (onClick != null) PressFeedbackType.Sink else PressFeedbackType.None,
             onClick = onClick,
+            onLongPress = onLongPress,
             insideMargin = PaddingValues(),
             colors = CardDefaults.defaultColors(color = if (glass) Color.Transparent else MiuixTheme.colorScheme.surfaceContainer),
         ) {

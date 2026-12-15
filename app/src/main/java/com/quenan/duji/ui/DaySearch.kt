@@ -11,9 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.quenan.duji.data.day.DayEnvironment
+import com.quenan.duji.data.day.DayListItem
 import com.quenan.duji.data.settings.DayViewMode
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
@@ -32,6 +34,7 @@ internal fun DaySearchResults(
     viewMode: DayViewMode,
     scheduleError: Boolean,
     onOpenDay: (Long) -> Unit,
+    onLongPressDay: (DayListItem, Rect) -> Unit,
 ) {
     val days = rememberDayListPresentation(viewModel.searchDays.collectAsLazyPagingItems())
     LaunchedEffect(query) { viewModel.search(query) }
@@ -54,6 +57,7 @@ internal fun DaySearchResults(
             onAddDay = {},
             onRetrySchedule = viewModel::refresh,
             onOpenDay = onOpenDay,
+            onLongPressDay = onLongPressDay,
             searchResult = true,
         )
         item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }

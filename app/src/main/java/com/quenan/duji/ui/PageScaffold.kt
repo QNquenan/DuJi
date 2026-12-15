@@ -158,7 +158,6 @@ internal fun PageScaffold(
                 }
             }
         }
-        topLayer(backdrop)
         if (searchLabel != null && searchContent != null) {
             GlassSearchOverlay(
                 expanded = searchExpanded,
@@ -185,6 +184,7 @@ internal fun PageScaffold(
                 searchContent(query, searchPadding, searchListState, scrollBehavior)
             }
         }
+        topLayer(backdrop)
     }
 }
 

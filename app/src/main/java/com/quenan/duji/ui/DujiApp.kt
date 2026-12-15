@@ -27,7 +27,9 @@ internal fun DujiApp(
     deletedEventCount: Int,
 ) {
     val factory = remember(container) {
-        viewModelFactory { initializer { DayViewModel(container.days, container.dayTime, container.settings) } }
+        viewModelFactory {
+            initializer { DayViewModel(container.days, container.dayTime, container.settings, container.dayBackgrounds) }
+        }
     }
     val viewModel: DayViewModel = viewModel(factory = factory)
     DujiTheme(container.settings) {

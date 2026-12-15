@@ -11,8 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -20,8 +23,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -62,6 +67,7 @@ internal fun LazyListScope.dayList(
     onAddDay: () -> Unit,
     onRetrySchedule: () -> Unit,
     onOpenDay: (Long) -> Unit,
+    onLongPressDay: (DayListItem, Rect) -> Unit,
     searchResult: Boolean = false,
 ) {
     val loadError = days.loadState.refresh is LoadState.Error
@@ -98,18 +104,18 @@ internal fun LazyListScope.dayList(
     if (viewMode == DayViewMode.CALENDAR) {
         val pinnedCount = days.snapshot.items.indexOfFirst { it?.pinned != true }
             .let { if (it < 0) days.itemCount else it }
-        dayCalendarRows(days, 0, pinnedCount, environment, onOpenDay)
+        dayCalendarRows(days, 0, pinnedCount, environment, onOpenDay, onLongPressDay)
         if (pinnedCount > 0 && pinnedCount < days.itemCount) {
             item(key = "day_pinned_divider") { DayPinnedDivider() }
         }
-        dayCalendarRows(days, pinnedCount, days.itemCount - pinnedCount, environment, onOpenDay)
+        dayCalendarRows(days, pinnedCount, days.itemCount - pinnedCount, environment, onOpenDay, onLongPressDay)
     } else {
         items(count = days.itemCount, key = days::itemKey, contentType = { "day" }) { index ->
             days[index]?.let { event ->
                 if (index > 0 && !event.pinned && days.snapshot.items[index - 1]?.pinned == true) {
                     DayPinnedDivider()
                 }
-                DayEventCard(event, environment, countLayout, onOpenDay)
+                DayEventCard(event, environment, countLayout, onOpenDay, onLongPressDay)
             }
         }
     }
@@ -135,6 +141,7 @@ private fun LazyListScope.dayCalendarRows(
     count: Int,
     environment: DayEnvironment,
     onOpenDay: (Long) -> Unit,
+    onLongPressDay: (DayListItem, Rect) -> Unit,
 ) {
     items(
         count = (count + 1) / 2,
@@ -150,7 +157,7 @@ private fun LazyListScope.dayCalendarRows(
                 val index = start + row * 2 + column
                 val event = if (index < start + count) days[index] else null
                 if (event != null) {
-                    DayCalendarTile(event, environment, Modifier.weight(1f), onOpenDay)
+                    DayCalendarTile(event, environment, Modifier.weight(1f), onOpenDay, onLongPressDay)
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
@@ -186,7 +193,9 @@ private fun DayEventCard(
     environment: DayEnvironment,
     countLayout: DayCountLayout,
     onOpenDay: (Long) -> Unit,
+    onLongPressDay: (DayListItem, Rect) -> Unit,
 ) {
+    var bounds by remember(event.id) { mutableStateOf(Rect.Zero) }
     val difference = event.nextOccurrenceEpochDay - environment.today.toEpochDay()
     val count = abs(difference) + if (event.includeStartDay) 1 else 0
     val textStyle = MiuixTheme.textStyles.main
@@ -205,10 +214,12 @@ private fun DayEventCard(
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
             .padding(bottom = UiSpacing.cardGap)
+            .onGloballyPositioned { bounds = it.boundsInWindow() }
             .semantics(mergeDescendants = true) {},
         insideMargin = PaddingValues(0.dp),
         pressFeedbackType = PressFeedbackType.Sink,
         onClick = { onOpenDay(event.id) },
+        onLongPress = { onLongPressDay(event, bounds) },
     ) {
         Row(
             modifier = Modifier.fillMaxWidth()
