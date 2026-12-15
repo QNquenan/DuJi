@@ -11,10 +11,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -41,8 +49,7 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.squircle.squircleBackground
-import androidx.compose.ui.graphics.Color
+import top.yukonga.miuix.kmp.squircle.addSquircleRect
 
 internal fun LazyListScope.dayList(
     days: DayListPresentation,
@@ -137,9 +144,7 @@ private fun DayEventCard(
     val textStyle = MiuixTheme.textStyles.main
     val eventColor = StatusColors.eventColor(event.color)
     val nameBackground = event.nameBackgroundColor?.let { Color(it) } ?: Color.Transparent
-    val nameColor = if (nameBackground.alpha > 0f) {
-        StatusColors.eventTitleColor(nameBackground, MiuixTheme.colorScheme.surfaceContainer)
-    } else MiuixTheme.colorScheme.onSurface
+    val nameBaseline = remember(event.id) { mutableIntStateOf(0) }
     val gradient = remember(eventColor) {
         eventColor.takeIf { it.alpha > 0f }?.let { color ->
             Brush.horizontalGradient(
@@ -174,25 +179,38 @@ private fun DayEventCard(
                 Row(
                     modifier = Modifier
                         .then(if (nameBackground.alpha > 0f) Modifier
-                            .squircleBackground(nameBackground, UiSpacing.dayNameBackgroundCorner)
-                            .padding(horizontal = UiSpacing.dayNameBackgroundHorizontal, vertical = UiSpacing.dayNameBackgroundVertical)
+                            .onGloballyPositioned {
+                                val baseline = it[FirstBaseline]
+                                nameBaseline.intValue = if (baseline == AlignmentLine.Unspecified) it.size.height else baseline
+                            }
+                            .drawWithCache {
+                                val bottom = nameBaseline.intValue.toFloat().coerceIn(0f, size.height)
+                                val height = UiSpacing.dayNameBackgroundHeight.toPx().coerceAtMost(bottom)
+                                val corner = UiSpacing.dayNameBackgroundCorner.toPx()
+                                val stripe = Path().apply {
+                                    addSquircleRect(size.width, height, corner, corner, corner, corner)
+                                }
+                                onDrawBehind {
+                                    translate(top = bottom - height) { drawPath(stripe, nameBackground) }
+                                }
+                            }
                         else Modifier),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = event.name,
-                        modifier = Modifier.weight(1f, fill = false),
+                        modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
                         style = textStyle,
                         fontWeight = FontWeight.SemiBold,
-                        color = nameColor,
+                        color = MiuixTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = stringResource(if (difference < 0) R.string.day_elapsed else R.string.day_remaining),
-                        modifier = Modifier.padding(start = UiSpacing.compactGap),
+                        modifier = Modifier.padding(start = UiSpacing.compactGap).alignByBaseline(),
                         style = textStyle,
-                        color = if (nameBackground.alpha > 0f) nameColor else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         maxLines = 1,
                         softWrap = false,
                     )
