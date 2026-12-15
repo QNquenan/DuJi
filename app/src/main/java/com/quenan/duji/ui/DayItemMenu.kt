@@ -39,7 +39,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayEnvironment
@@ -95,7 +94,6 @@ internal fun DayItemMenuHost(
     val cardScale = remember { Animatable(1f) }
     val backdrop = rememberBlurBackdrop()
     val density = LocalDensity.current
-    val previewDensity = remember(density) { Density(density.density * CardExpandedScale, density.fontScale) }
     var hostOrigin by remember { mutableStateOf(Offset.Zero) }
     LaunchedEffect(target, show) {
         val selected = target ?: return@LaunchedEffect
@@ -151,18 +149,13 @@ internal fun DayItemMenuHost(
                 Modifier.offset { IntOffset(bounds.left.roundToInt(), bounds.top.roundToInt()) }
                     .size(bounds.width.toDp(), bounds.height.toDp())
             }.graphicsLayer {
-                // Render at the largest size so the squircle's offscreen texture is never enlarged.
-                scaleX = cardScale.value / CardExpandedScale
-                scaleY = cardScale.value / CardExpandedScale
-                translationX = (bounds.width - size.width) / 2
-                translationY = (bounds.height - size.height) / 2
+                scaleX = cardScale.value
+                scaleY = cardScale.value
             }
-            CompositionLocalProvider(LocalDensity provides previewDensity) {
-                if (selected.mode == DayViewMode.CALENDAR) {
-                    DayCalendarTile(selected.event, selected.environment, cardModifier, { dismiss() }, { _, _ -> })
-                } else {
-                    DayEventCard(selected.event, selected.environment, selected.countLayout, { dismiss() }, { _, _ -> }, cardModifier)
-                }
+            if (selected.mode == DayViewMode.CALENDAR) {
+                DayCalendarTile(selected.event, selected.environment, cardModifier, { dismiss() }, { _, _ -> })
+            } else {
+                DayEventCard(selected.event, selected.environment, selected.countLayout, { dismiss() }, { _, _ -> }, cardModifier)
             }
             val insets = WindowInsets.systemBars.asPaddingValues()
             val menuWidth = UiSpacing.dayShortcutItemWidth * 2 + UiSpacing.dayShortcutPadding * 2
