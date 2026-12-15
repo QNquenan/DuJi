@@ -11,7 +11,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -47,9 +46,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -72,12 +68,17 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.VerticalDivider
 import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Background
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.GridView
 import top.yukonga.miuix.kmp.icon.symbol.Image
+import top.yukonga.miuix.kmp.material.GlassColorBlendMode
+import top.yukonga.miuix.kmp.material.GlassColorLayer
+import top.yukonga.miuix.kmp.material.GlassMaterial
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
@@ -106,7 +107,9 @@ internal fun DayAppearanceEditor(
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) onPickImage(uri)
     }
-    val backdrop = if (draft != null) rememberBlurBackdrop() else null
+    val backdrop = if (draft != null && isRuntimeShaderSupported()) {
+        rememberLayerBackdrop(backgroundColor = StatusColors.appearanceBackground)
+    } else null
     LaunchedEffect(draft, motion.captured) {
         if (draft != null && motion.captured) {
             try {
@@ -122,11 +125,10 @@ internal fun DayAppearanceEditor(
             }
         }
     }
-    LaunchedEffect(draft, motion.editing, draft?.exiting) {
+    LaunchedEffect(draft, draft?.exiting) {
         if (draft == null) return@LaunchedEffect
         when {
             draft.exiting -> { motion.exit(saveState == DaySaveState.SAVED); onClosed() }
-            motion.editing -> motion.edit()
             else -> motion.enter()
         }
     }
@@ -160,11 +162,7 @@ internal fun DayAppearanceEditor(
                     (size.height * 0.028f - UiSpacing.appearanceEditLift.toPx() * motion.editOffset.value -
                         UiSpacing.appearanceSheetLift.toPx() * motion.sheetOffset.value) * fraction
                 clip = true
-                val minimum = when {
-                    motion.editing -> UiSpacing.appearancePreviewCorner.toPx() / scale
-                    motion.entered -> UiSpacing.appearancePreviewCorner.toPx()
-                    else -> 0f
-                }
+                val minimum = UiSpacing.appearancePreviewCorner.toPx() * motion.enter.value / scale
                 shape = DayPreviewShape(corners, minimum)
             }
             Box(Modifier.fillMaxSize().then(previewModifier)) {
@@ -189,13 +187,8 @@ internal fun DayAppearanceEditor(
         }
         if (draft != null) {
             AppearanceSystemBars()
-            val editDescription = stringResource(R.string.appearance_edit_hint)
-            Box(Modifier.fillMaxSize().semantics {
-                contentDescription = editDescription
-                if (!motion.editing && !busy) onClick { motion.editing = true; true }
-            }.pointerInput(draft, motion.editing, busy, sheet) {
-                if (motion.editing && !busy && sheet == 0) editDayWallpaper(draft)
-                else detectTapGestures { if (!busy && sheet == 0) motion.editing = true }
+            Box(Modifier.fillMaxSize().pointerInput(draft, busy, sheet) {
+                if (!busy && sheet == 0) editDayWallpaper(draft)
             })
             Box(Modifier.fillMaxSize().graphicsLayer {
                 alpha = motion.buttonAlpha.value * motion.chromeAlpha.value
@@ -221,7 +214,7 @@ internal fun DayAppearanceEditor(
             }
             val blurSteps = remember { List(25) { if (it == 0) null else BlurEffect(it / 3f, it / 3f) } }
             CapturedAnimatedVisibility(
-                visible = motion.editing && !saving && saveState != DaySaveState.SAVED,
+                visible = !saving && saveState != DaySaveState.SAVED,
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
                 enter = slideInVertically(tween(350, easing = DayAppearanceEasing)) { it },
                 exit = slideOutVertically(tween(250, easing = DayAppearanceEasing)) { it },
@@ -281,10 +274,15 @@ internal fun DayAppearanceEditor(
 private fun AppearanceCapsule(text: String, fill: androidx.compose.ui.graphics.Color, enabled: Boolean,
     backdrop: Backdrop?, onClick: () -> Unit) {
     val haptics = LocalHapticFeedback.current
+    val material = remember(fill) {
+        // GlassIconButton uses fill only without a backdrop; glass needs its own tint layer.
+        GlassMaterial(blurRadius = 20.dp,
+            first = GlassColorLayer(fill.copy(alpha = 0.8f), GlassColorBlendMode.SrcOver))
+    }
     GlassIconButton(
         onClick = { if (enabled) { haptics.performHapticFeedback(HapticFeedbackType.VirtualKey); onClick() } },
         modifier = Modifier.size(UiSpacing.appearanceTopWidth, UiSpacing.appearanceTopHeight),
-        inheritTopBarMaterial = false, backdrop = backdrop, fill = fill, shadow = null,
+        inheritTopBarMaterial = false, backdrop = backdrop, fill = fill, material = material, shadow = null,
         size = UiSpacing.appearanceTopHeight,
     ) { Text(text, color = StatusColors.appearanceContent, fontSize = 16.sp, fontWeight = FontWeight.Medium) }
 }

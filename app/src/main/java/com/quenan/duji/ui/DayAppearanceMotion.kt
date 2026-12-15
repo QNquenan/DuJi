@@ -33,7 +33,7 @@ internal val DayAppearanceEasing = CubicBezierEasing(0.3f, 0.5f, 0.2f, 1f)
 @Stable
 internal class DayAppearanceMotion {
     val enter = Animatable(0f)
-    val scale = Animatable(0.65f)
+    val scale = Animatable(0.75f)
     val editOffset = Animatable(0f)
     val sheetOffset = Animatable(0f)
     val buttonScale = Animatable(1.5f)
@@ -42,7 +42,6 @@ internal class DayAppearanceMotion {
     val coverAlpha = Animatable(1f)
     val chromeAlpha = Animatable(1f)
     var entered by mutableStateOf(false)
-    var editing by mutableStateOf(false)
     var moving by mutableStateOf(true)
     var liveVisible by mutableStateOf(false)
     var toolbarHeight by mutableFloatStateOf(0f)
@@ -50,7 +49,7 @@ internal class DayAppearanceMotion {
     var snapshotReady by mutableStateOf(false)
     var snapshotImage by mutableStateOf<ImageBitmap?>(null)
 
-    fun previewScale() = if (entered) scale.value else 1f - 0.35f * enter.value
+    fun previewScale() = if (entered) scale.value else 1f - 0.25f * enter.value
     fun offsetFraction() = ((1f - previewScale()) / 0.35f).coerceIn(0f, 1f)
 
     suspend fun enter() {
@@ -59,20 +58,12 @@ internal class DayAppearanceMotion {
             launch { enter.animateTo(1f, tween(380, easing = DayAppearanceEasing)) }
             launch { buttonScale.animateTo(1f, tween(380, easing = DayAppearanceEasing)) }
             launch { tools.animateTo(1f, tween(380, easing = DayAppearanceEasing)) }
+            launch { editOffset.animateTo(1f, tween(380, easing = DayAppearanceEasing)) }
         }
         entered = true
-        moving = false
-    }
-
-    suspend fun edit() {
-        moving = true
         liveVisible = true
-        coroutineScope {
-            launch { scale.animateTo(0.75f, tween(400, easing = DayAppearanceEasing)) }
-            launch { editOffset.animateTo(1f, tween(400, easing = DayAppearanceEasing)) }
-        }
-        moving = false
         coverAlpha.animateTo(0f, tween(120, easing = FastOutSlowInEasing))
+        moving = false
     }
 
     suspend fun exit(applied: Boolean) {

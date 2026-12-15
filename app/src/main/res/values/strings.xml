@@ -33,7 +33,6 @@
     <string name="add_background">Add background</string>
     <string name="clear_background">Clear background</string>
     <string name="background_load_failed">Could not load the image. Please choose another.</string>
-    <string name="appearance_edit_hint">Tap the preview to edit the background</string>
     <string name="color">Color</string>
     <string name="delete_day">Delete</string>
     <string name="delete_day_confirmation">Delete “%1$s”? This cannot be undone.</string>
