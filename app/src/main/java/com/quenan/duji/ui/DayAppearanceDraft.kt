@@ -18,6 +18,7 @@ internal class DayAppearanceDraft(val original: DayEvent, initialBitmap: Bitmap?
     var offsetY by mutableFloatStateOf(original.backgroundOffsetY)
     var brightness by mutableFloatStateOf(original.backgroundBrightness)
     var blur by mutableStateOf(original.backgroundBlur)
+    var blurRadius by mutableFloatStateOf(original.backgroundBlurRadius)
     var imageChanged = false
     var loading by mutableStateOf(false)
     var imageFailed by mutableStateOf(false)

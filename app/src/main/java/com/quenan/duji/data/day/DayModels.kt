@@ -53,6 +53,7 @@ internal data class DayEvent(
     @ColumnInfo(defaultValue = "0.0") val backgroundOffsetY: Float = 0f,
     @ColumnInfo(defaultValue = "0.0") val backgroundBrightness: Float = 0f,
     @ColumnInfo(defaultValue = "0") val backgroundBlur: Boolean = false,
+    @ColumnInfo(defaultValue = "24.0") val backgroundBlurRadius: Float = 24f,
 )
 
 internal data class DayScheduleUpdate(

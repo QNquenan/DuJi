@@ -11,8 +11,8 @@ import com.quenan.duji.data.day.DayDao
 import com.quenan.duji.data.day.DayEvent
 
 @Database(
-    entities = [DayEvent::class], version = 7, exportSchema = true,
-    autoMigrations = [AutoMigration(from = 5, to = 6)],
+    entities = [DayEvent::class], version = 8, exportSchema = true,
+    autoMigrations = [AutoMigration(from = 5, to = 6), AutoMigration(from = 7, to = 8)],
 )
 internal abstract class DujiDatabase : RoomDatabase() {
     abstract fun dayDao(): DayDao

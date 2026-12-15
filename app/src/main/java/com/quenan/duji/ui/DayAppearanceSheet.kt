@@ -92,6 +92,12 @@ internal fun DayAppearanceSheet(
                             checked = draft.blur && hasWallpaper, enabled = hasWallpaper,
                             onCheckedChange = { draft.blur = it })
                     },
+                    DayCardItem("blurRadius") {
+                        DayEffectSlider(R.string.background_blur_radius, draft.blurRadius, 0f..80f, 24f,
+                            hasWallpaper && draft.blur, suffix = "dp", bottomPadding = UiSpacing.cardContent,
+                            disabledReason = if (hasWallpaper) R.string.background_blur_required
+                                else R.string.appearance_wallpaper_required) { draft.blurRadius = it }
+                    },
                 ))
                 appearanceGroup("tint", listOf(
                     DayCardItem("color") {

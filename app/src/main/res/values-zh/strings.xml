@@ -150,4 +150,6 @@
     <string name="background_effects">效果</string>
     <string name="background_brightness">壁纸亮度</string>
     <string name="background_blur">壁纸模糊</string>
+    <string name="background_blur_radius">模糊程度</string>
+    <string name="background_blur_required">需要开启壁纸模糊</string>
 </resources>

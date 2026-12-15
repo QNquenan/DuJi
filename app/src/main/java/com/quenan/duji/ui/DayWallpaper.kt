@@ -33,7 +33,10 @@ internal fun DayWallpaper(bitmap: Bitmap?, event: DayEvent, draft: DayAppearance
         )))
     }
     val density = LocalDensity.current
-    val blurEffect = remember(density) { BlurEffect(24f * density.density, 24f * density.density, TileMode.Clamp) }
+    val blurRadius = draft?.blurRadius ?: event.backgroundBlurRadius
+    val blurEffect = remember(blurRadius, density) {
+        if (blurRadius > 0f) BlurEffect(blurRadius * density.density, blurRadius * density.density, TileMode.Clamp) else null
+    }
     Canvas(
         modifier = Modifier.fillMaxSize().graphicsLayer {
             renderEffect = if (draft?.blur ?: event.backgroundBlur) blurEffect else null

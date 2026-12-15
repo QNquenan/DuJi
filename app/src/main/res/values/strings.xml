@@ -150,6 +150,8 @@
     <string name="background_effects">Effects</string>
     <string name="background_brightness">Wallpaper brightness</string>
     <string name="background_blur">Wallpaper blur</string>
+    <string name="background_blur_radius">Blur strength</string>
+    <string name="background_blur_required">Enable wallpaper blur</string>
     <string name="appearance_default_theme">默认主题</string>
     <string name="appearance_card_text_color">卡片字体颜色</string>
     <string name="appearance_card_glass">玻璃效果</string>
