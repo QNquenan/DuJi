@@ -43,7 +43,6 @@ import com.quenan.duji.calendar.DayCalendar
 import com.quenan.duji.data.day.DayDraft
 import com.quenan.duji.data.day.DayRepeat
 import com.quenan.duji.ui.theme.StatusColors
-import com.quenan.duji.ui.theme.UiSpacing
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import kotlinx.coroutines.launch
@@ -285,8 +284,8 @@ internal fun AddDaySheet(
                                 preview = {
                                     if (nameBackgroundColor != null && previewColor.alpha > 0f) {
                                         Box(
-                                            Modifier.padding(end = 8.dp).size(width = 36.dp, height = UiSpacing.dayNameBackgroundHeight)
-                                                .squircleBackground(previewColor, UiSpacing.dayNameBackgroundCorner),
+                                            Modifier.padding(end = 8.dp).size(width = 36.dp, height = 22.dp)
+                                                .squircleBackground(previewColor, 6.dp),
                                         )
                                     }
                                 },
