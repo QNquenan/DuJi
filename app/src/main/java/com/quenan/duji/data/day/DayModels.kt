@@ -79,7 +79,8 @@ internal data class DayAppearanceEffects(
     @ColumnInfo(defaultValue = "0") val theme: Int = 0,
     @ColumnInfo(defaultValue = "0") val cardTextColor: Int = 0,
     @ColumnInfo(defaultValue = "1") val glass: Boolean = true,
-    @ColumnInfo(defaultValue = "0.24") val tint: Float = 0.24f,
+    @ColumnInfo(defaultValue = "0.0") val cardTint: Float = DEFAULT_CARD_TINT,
+    @ColumnInfo(defaultValue = "0.24") val glassTint: Float = DEFAULT_GLASS_TINT,
     @ColumnInfo(defaultValue = "12.0") val blur: Float = 12f,
     @ColumnInfo(defaultValue = "2") val refraction: Int = 2,
     @ColumnInfo(defaultValue = "1") val edge: Int = 1,
@@ -87,7 +88,13 @@ internal data class DayAppearanceEffects(
 ) {
     fun validate() {
         require(theme in 0..3 && cardTextColor in 0..2 && refraction in 0..4 && edge in 0..3)
-        require(tint.isFinite() && tint in 0f..1f)
+        require(cardTint.isFinite() && cardTint in 0f..1f)
+        require(glassTint.isFinite() && glassTint in 0f..1f)
         require(blur.isFinite() && blur in 0f..80f)
+    }
+
+    companion object {
+        const val DEFAULT_CARD_TINT = 0f
+        const val DEFAULT_GLASS_TINT = 0.24f
     }
 }

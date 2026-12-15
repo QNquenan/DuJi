@@ -40,10 +40,10 @@ internal fun Modifier.dayCardGlass(backdrop: Backdrop?, effects: DayAppearanceEf
             blur = base.blur.copy(small = effects.blur, big = 0f),
         )
     }
-    val material = remember(effects.blur, effects.tint, color, density) {
+    val material = remember(effects.blur, effects.glassTint, color, density) {
         GlassMaterial(
             blurRadius = (effects.blur / density).dp,
-            first = GlassColorLayer(color.copy(alpha = color.alpha * effects.tint), GlassColorBlendMode.SrcOver),
+            first = GlassColorLayer(color.copy(alpha = color.alpha * effects.glassTint), GlassColorBlendMode.SrcOver),
         )
     }
     return glass(backdrop, GlassShape(UiSpacing.dayDetailCorner), style = style, material = material)

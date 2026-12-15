@@ -36,10 +36,14 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
@@ -99,9 +103,9 @@ private fun DayDetailCardContent(
     }
     val glass = wallpaperBackdrop != null
     val transparentGlass = glass && color.alpha == 0f
-    val titleBackground = if (glass) color.copy(alpha = color.alpha * event.appearance.tint) else color
+    val titleBackground = if (glass) color.copy(alpha = color.alpha * event.appearance.glassTint) else color
     val titleColor = textColor ?: StatusColors.eventTitleColor(titleBackground, MiuixTheme.colorScheme.surfaceContainer)
-    val bodyBackground = if (glass) Color.Transparent else color.copy(alpha = color.alpha * event.appearance.tint)
+    val bodyBackground = if (glass) Color.Transparent else color.copy(alpha = color.alpha * event.appearance.cardTint)
         .compositeOver(MiuixTheme.colorScheme.surfaceContainer)
     val titleShadow = StatusColors.eventTitleShadow(color)
     val footerBackground = if (transparentGlass) Color.Transparent else
@@ -201,10 +205,10 @@ private fun DayDetailNumbers(
             onClick = if (days >= 7) ({ calendarFormat = !calendarFormat }) else null,
         ) {
             Text(
-                text = if (grouped) dayDetailPeriodLabel(days, date, environment.today) else days.toString(),
+                text = if (grouped) dayDetailPeriodLabel(days, date, environment.today) else AnnotatedString(days.toString()),
                 autoSize = TextAutoSize.StepBased(
                     minFontSize = if (grouped) 20.sp else 32.sp,
-                    maxFontSize = if (grouped) 56.sp else 96.sp,
+                    maxFontSize = if (grouped) 48.sp else 96.sp,
                     stepSize = 2.sp,
                 ),
                 fontWeight = FontWeight.Bold,
@@ -253,15 +257,24 @@ private fun dayCardTextStyle(base: TextStyle, color: Color): TextStyle {
 }
 
 @Composable
-private fun dayDetailPeriodLabel(days: Long, date: LocalDate, today: LocalDate): String {
+private fun dayDetailPeriodLabel(days: Long, date: LocalDate, today: LocalDate): AnnotatedString {
     val period = remember(days, date, today) {
         val start = if (date < today) date else date.minusDays(days)
         Period.between(start, start.plusDays(days))
     }
-    return when {
+    val label = when {
         period.years > 0 -> stringResource(R.string.day_detail_years_months_days, period.years, period.months, period.days)
         period.months > 0 -> stringResource(R.string.day_detail_months_days, period.months, period.days)
         else -> stringResource(R.string.day_detail_weeks_days, days / 7, days % 7)
+    }
+    return remember(label) {
+        buildAnnotatedString {
+            append(label)
+            val unitStyle = SpanStyle(fontSize = 0.65.em, fontWeight = FontWeight.Medium)
+            label.forEachIndexed { index, character ->
+                if (character.isLetter()) addStyle(unitStyle, index, index + 1)
+            }
+        }
     }
 }
 

@@ -13,11 +13,12 @@ import com.quenan.duji.data.day.DayDao
 import com.quenan.duji.data.day.DayEvent
 
 @Database(
-    entities = [DayEvent::class], version = 10, exportSchema = true,
+    entities = [DayEvent::class], version = 11, exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 5, to = 6), AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9, spec = DujiDatabase.RemoveCardOpacity::class),
         AutoMigration(from = 9, to = 10),
+        AutoMigration(from = 10, to = 11, spec = DujiDatabase.SplitCardTint::class),
     ],
 )
 internal abstract class DujiDatabase : RoomDatabase() {
@@ -25,6 +26,9 @@ internal abstract class DujiDatabase : RoomDatabase() {
 
     @DeleteColumn(tableName = "day_events", columnName = "appearance_opacity")
     class RemoveCardOpacity : AutoMigrationSpec
+
+    @DeleteColumn(tableName = "day_events", columnName = "appearance_tint")
+    class SplitCardTint : AutoMigrationSpec
 
     companion object {
         private val migration1To2 = object : Migration(1, 2) {

@@ -48,9 +48,9 @@
     <string name="day_detail_hours">%1$02dh</string>
     <string name="day_detail_minutes">%1$02dm</string>
     <string name="day_detail_seconds">%1$02ds</string>
-    <string name="day_detail_years_months_days">%1$dy %2$dmo %3$dd</string>
-    <string name="day_detail_months_days">%1$dmo %2$dd</string>
-    <string name="day_detail_weeks_days">%1$dw %2$dd</string>
+    <string name="day_detail_years_months_days">%1$d\u2009y\u2002%2$d\u2009mo\u2002%3$d\u2009d</string>
+    <string name="day_detail_months_days">%1$d\u2009mo\u2002%2$d\u2009d</string>
+    <string name="day_detail_weeks_days">%1$d\u2009w\u2002%2$d\u2009d</string>
     <string name="close">Close</string>
     <string name="confirm">Confirm</string>
     <string name="cancel">Cancel</string>

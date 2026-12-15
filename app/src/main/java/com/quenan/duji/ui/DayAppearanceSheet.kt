@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
+import com.quenan.duji.data.day.DayAppearanceEffects
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.blur.Backdrop
@@ -105,9 +106,18 @@ internal fun DayAppearanceSheet(
                             checked = glassEnabled, enabled = hasWallpaper,
                             onCheckedChange = { draft.effects = draft.effects.copy(glass = it) })
                     },
-                    DayCardItem("color") {
-                        DayEffectSlider(R.string.appearance_card_tint, draft.effects.tint, 0f..1f, 0.24f,
-                            true, percent = true) { draft.effects = draft.effects.copy(tint = it) }
+                    DayCardItem(if (glassEnabled) "glassTint" else "cardTint") {
+                        if (glassEnabled) {
+                            DayEffectSlider(R.string.appearance_card_tint, draft.effects.glassTint, 0f..1f,
+                                DayAppearanceEffects.DEFAULT_GLASS_TINT, true, percent = true) {
+                                draft.effects = draft.effects.copy(glassTint = it)
+                            }
+                        } else {
+                            DayEffectSlider(R.string.appearance_card_tint, draft.effects.cardTint, 0f..1f,
+                                DayAppearanceEffects.DEFAULT_CARD_TINT, true, percent = true) {
+                                draft.effects = draft.effects.copy(cardTint = it)
+                            }
+                        }
                     },
                     DayCardItem("blur") {
                         DayEffectSlider(R.string.appearance_card_blur, draft.effects.blur, 0f..24f, 12f,
