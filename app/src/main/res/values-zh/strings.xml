@@ -102,7 +102,7 @@
     <string name="event_name_background">事件名背景</string>
     <string name="event_color">事件颜色</string>
     <string name="theme_color">主题色</string>
-    <string name="no_color">不要颜色</string>
+    <string name="no_color">无</string>
     <string name="color_selected">已选择</string>
     <string name="preset_color">预设颜色 %1$d</string>
     <string name="event_name_required">请输入事件名称</string>

@@ -4,12 +4,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.quenan.duji.ui.DayDetailPage
 import com.quenan.duji.ui.DayDetailViewModel
 import com.quenan.duji.ui.DujiTheme
+import top.yukonga.miuix.kmp.basic.Scaffold
 
 class DayDetailActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,14 +30,16 @@ class DayDetailActivity : ComponentActivity() {
         }
         setContent {
             DujiTheme(container.settings) {
-                DayDetailPage(
-                    viewModel = viewModel(factory = factory),
-                    onBack = ::finish,
-                    onDeleted = {
-                        setResult(RESULT_OK)
-                        finish()
-                    },
-                )
+                Scaffold(modifier = Modifier.fillMaxSize(), contentWindowInsets = WindowInsets(0)) {
+                    DayDetailPage(
+                        viewModel = viewModel(factory = factory),
+                        onBack = ::finish,
+                        onDeleted = {
+                            setResult(RESULT_OK)
+                            finish()
+                        },
+                    )
+                }
             }
         }
     }
