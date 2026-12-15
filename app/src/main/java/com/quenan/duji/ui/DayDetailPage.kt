@@ -21,8 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
@@ -75,8 +73,7 @@ internal fun DayDetailPage(
     val effectiveEvent = appearance?.let { draft -> event?.copy(
         draft = event.draft.copy(color = draft.color), appearance = draft.effects,
     ) } ?: event
-    val wallpaperTexture = rememberGraphicsLayer()
-    val wallpaperBackdrop = rememberLayerBackdrop(onDrawUnderlay = { drawLayer(wallpaperTexture) })
+    val wallpaperBackdrop = rememberLayerBackdrop()
     val controlColor = effectiveEvent?.let {
         rememberDayControlsColor(wallpaper, appearance?.brightness ?: it.backgroundBrightness, it.appearance)
     }
@@ -188,9 +185,8 @@ internal fun DayDetailPage(
                 )
             },
             backgroundContent = {
-                Box(Modifier.fillMaxSize()) {
-                    if (event != null) DayWallpaper(wallpaper, event, appearance, wallpaperTexture)
-                    Box(Modifier.matchParentSize().pageBackdrop(wallpaperBackdrop))
+                Box(Modifier.fillMaxSize().pageBackdrop(wallpaperBackdrop)) {
+                    if (event != null) DayWallpaper(wallpaper, event, appearance)
                 }
             },
         ) {
