@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
@@ -58,8 +57,6 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.GlassShadow
-import top.yukonga.miuix.kmp.material.DefaultRuntimeShaderCache
-import top.yukonga.miuix.kmp.material.LocalRuntimeShaderCache
 import top.yukonga.miuix.kmp.material.drawGlassShadow
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -77,10 +74,7 @@ internal fun DayDetailCard(
         else -> null
     }
     val glassBackdrop = wallpaperBackdrop.takeIf { event.appearance.glass && isRuntimeShaderSupported() }
-    val shaderCache = remember { DefaultRuntimeShaderCache() }
-    CompositionLocalProvider(LocalRuntimeShaderCache provides shaderCache) {
-        DayDetailCardContent(event, occurrenceEpochDay, environment, clockRunning, glassBackdrop, color, textColor)
-    }
+    DayDetailCardContent(event, occurrenceEpochDay, environment, clockRunning, glassBackdrop, color, textColor)
 }
 
 @Composable

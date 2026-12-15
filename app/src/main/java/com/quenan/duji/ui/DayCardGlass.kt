@@ -5,7 +5,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.data.day.DayAppearanceEffects
 import com.quenan.duji.ui.theme.UiSpacing
@@ -23,7 +22,6 @@ internal fun Modifier.dayCardGlass(backdrop: Backdrop?, effects: DayAppearanceEf
     if (backdrop == null) return this
     val dark = MiuixTheme.colorScheme.background.luminance() < 0.5f
     val surface = MiuixTheme.colorScheme.surfaceContainer
-    val density = LocalDensity.current.density
     val style = remember(effects.blur, effects.refraction, effects.edge, effects.rim, dark) {
         val base = GlassDefaults.style(dark)
         val refraction = when (effects.refraction) { 0 -> 0f; 1 -> 0.75f; 3 -> 1.25f; 4 -> 1.5f; else -> 1f }
@@ -41,10 +39,10 @@ internal fun Modifier.dayCardGlass(backdrop: Backdrop?, effects: DayAppearanceEf
             blur = base.blur.copy(small = effects.blur),
         )
     }
-    val material = remember(effects, surface, color, density, dark) {
+    val material = remember(effects, surface, color, dark) {
         val opacity = (effects.opacity * if (dark) 0.8f else 1f).let { (it - 0.15f).coerceIn(0f, 1f) }
         GlassMaterial(
-            blurRadius = (effects.blur / density).dp,
+            blurRadius = 0.dp,
             first = GlassColorLayer(if (color.alpha == 0f) Color.Transparent else surface.copy(alpha = opacity),
                 GlassColorBlendMode.SrcOver),
             second = GlassColorLayer(color.copy(alpha = color.alpha * effects.tint), GlassColorBlendMode.SrcOver),
