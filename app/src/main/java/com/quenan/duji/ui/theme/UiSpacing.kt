@@ -13,6 +13,8 @@ internal object UiSpacing {
     val dayItemVertical = 10.dp
     val dayNameBackgroundCorner = 2.dp
     val dayNameBackgroundHeight = 8.dp
+    val dayNameBackgroundOffset = 1.dp
+    val dayNameBackgroundExtension = 2.dp
     val dayDetailMaxWidth = 320.dp
     val dayDetailCorner = 32.dp
     val appearanceSliderInset = 14.dp

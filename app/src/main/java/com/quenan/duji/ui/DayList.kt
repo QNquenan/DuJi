@@ -184,14 +184,16 @@ private fun DayEventCard(
                                 nameBaseline.intValue = if (baseline == AlignmentLine.Unspecified) it.size.height else baseline
                             }
                             .drawWithCache {
-                                val bottom = nameBaseline.intValue.toFloat().coerceIn(0f, size.height)
+                                val bottom = nameBaseline.intValue.toFloat().coerceIn(0f, size.height) +
+                                    UiSpacing.dayNameBackgroundOffset.toPx()
                                 val height = UiSpacing.dayNameBackgroundHeight.toPx().coerceAtMost(bottom)
+                                val extension = UiSpacing.dayNameBackgroundExtension.toPx()
                                 val corner = UiSpacing.dayNameBackgroundCorner.toPx()
                                 val stripe = Path().apply {
-                                    addSquircleRect(size.width, height, corner, corner, corner, corner)
+                                    addSquircleRect(size.width + extension * 2, height, corner, corner, corner, corner)
                                 }
                                 onDrawBehind {
-                                    translate(top = bottom - height) { drawPath(stripe, nameBackground) }
+                                    translate(left = -extension, top = bottom - height) { drawPath(stripe, nameBackground) }
                                 }
                             }
                         else Modifier),
