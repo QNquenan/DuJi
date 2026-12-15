@@ -75,7 +75,6 @@ internal data class DayListItem(
     val preciseTime: Boolean,
     val color: Int?,
     val nameBackgroundColor: Int?,
-    @Embedded(prefix = "appearance_") val appearance: DayAppearanceEffects = DayAppearanceEffects(),
 )
 
 internal data class DayAppearanceEffects(

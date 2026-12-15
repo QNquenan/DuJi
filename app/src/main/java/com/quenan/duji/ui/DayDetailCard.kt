@@ -124,18 +124,13 @@ internal fun DayCalendarTile(
     val date = remember(event.nextOccurrenceEpochDay) { LocalDate.ofEpochDay(event.nextOccurrenceEpochDay) }
     val difference = event.nextOccurrenceEpochDay - environment.today.toEpochDay()
     val days = abs(difference) + if (event.includeStartDay) 1 else 0
-    val textColor = when (event.appearance.cardTextColor) {
-        1 -> Color.White
-        2 -> Color.Black
-        else -> null
-    }
     DayCalendarCard(
         name = event.name, date = date, isLunar = event.isLunar, hideYear = event.hideYear,
         elapsed = difference < 0, color = StatusColors.eventColor(event.color),
-        appearance = event.appearance, textColor = textColor,
+        appearance = DayAppearanceEffects(), textColor = null,
         compact = true, modifier = modifier, onClick = { onOpenDay(event.id) },
     ) { bodyBackground ->
-        DayCalendarNumber(days, DayDetailUnit.DAYS, bodyBackground, textColor, compact = true)
+        DayCalendarNumber(days, DayDetailUnit.DAYS, bodyBackground, textColor = null, compact = true)
     }
 }
 
@@ -149,11 +144,15 @@ private fun DayCalendarCard(
 ) {
     val glass = wallpaperBackdrop != null
     val transparentGlass = glass && color.alpha == 0f
-    val titleBackground = if (glass) color.copy(alpha = color.alpha * appearance.glassTint) else color
-    val titleColor = textColor ?: StatusColors.eventTitleColor(titleBackground, MiuixTheme.colorScheme.surfaceContainer)
     val bodyBackground = if (glass) Color.Transparent else color.copy(alpha = color.alpha * appearance.cardTint)
         .compositeOver(MiuixTheme.colorScheme.surfaceContainer)
-    val titleShadow = StatusColors.eventTitleShadow(color)
+    val titleBackground = when {
+        color.alpha == 0f -> bodyBackground
+        glass -> color.copy(alpha = color.alpha * appearance.glassTint)
+        else -> color
+    }
+    val titleColor = textColor ?: StatusColors.eventTitleColor(titleBackground, MiuixTheme.colorScheme.surfaceContainer)
+    val titleShadow = if (color.alpha > 0f) StatusColors.eventTitleShadow(color) else Color.Transparent
     val footerBackground = if (transparentGlass) Color.Transparent else
         MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (glass) 0.1f else 1f)
     val corner = if (compact) UiSpacing.dayCalendarCorner else UiSpacing.dayDetailCorner
