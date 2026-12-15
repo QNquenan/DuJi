@@ -61,7 +61,7 @@ internal class DayDetailViewModel(
             emit(DayDetailState(loading = false, failed = true))
         }
     }.flowOn(Dispatchers.Default).stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5_000), DayDetailState(),
+        viewModelScope, SharingStarted.Eagerly, DayDetailState(),
     )
     private val _saveState = MutableStateFlow(DaySaveState.IDLE)
     val saveState = _saveState.asStateFlow()
@@ -79,7 +79,7 @@ internal class DayDetailViewModel(
             }
             DayBackground(path, bitmap).also { cachedBackground = it }
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DayBackground(loading = true))
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, DayBackground(loading = true))
     private val _appearance = MutableStateFlow<DayAppearanceDraft?>(null)
     val appearance = _appearance.asStateFlow()
 

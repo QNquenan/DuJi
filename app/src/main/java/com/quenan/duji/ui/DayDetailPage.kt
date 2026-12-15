@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlinx.coroutines.launch
@@ -45,21 +46,17 @@ internal fun DayDetailPage(
     onDeleted: () -> Unit,
     onBusyChange: (Boolean) -> Unit,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.CREATED)
     val saveState by viewModel.saveState.collectAsStateWithLifecycle()
     val deleteState by viewModel.deleteState.collectAsStateWithLifecycle()
     val appearance by viewModel.appearance.collectAsStateWithLifecycle()
-    val background by viewModel.background.collectAsStateWithLifecycle()
+    val background by viewModel.background.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.CREATED)
     val busy = saveState == DaySaveState.SAVING || deleteState == DayDeleteState.DELETING ||
         deleteState == DayDeleteState.DELETED
     SideEffect { onBusyChange(busy || appearance != null) }
     DisposableEffect(Unit) { onDispose { onBusyChange(false) } }
     BackHandler(enabled = busy) {}
     val transition = LocalNavTransitionScope.current
-    var renderedBackground by remember { mutableStateOf(background.bitmap) }
-    LaunchedEffect(background, transition.isRunning) {
-        if (!transition.isRunning) renderedBackground = background.bitmap
-    }
     val anchor = rememberGlassPopupAnchor()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -72,7 +69,7 @@ internal fun DayDetailPage(
         deleteState == DayDeleteState.DELETING || deleteState == DayDeleteState.DELETED
     )) retainedState else state
     val event = displayState.event
-    val wallpaper = if (appearance != null) appearance?.bitmap else renderedBackground
+    val wallpaper = if (appearance != null) appearance?.bitmap else background.bitmap
     val effectiveEvent = appearance?.let { draft -> event?.copy(
         draft = event.draft.copy(color = draft.color), appearance = draft.effects,
     ) } ?: event

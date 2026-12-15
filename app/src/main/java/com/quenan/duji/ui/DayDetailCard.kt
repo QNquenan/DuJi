@@ -24,7 +24,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import top.yukonga.miuix.kmp.blur.Backdrop
@@ -57,7 +56,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.GlassShadow
-import top.yukonga.miuix.kmp.material.drawGlassShadow
+import top.yukonga.miuix.kmp.glass.glassShadow
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.abs
@@ -108,11 +107,9 @@ private fun DayDetailCardContent(
     ) {
         Card(
             modifier = Modifier.widthIn(max = UiSpacing.dayDetailMaxWidth).fillMaxWidth().aspectRatio(1f)
-                .drawWithCache {
-                    val shape = GlassShape(UiSpacing.dayDetailCorner)
-                    val shadow = GlassShadow(StatusColors.dayCardShadow, 0f, 12f, 48f, 0.5f)
-                    onDrawBehind { drawGlassShadow(shape, shadow, 1f) }
-                }.dayCardGlass(wallpaperBackdrop, event.appearance, color),
+                .glassShadow(GlassShape(UiSpacing.dayDetailCorner),
+                    GlassShadow(StatusColors.dayCardShadow, 0f, 12f, 48f, 0.5f))
+                .dayCardGlass(wallpaperBackdrop, event.appearance, color),
             cornerRadius = UiSpacing.dayDetailCorner,
             insideMargin = PaddingValues(),
             colors = CardDefaults.defaultColors(color = if (glass) Color.Transparent else MiuixTheme.colorScheme.surfaceContainer),
@@ -120,11 +117,8 @@ private fun DayDetailCardContent(
             Column(Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(0.2f).zIndex(1f)
-                        .drawWithCache {
-                            val shape = GlassShape(UiSpacing.dayDetailCorner, UiSpacing.dayDetailCorner, 0.dp, 0.dp)
-                            val shadow = GlassShadow(titleShadow, 0f, 9f, 24f, 0.5f)
-                            onDrawBehind { drawGlassShadow(shape, shadow, 1f) }
-                        }
+                        .glassShadow(GlassShape(UiSpacing.dayDetailCorner, UiSpacing.dayDetailCorner, 0.dp, 0.dp),
+                            if (transparentGlass) null else GlassShadow(titleShadow, 0f, 9f, 24f, 0.5f))
                         .background(titleBackground)
                         .padding(horizontal = UiSpacing.cardContent, vertical = UiSpacing.inlineGap),
                     contentAlignment = Alignment.Center,
