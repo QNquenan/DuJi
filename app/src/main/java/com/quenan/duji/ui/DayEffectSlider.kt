@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.roundToInt
@@ -47,6 +48,8 @@ internal fun DayEffectSlider(
     suffix: String = if (percent) "%" else "",
     inputMaximum: Float = range.endInclusive,
     levels: List<String>? = null,
+    bottomPadding: Dp = UiSpacing.inlineGap,
+    @StringRes disabledReason: Int = R.string.appearance_wallpaper_required,
     onChange: (Float) -> Unit,
 ) {
     fun display(number: Float): String {
@@ -73,11 +76,11 @@ internal fun DayEffectSlider(
     val style = MiuixTheme.textStyles.main.copy(color = color, fontWeight = FontWeight.Medium)
     Column(Modifier.fillMaxWidth().padding(horizontal = UiSpacing.appearanceSliderInset)
         .padding(top = if (levels == null) UiSpacing.appearanceSliderInset else UiSpacing.inlineGap,
-            bottom = UiSpacing.inlineGap)) {
+            bottom = bottomPadding)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = (UiSpacing.cardContent - UiSpacing.appearanceSliderInset)), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(label), style = style, modifier = Modifier.weight(1f))
             when {
-                !enabled -> Text(stringResource(R.string.appearance_wallpaper_required),
+                !enabled -> Text(stringResource(disabledReason),
                     color = color, style = MiuixTheme.textStyles.body2)
                 levels != null -> Text(levels[value.roundToInt().coerceIn(levels.indices)], style = style)
                 else -> {

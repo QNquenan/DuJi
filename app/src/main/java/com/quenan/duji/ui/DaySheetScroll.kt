@@ -13,6 +13,5 @@ internal fun rememberDaySheetScrollBehavior(): ScrollBehavior = MiuixScrollBehav
 
 internal fun daySheetScrollOffset(list: LazyListState, behavior: ScrollBehavior): Float = when {
     list.firstVisibleItemIndex > 0 -> Float.MAX_VALUE
-    !list.canScrollBackward -> 0f
-    else -> maxOf(list.firstVisibleItemScrollOffset.toFloat(), -behavior.state.visualContentOffset)
+    else -> (list.firstVisibleItemScrollOffset - behavior.state.overscrollOffset).coerceAtLeast(0f)
 }

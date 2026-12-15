@@ -1,7 +1,7 @@
 package com.quenan.duji.ui
 
 import android.graphics.Bitmap
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -13,7 +13,10 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.withTransform
 import com.quenan.duji.data.day.DayEvent
 
 @Composable
@@ -31,21 +34,33 @@ internal fun DayWallpaper(bitmap: Bitmap?, event: DayEvent, draft: DayAppearance
     }
     val density = LocalDensity.current
     val blurEffect = remember(density) { BlurEffect(24f * density.density, 24f * density.density, TileMode.Clamp) }
-    Image(
-        bitmap = image,
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        colorFilter = colorFilter,
+    Canvas(
         modifier = Modifier.fillMaxSize().graphicsLayer {
-            val zoom = draft?.scale ?: event.backgroundScale
-            val cover = maxOf(size.width / image.width, size.height / image.height)
-            val maxX = ((image.width * cover * zoom - size.width) / 2f).coerceAtLeast(0f)
-            val maxY = ((image.height * cover * zoom - size.height) / 2f).coerceAtLeast(0f)
-            scaleX = zoom
-            scaleY = zoom
             renderEffect = if (draft?.blur ?: event.backgroundBlur) blurEffect else null
-            translationX = ((draft?.offsetX ?: event.backgroundOffsetX) * size.width).coerceIn(-maxX, maxX)
-            translationY = ((draft?.offsetY ?: event.backgroundOffsetY) * size.height).coerceIn(-maxY, maxY)
         },
-    )
+    ) {
+        val transform = dayWallpaperTransform(image.width, image.height, size, draft?.scale ?: event.backgroundScale)
+        val offsetX = ((draft?.offsetX ?: event.backgroundOffsetX) * size.width)
+            .coerceIn(-transform.maxX, transform.maxX)
+        val offsetY = ((draft?.offsetY ?: event.backgroundOffsetY) * size.height)
+            .coerceIn(-transform.maxY, transform.maxY)
+        clipRect {
+            withTransform({
+                translate((size.width - image.width * transform.scale) / 2f + offsetX,
+                    (size.height - image.height * transform.scale) / 2f + offsetY)
+                scale(transform.scale, transform.scale, pivot = Offset.Zero)
+            }) {
+                drawImage(image, colorFilter = colorFilter)
+            }
+        }
+    }
+}
+
+internal data class DayWallpaperTransform(val scale: Float, val maxX: Float, val maxY: Float)
+
+internal fun dayWallpaperTransform(imageWidth: Int, imageHeight: Int, viewport: Size, zoom: Float): DayWallpaperTransform {
+    val scale = maxOf(viewport.width / imageWidth, viewport.height / imageHeight) * zoom.coerceIn(1f, 5f)
+    return DayWallpaperTransform(scale,
+        ((imageWidth * scale - viewport.width) / 2f).coerceAtLeast(0f),
+        ((imageHeight * scale - viewport.height) / 2f).coerceAtLeast(0f))
 }

@@ -187,7 +187,7 @@ internal fun DayAppearanceEditor(
         if (draft != null) {
             AppearanceSystemBars()
             Box(Modifier.fillMaxSize().pointerInput(draft, busy, sheet) {
-                if (!busy && sheet == 0) editDayWallpaper(draft)
+                if (!busy && sheet == 0) editDayWallpaper(draft, motion::previewScale)
             })
             Box(Modifier.fillMaxSize().graphicsLayer {
                 alpha = motion.buttonAlpha.value * motion.chromeAlpha.value

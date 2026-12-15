@@ -2,6 +2,7 @@ package com.quenan.duji.data
 
 import android.content.Context
 import androidx.room.Database
+import androidx.room.AutoMigration
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
@@ -9,7 +10,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.quenan.duji.data.day.DayDao
 import com.quenan.duji.data.day.DayEvent
 
-@Database(entities = [DayEvent::class], version = 5, exportSchema = true)
+@Database(
+    entities = [DayEvent::class], version = 6, exportSchema = true,
+    autoMigrations = [AutoMigration(from = 5, to = 6)],
+)
 internal abstract class DujiDatabase : RoomDatabase() {
     abstract fun dayDao(): DayDao
 

@@ -1,0 +1,288 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 6,
+    "identityHash": "d769fa54fb2c92fae9c6678f3ea81d15",
+    "entities": [
+      {
+        "tableName": "day_events",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nextOccurrenceEpochDay` INTEGER NOT NULL, `calculatedForEpochDay` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `backgroundPath` TEXT, `backgroundScale` REAL NOT NULL DEFAULT 1.0, `backgroundOffsetX` REAL NOT NULL DEFAULT 0.0, `backgroundOffsetY` REAL NOT NULL DEFAULT 0.0, `backgroundBrightness` REAL NOT NULL DEFAULT 0.0, `backgroundBlur` INTEGER NOT NULL DEFAULT 0, `name` TEXT NOT NULL, `targetEpochDay` INTEGER NOT NULL, `isLunar` INTEGER NOT NULL, `repeatRule` TEXT NOT NULL, `customCycleDays` INTEGER, `pinned` INTEGER NOT NULL, `hideYear` INTEGER NOT NULL, `emoji` TEXT, `includeStartDay` INTEGER NOT NULL, `reminderLeadDays` INTEGER NOT NULL, `reminderMinutes` INTEGER NOT NULL, `preciseTime` INTEGER NOT NULL, `color` INTEGER, `lunar_year` INTEGER, `lunar_month` INTEGER, `lunar_leap` INTEGER, `lunar_day` INTEGER, `appearance_theme` INTEGER NOT NULL DEFAULT 0, `appearance_cardTheme` INTEGER NOT NULL DEFAULT 0, `appearance_glass` INTEGER NOT NULL DEFAULT 1, `appearance_tint` REAL NOT NULL DEFAULT 0.0, `appearance_opacity` REAL NOT NULL DEFAULT 0.34, `appearance_blur` REAL NOT NULL DEFAULT 12.0, `appearance_refraction` INTEGER NOT NULL DEFAULT 2, `appearance_edge` INTEGER NOT NULL DEFAULT 1, `appearance_rim` INTEGER NOT NULL DEFAULT 1)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nextOccurrenceEpochDay",
+            "columnName": "nextOccurrenceEpochDay",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "calculatedForEpochDay",
+            "columnName": "calculatedForEpochDay",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "backgroundPath",
+            "columnName": "backgroundPath",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "backgroundScale",
+            "columnName": "backgroundScale",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "1.0"
+          },
+          {
+            "fieldPath": "backgroundOffsetX",
+            "columnName": "backgroundOffsetX",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "0.0"
+          },
+          {
+            "fieldPath": "backgroundOffsetY",
+            "columnName": "backgroundOffsetY",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "0.0"
+          },
+          {
+            "fieldPath": "backgroundBrightness",
+            "columnName": "backgroundBrightness",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "0.0"
+          },
+          {
+            "fieldPath": "backgroundBlur",
+            "columnName": "backgroundBlur",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "draft.name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draft.targetEpochDay",
+            "columnName": "targetEpochDay",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draft.isLunar",
+            "columnName": "isLunar",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draft.repeatRule",
+            "columnName": "repeatRule",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draft.customCycleDays",
+            "columnName": "customCycleDays",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "draft.pinned",
+            "columnName": "pinned",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draft.hideYear",
+            "columnName": "hideYear",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draft.emoji",
+            "columnName": "emoji",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "draft.includeStartDay",
+            "columnName": "includeStartDay",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draft.reminderLeadDays",
+            "columnName": "reminderLeadDays",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draft.reminderMinutes",
+            "columnName": "reminderMinutes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draft.preciseTime",
+            "columnName": "preciseTime",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draft.color",
+            "columnName": "color",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lunarDate.year",
+            "columnName": "lunar_year",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lunarDate.month",
+            "columnName": "lunar_month",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lunarDate.leap",
+            "columnName": "lunar_leap",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lunarDate.day",
+            "columnName": "lunar_day",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "appearance.theme",
+            "columnName": "appearance_theme",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "appearance.cardTheme",
+            "columnName": "appearance_cardTheme",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "appearance.glass",
+            "columnName": "appearance_glass",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "1"
+          },
+          {
+            "fieldPath": "appearance.tint",
+            "columnName": "appearance_tint",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "0.0"
+          },
+          {
+            "fieldPath": "appearance.opacity",
+            "columnName": "appearance_opacity",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "0.34"
+          },
+          {
+            "fieldPath": "appearance.blur",
+            "columnName": "appearance_blur",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "12.0"
+          },
+          {
+            "fieldPath": "appearance.refraction",
+            "columnName": "appearance_refraction",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "2"
+          },
+          {
+            "fieldPath": "appearance.edge",
+            "columnName": "appearance_edge",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "1"
+          },
+          {
+            "fieldPath": "appearance.rim",
+            "columnName": "appearance_rim",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "1"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_day_events_pinned_nextOccurrenceEpochDay_id",
+            "unique": false,
+            "columnNames": [
+              "pinned",
+              "nextOccurrenceEpochDay",
+              "id"
+            ],
+            "orders": [
+              "DESC",
+              "ASC",
+              "DESC"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_day_events_pinned_nextOccurrenceEpochDay_id` ON `${TABLE_NAME}` (`pinned` DESC, `nextOccurrenceEpochDay` ASC, `id` DESC)"
+          },
+          {
+            "name": "index_day_events_nextOccurrenceEpochDay",
+            "unique": false,
+            "columnNames": [
+              "nextOccurrenceEpochDay"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_day_events_nextOccurrenceEpochDay` ON `${TABLE_NAME}` (`nextOccurrenceEpochDay`)"
+          },
+          {
+            "name": "index_day_events_calculatedForEpochDay",
+            "unique": false,
+            "columnNames": [
+              "calculatedForEpochDay"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_day_events_calculatedForEpochDay` ON `${TABLE_NAME}` (`calculatedForEpochDay`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd769fa54fb2c92fae9c6678f3ea81d15')"
+    ]
+  }
+}

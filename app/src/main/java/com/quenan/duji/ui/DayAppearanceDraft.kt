@@ -26,6 +26,7 @@ internal class DayAppearanceDraft(val original: DayEvent, initialBitmap: Bitmap?
 
     fun replaceImage(image: Bitmap?) {
         bitmap = image
+        if (image != null) effects = effects.copy(glass = true)
         imageChanged = true
         scale = 1f
         offsetX = 0f

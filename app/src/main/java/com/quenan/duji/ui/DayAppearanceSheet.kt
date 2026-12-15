@@ -1,6 +1,7 @@
 package com.quenan.duji.ui
 
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -20,6 +21,9 @@ import com.quenan.duji.R
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
@@ -39,11 +43,16 @@ internal fun DayAppearanceSheet(
     val scrollBehavior = rememberDaySheetScrollBehavior()
     val height = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() * 0.52f }
     val hasWallpaper = draft.bitmap != null
+    val glassEnabled = hasWallpaper && draft.effects.glass
+    val glassDisabledReason = if (hasWallpaper) R.string.appearance_glass_required else R.string.appearance_wallpaper_required
+    val sheetBackdrop = if (isRuntimeShaderSupported()) rememberLayerBackdrop() else null
     val themes = stringArrayResource(R.array.appearance_themes).toList()
+    val cardThemes = stringArrayResource(R.array.appearance_card_themes).toList()
     val refractions = stringArrayResource(R.array.appearance_refractions).toList()
     val edges = stringArrayResource(R.array.appearance_edges).toList()
     GlassBottomSheet(
         show = show, backdrop = backdrop, renderInRootScaffold = false,
+        modifier = if (sheetBackdrop != null) Modifier.layerBackdrop(sheetBackdrop) else Modifier,
         title = stringResource(if (effects) R.string.background_effects else R.string.event_color),
         onDismissRequest = onDismiss, onDismissFinished = onDismissFinished,
         insideMargin = DpSize(UiSpacing.cardContent, 0.dp),
@@ -63,7 +72,14 @@ internal fun DayAppearanceSheet(
                         items = if (hasWallpaper) themes else listOf(themes[1]),
                         selectedIndex = if (hasWallpaper) draft.effects.theme else 0,
                         onSelectedIndexChange = { draft.effects = draft.effects.copy(theme = it) },
-                        enabled = hasWallpaper, backdrop = backdrop, renderInRootScaffold = false,
+                        enabled = hasWallpaper, backdrop = sheetBackdrop, renderInRootScaffold = false,
+                    )
+                }, DayCardItem("card") {
+                    GlassDropdownPreference(
+                        title = stringResource(R.string.appearance_card_theme),
+                        items = cardThemes, selectedIndex = draft.effects.cardTheme,
+                        onSelectedIndexChange = { draft.effects = draft.effects.copy(cardTheme = it) },
+                        backdrop = sheetBackdrop, renderInRootScaffold = false,
                     )
                 }))
                 appearanceGroup("wallpaper", listOf(
@@ -79,41 +95,49 @@ internal fun DayAppearanceSheet(
                 ))
                 appearanceGroup("tint", listOf(
                     DayCardItem("color") {
-                        DayEffectSlider(R.string.appearance_card_tint, draft.effects.tint, 0f..1f, 0.12f,
+                        DayEffectSlider(R.string.appearance_card_tint, draft.effects.tint, 0f..1f, 0f,
                             true, percent = true) { draft.effects = draft.effects.copy(tint = it) }
                     },
                     DayCardItem("opacity") {
                         DayEffectSlider(R.string.appearance_card_opacity, draft.effects.opacity, 0f..1f, 0.34f,
-                            hasWallpaper, percent = true) { draft.effects = draft.effects.copy(opacity = it) }
+                            glassEnabled, percent = true, bottomPadding = UiSpacing.cardContent,
+                            disabledReason = glassDisabledReason) {
+                            draft.effects = draft.effects.copy(opacity = it)
+                        }
                     },
                 ))
                 appearanceGroup("glass", listOf(
+                    DayCardItem("enabled") {
+                        SwitchPreference(title = stringResource(R.string.appearance_card_glass),
+                            checked = glassEnabled, enabled = hasWallpaper,
+                            onCheckedChange = { draft.effects = draft.effects.copy(glass = it) })
+                    },
                     DayCardItem("blur") {
                         DayEffectSlider(R.string.appearance_card_blur, draft.effects.blur, 0f..24f, 12f,
-                            hasWallpaper, suffix = "px", inputMaximum = 80f) {
+                            glassEnabled, suffix = "px", inputMaximum = 80f, disabledReason = glassDisabledReason) {
                             draft.effects = draft.effects.copy(blur = it)
                         }
                     },
                     DayCardItem("refraction") {
                         DayEffectSlider(R.string.appearance_card_refraction, draft.effects.refraction.toFloat(),
-                            0f..4f, 2f, hasWallpaper, levels = refractions) {
+                            0f..4f, 2f, glassEnabled, levels = refractions, disabledReason = glassDisabledReason) {
                             draft.effects = draft.effects.copy(refraction = it.toInt())
                         }
                     },
                     DayCardItem("edge") {
                         DayEffectSlider(R.string.appearance_card_edge, draft.effects.edge.toFloat(),
-                            0f..3f, 1f, hasWallpaper, levels = edges) {
+                            0f..3f, 1f, glassEnabled, levels = edges, disabledReason = glassDisabledReason) {
                             draft.effects = draft.effects.copy(edge = it.toInt())
                         }
                     },
                     DayCardItem("rim") {
                         SwitchPreference(title = stringResource(R.string.appearance_card_rim),
-                            checked = draft.effects.rim, enabled = hasWallpaper,
+                            checked = draft.effects.rim, enabled = glassEnabled,
                             onCheckedChange = { draft.effects = draft.effects.copy(rim = it) })
                     },
                 ))
             } else {
-                item { DayEventColorControls(draft.color, { draft.color = it }) }
+                item { Column { DayEventColorControls(draft.color, { draft.color = it }) } }
             }
             item { Spacer(Modifier.height(24.dp).navigationBarsPadding()) }
         }

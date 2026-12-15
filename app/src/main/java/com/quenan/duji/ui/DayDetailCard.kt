@@ -58,13 +58,40 @@ import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.GlassShadow
 import top.yukonga.miuix.kmp.material.drawGlassShadow
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.theme.lightColorScheme
+import top.yukonga.miuix.kmp.theme.darkColorScheme
 import kotlin.math.abs
 
 @Composable
 internal fun DayDetailCard(
     event: DayEvent, occurrenceEpochDay: Long, environment: DayEnvironment, clockRunning: Boolean = true,
     wallpaperBackdrop: Backdrop? = null,
+) {
+    val appColors = MiuixTheme.colorScheme
+    val color = StatusColors.eventColor(event.draft.color)
+    val cardColors = when (event.appearance.cardTheme) {
+        1 -> remember(appColors.primary, appColors.onPrimary, appColors.primaryVariant, appColors.onPrimaryVariant) {
+            lightColorScheme(primary = appColors.primary, onPrimary = appColors.onPrimary,
+                primaryVariant = appColors.primaryVariant, onPrimaryVariant = appColors.onPrimaryVariant)
+        }
+        2 -> remember(appColors.primary, appColors.onPrimary, appColors.primaryVariant, appColors.onPrimaryVariant) {
+            darkColorScheme(primary = appColors.primary, onPrimary = appColors.onPrimary,
+                primaryVariant = appColors.primaryVariant, onPrimaryVariant = appColors.onPrimaryVariant)
+        }
+        else -> appColors
+    }
+    val glassBackdrop = wallpaperBackdrop.takeIf { event.appearance.glass && isRuntimeShaderSupported() }
+    MiuixTheme(colors = cardColors, textStyles = MiuixTheme.textStyles) {
+        DayDetailCardContent(event, occurrenceEpochDay, environment, clockRunning, glassBackdrop, color)
+    }
+}
+
+@Composable
+private fun DayDetailCardContent(
+    event: DayEvent, occurrenceEpochDay: Long, environment: DayEnvironment, clockRunning: Boolean,
+    wallpaperBackdrop: Backdrop?, color: Color,
 ) {
     val draft = event.draft
     val date = remember(occurrenceEpochDay) { LocalDate.ofEpochDay(occurrenceEpochDay) }
@@ -77,7 +104,6 @@ internal fun DayDetailCard(
             if (draft.preciseTime) clock.value >= target else date < environment.today
         }
     }
-    val color = StatusColors.eventColor(draft.color)
     val glass = wallpaperBackdrop != null
     val titleBackground = if (glass) color.copy(alpha = color.alpha * event.appearance.tint) else color
     val titleColor = StatusColors.eventTitleColor(titleBackground, MiuixTheme.colorScheme.surfaceContainer)

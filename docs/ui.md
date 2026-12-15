@@ -38,3 +38,7 @@ Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/co
 - 相同的组件（如信息卡片、列表项）无论出现在哪个页面，其内边距（Padding）和组件间的间距（Gap/Margin）都必须完全相同。
 
 - **底部抽屉的滚动与按钮背景**：`GlassBottomSheet` 开启 `progressiveBlur = true`，将同一个 `LazyListState` 的实际偏移传给 `scrollOffset`，列表挂 `.nestedScroll(scrollBehavior.nestedScrollConnection)`（`rememberDaySheetScrollBehavior()`，固定顶栏折叠范围为 0，避免吞掉列表滚动）。本项目统一用 `daySheetScrollOffset(listState, scrollBehavior)` 合并列表偏移与弹性滚动偏移；`overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it })` 同步弹性位移；列表不在首项时返回 `Float.MAX_VALUE`。当前 Miuix 抽屉没有 `scrollBehavior` 参数，其顶栏通过 `scrollOffset` 驱动按钮的玻璃背景，不能照搬页面顶栏的参数。`startAction` / `endAction` 使用 `DayCloseButton` / `DaySheetActionButton`，继承抽屉的玻璃 header context；不要另设 backdrop 覆盖它。抽屉回传的 `PaddingValues` 必须给实际滚动容器的 `contentPadding`，预组合与展示共用同一份列表状态。新增抽屉检查：滚动后按钮背景出现、回到顶部渐隐、重新打开仍与列表位置一致。
+
+- **不足一屏的抽屉**：即使 `canScrollBackward = false`，也必须保留向上弹性滚动的位移；首项偏移使用 `(firstVisibleItemScrollOffset - overscrollOffset).coerceAtLeast(0f)`，不能提前返回 0，也不能使用可能残留的累计 `contentOffset`。同一个 lazy item 放多个纵向控件时必须用 `Column` 承载，避免重叠且确保列表测量完整内容高度。
+
+- **抽屉内的下拉菜单采样**：在 `GlassBottomSheet.modifier` 上为完整面板挂独立的 `layerBackdrop`，下拉菜单使用这个 backdrop，包含抽屉表面、正文和顶栏；菜单通过 Scaffold 的弹出层展示在采样面板之外。不能直接沿用抽屉背后编辑页面的 backdrop，否则菜单与抽屉会变成同级采样；也不能把弹出菜单本身包含进采样层。
