@@ -50,6 +50,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.squircle.addSquircleRect
+import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
 internal fun LazyListScope.dayList(
     days: DayListPresentation,
@@ -159,6 +160,7 @@ private fun DayEventCard(
             .padding(bottom = UiSpacing.cardGap)
             .semantics(mergeDescendants = true) {},
         insideMargin = PaddingValues(0.dp),
+        pressFeedbackType = PressFeedbackType.Sink,
         onClick = { onOpenDay(event.id) },
     ) {
         Row(
