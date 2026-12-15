@@ -106,7 +106,7 @@ internal fun DayAppearanceSheet(
                             onCheckedChange = { draft.effects = draft.effects.copy(glass = it) })
                     },
                     DayCardItem("color") {
-                        DayEffectSlider(R.string.appearance_card_tint, draft.effects.tint, 0f..1f, 0f,
+                        DayEffectSlider(R.string.appearance_card_tint, draft.effects.tint, 0f..1f, 0.24f,
                             true, percent = true) { draft.effects = draft.effects.copy(tint = it) }
                     },
                     DayCardItem("blur") {

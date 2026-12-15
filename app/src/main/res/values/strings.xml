@@ -44,6 +44,7 @@
     <string name="day_detail_elapsed">%1$s · elapsed</string>
     <string name="day_detail_remaining">%1$s · remaining</string>
     <string name="day_detail_date">%1$s · %2$s</string>
+    <string name="day_detail_days">%1$dd</string>
     <string name="day_detail_hours">%1$02dh</string>
     <string name="day_detail_minutes">%1$02dm</string>
     <string name="day_detail_seconds">%1$02ds</string>

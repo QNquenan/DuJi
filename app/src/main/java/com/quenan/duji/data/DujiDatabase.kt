@@ -13,10 +13,11 @@ import com.quenan.duji.data.day.DayDao
 import com.quenan.duji.data.day.DayEvent
 
 @Database(
-    entities = [DayEvent::class], version = 9, exportSchema = true,
+    entities = [DayEvent::class], version = 10, exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 5, to = 6), AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9, spec = DujiDatabase.RemoveCardOpacity::class),
+        AutoMigration(from = 9, to = 10),
     ],
 )
 internal abstract class DujiDatabase : RoomDatabase() {

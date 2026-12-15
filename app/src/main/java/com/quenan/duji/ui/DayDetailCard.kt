@@ -223,9 +223,10 @@ private fun DayDetailNumbers(
             )
             Row(
                 modifier = Modifier.padding(top = UiSpacing.inlineGap),
-                horizontalArrangement = Arrangement.spacedBy(UiSpacing.cardContent),
+                horizontalArrangement = Arrangement.spacedBy(UiSpacing.inlineGap),
             ) {
                 listOf(
+                    stringResource(R.string.day_detail_days, days),
                     stringResource(R.string.day_detail_hours, duration.toHours() % 24),
                     stringResource(R.string.day_detail_minutes, duration.toMinutes() % 60),
                     stringResource(R.string.day_detail_seconds, duration.seconds % 60),

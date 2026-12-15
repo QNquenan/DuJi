@@ -79,7 +79,7 @@ internal data class DayAppearanceEffects(
     @ColumnInfo(defaultValue = "0") val theme: Int = 0,
     @ColumnInfo(defaultValue = "0") val cardTextColor: Int = 0,
     @ColumnInfo(defaultValue = "1") val glass: Boolean = true,
-    @ColumnInfo(defaultValue = "0.0") val tint: Float = 0f,
+    @ColumnInfo(defaultValue = "0.24") val tint: Float = 0.24f,
     @ColumnInfo(defaultValue = "12.0") val blur: Float = 12f,
     @ColumnInfo(defaultValue = "2") val refraction: Int = 2,
     @ColumnInfo(defaultValue = "1") val edge: Int = 1,

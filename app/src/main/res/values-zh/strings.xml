@@ -44,6 +44,7 @@
     <string name="day_detail_elapsed">%1$s已经</string>
     <string name="day_detail_remaining">%1$s还有</string>
     <string name="day_detail_date">%1$s　%2$s</string>
+    <string name="day_detail_days">%1$d天</string>
     <string name="day_detail_hours">%1$02d时</string>
     <string name="day_detail_minutes">%1$02d分</string>
     <string name="day_detail_seconds">%1$02d秒</string>
