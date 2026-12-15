@@ -10,6 +10,7 @@ import com.quenan.duji.data.day.DayEvent
 
 @Stable
 internal class DayAppearanceDraft(val original: DayEvent, initialBitmap: Bitmap?) {
+    var effects by mutableStateOf(original.appearance)
     var color by mutableStateOf(original.draft.color)
     var bitmap by mutableStateOf(initialBitmap)
     var scale by mutableFloatStateOf(original.backgroundScale)

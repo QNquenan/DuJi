@@ -79,7 +79,6 @@ import top.yukonga.miuix.kmp.material.GlassColorBlendMode
 import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassMaterial
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
-import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
@@ -202,12 +201,6 @@ internal fun DayAppearanceEditor(
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     AppearanceCapsule(stringResource(R.string.cancel), StatusColors.appearanceCancel,
                         enabled = !controlsBusy && sheet == 0, backdrop = backdrop) { draft.exiting = true }
-                    Box(Modifier.size(UiSpacing.appearancePageSwitchWidth, UiSpacing.appearanceTopHeight)
-                        .squircleBackground(StatusColors.appearanceControl, UiSpacing.appearanceTopHeight / 2),
-                        contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.those_days), color = StatusColors.appearanceContent,
-                            fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                    }
                     AppearanceCapsule(stringResource(R.string.apply), MiuixTheme.colorScheme.primary,
                         enabled = !controlsBusy && sheet == 0, backdrop = backdrop, onClick = onApply)
                 }

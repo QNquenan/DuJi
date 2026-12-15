@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.quenan.duji.data.day.DayDao
 import com.quenan.duji.data.day.DayEvent
 
-@Database(entities = [DayEvent::class], version = 4, exportSchema = true)
+@Database(entities = [DayEvent::class], version = 5, exportSchema = true)
 internal abstract class DujiDatabase : RoomDatabase() {
     abstract fun dayDao(): DayDao
 
@@ -73,9 +73,21 @@ internal abstract class DujiDatabase : RoomDatabase() {
             }
         }
 
+        private val migration4To5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE day_events ADD COLUMN appearance_theme INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE day_events ADD COLUMN appearance_tint REAL NOT NULL DEFAULT 0.12")
+                db.execSQL("ALTER TABLE day_events ADD COLUMN appearance_opacity REAL NOT NULL DEFAULT 0.34")
+                db.execSQL("ALTER TABLE day_events ADD COLUMN appearance_blur REAL NOT NULL DEFAULT 12.0")
+                db.execSQL("ALTER TABLE day_events ADD COLUMN appearance_refraction INTEGER NOT NULL DEFAULT 2")
+                db.execSQL("ALTER TABLE day_events ADD COLUMN appearance_edge INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE day_events ADD COLUMN appearance_rim INTEGER NOT NULL DEFAULT 1")
+            }
+        }
+
         fun create(context: Context): DujiDatabase =
             Room.databaseBuilder(context.applicationContext, DujiDatabase::class.java, "duji.db")
-                .addMigrations(migration1To2, migration2To3, migration3To4)
+                .addMigrations(migration1To2, migration2To3, migration3To4, migration4To5)
                 .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
                 .build()
     }

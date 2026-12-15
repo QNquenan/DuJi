@@ -36,3 +36,5 @@ Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/co
 - 不同功能区域之间允许有合理的间距层级差异，但**不同页面的相同位置**（例如所有二级页面的左右边距、标题与首屏内容的距离）必须严格一致。
 
 - 相同的组件（如信息卡片、列表项）无论出现在哪个页面，其内边距（Padding）和组件间的间距（Gap/Margin）都必须完全相同。
+
+- **底部抽屉的滚动与按钮背景**：`GlassBottomSheet` 开启 `progressiveBlur = true`，将同一个 `LazyListState` 的实际偏移传给 `scrollOffset`，列表挂 `.nestedScroll(scrollBehavior.nestedScrollConnection)`（`rememberDaySheetScrollBehavior()`，固定顶栏折叠范围为 0，避免吞掉列表滚动）。本项目统一用 `daySheetScrollOffset(listState, scrollBehavior)` 合并列表偏移与弹性滚动偏移；`overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it })` 同步弹性位移；列表不在首项时返回 `Float.MAX_VALUE`。当前 Miuix 抽屉没有 `scrollBehavior` 参数，其顶栏通过 `scrollOffset` 驱动按钮的玻璃背景，不能照搬页面顶栏的参数。`startAction` / `endAction` 使用 `DayCloseButton` / `DaySheetActionButton`，继承抽屉的玻璃 header context；不要另设 backdrop 覆盖它。抽屉回传的 `PaddingValues` 必须给实际滚动容器的 `contentPadding`，预组合与展示共用同一份列表状态。新增抽屉检查：滚动后按钮背景出现、回到顶部渐隐、重新打开仍与列表位置一致。

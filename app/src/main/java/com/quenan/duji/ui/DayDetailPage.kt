@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -25,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
@@ -70,6 +72,15 @@ internal fun DayDetailPage(
         deleteState == DayDeleteState.DELETING || deleteState == DayDeleteState.DELETED
     )) retainedState else state
     val event = displayState.event
+    val wallpaper = if (appearance != null) appearance?.bitmap else renderedBackground
+    val effectiveEvent = appearance?.let { draft -> event?.copy(
+        draft = event.draft.copy(color = draft.color), appearance = draft.effects,
+    ) } ?: event
+    val wallpaperBackdrop = rememberLayerBackdrop()
+    val controlColor = effectiveEvent?.let {
+        rememberDayControlsColor(wallpaper, appearance?.brightness ?: it.backgroundBrightness, it.appearance)
+    }
+    if (appearance == null) DayDetailSystemBars(controlColor)
     val saved = stringResource(R.string.event_updated)
     val deleteFailed = stringResource(R.string.day_delete_failed)
     LaunchedEffect(saveState) {
@@ -117,6 +128,7 @@ internal fun DayDetailPage(
         PageScaffold(
             title = stringResource(R.string.those_days),
             compactTitle = true,
+            topBarContentColor = controlColor,
             verticalArrangement = Arrangement.Center,
             navigationIcon = { BackNavigationIcon { if (!busy) onBack() } },
             actions = { DayMoreButton(anchor) { if (!busy && event != null) menuExpanded = true } },
@@ -126,6 +138,7 @@ internal fun DayDetailPage(
                     anchor = anchor,
                     backdrop = backdrop,
                     onDismiss = { menuExpanded = false },
+                    controlColor = controlColor,
                     onEdit = { openOverlay(1) },
                     onAppearance = {
                         if (!busy) {
@@ -175,14 +188,17 @@ internal fun DayDetailPage(
                 )
             },
             backgroundContent = {
-                if (event != null) DayWallpaper(if (appearance != null) appearance?.bitmap else renderedBackground, event, appearance)
+                Box(Modifier.fillMaxSize().pageBackdrop(wallpaperBackdrop)) {
+                    if (event != null) DayWallpaper(wallpaper, event, appearance)
+                }
             },
         ) {
             item {
                 when {
                     event != null -> DayDetailCard(
-                        appearance?.let { event.copy(draft = event.draft.copy(color = it.color)) } ?: event,
+                        effectiveEvent ?: event,
                         displayState.occurrenceEpochDay, displayState.environment, clockRunning = appearance == null,
+                        wallpaperBackdrop = wallpaperBackdrop.takeIf { wallpaper != null },
                     )
                     state.loading -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     else -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

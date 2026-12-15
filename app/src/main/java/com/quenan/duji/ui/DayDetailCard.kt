@@ -25,6 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.basic.CardDefaults
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +64,7 @@ import kotlin.math.abs
 @Composable
 internal fun DayDetailCard(
     event: DayEvent, occurrenceEpochDay: Long, environment: DayEnvironment, clockRunning: Boolean = true,
+    wallpaperBackdrop: Backdrop? = null,
 ) {
     val draft = event.draft
     val date = remember(occurrenceEpochDay) { LocalDate.ofEpochDay(occurrenceEpochDay) }
@@ -73,7 +78,11 @@ internal fun DayDetailCard(
         }
     }
     val color = StatusColors.eventColor(draft.color)
-    val titleColor = StatusColors.eventTitleColor(color, MiuixTheme.colorScheme.surfaceContainer)
+    val glass = wallpaperBackdrop != null
+    val titleBackground = if (glass) color.copy(alpha = color.alpha * event.appearance.tint) else color
+    val titleColor = StatusColors.eventTitleColor(titleBackground, MiuixTheme.colorScheme.surfaceContainer)
+    val bodyBackground = if (glass) Color.Transparent else color.copy(alpha = color.alpha * event.appearance.tint)
+        .compositeOver(MiuixTheme.colorScheme.surfaceContainer)
     val titleShadow = StatusColors.eventTitleShadow(color)
     Box(
         Modifier.fillMaxWidth().padding(horizontal = UiSpacing.section).offset(y = -UiSpacing.section),
@@ -85,9 +94,10 @@ internal fun DayDetailCard(
                     val shape = GlassShape(UiSpacing.dayDetailCorner)
                     val shadow = GlassShadow(StatusColors.dayCardShadow, 0f, 12f, 48f, 0.5f)
                     onDrawBehind { drawGlassShadow(shape, shadow, 1f) }
-                },
+                }.dayCardGlass(wallpaperBackdrop, event.appearance, color),
             cornerRadius = UiSpacing.dayDetailCorner,
             insideMargin = PaddingValues(),
+            colors = CardDefaults.defaultColors(color = if (glass) Color.Transparent else MiuixTheme.colorScheme.surfaceContainer),
         ) {
             Column(Modifier.fillMaxSize()) {
                 Box(
@@ -97,7 +107,7 @@ internal fun DayDetailCard(
                             val shadow = GlassShadow(titleShadow, 0f, 9f, 24f, 0.5f)
                             onDrawBehind { drawGlassShadow(shape, shadow, 1f) }
                         }
-                        .background(color)
+                        .background(titleBackground)
                         .padding(horizontal = UiSpacing.cardContent, vertical = UiSpacing.inlineGap),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -114,16 +124,16 @@ internal fun DayDetailCard(
                 }
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(0.65f)
-                        .background(MiuixTheme.colorScheme.surfaceContainer).padding(UiSpacing.cardContent),
+                        .background(bodyBackground).padding(UiSpacing.cardContent),
                     contentAlignment = Alignment.Center,
                 ) {
-                    DayDetailNumbers(event, date, environment, clock, target)
+                    DayDetailNumbers(event, date, environment, clock, target, bodyBackground)
                 }
                 val weekdays = stringArrayResource(R.array.weekday_names)
                 val dateLabel = dayDateLabel(date.toEpochDay(), draft.isLunar, draft.hideYear)
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(0.15f)
-                        .background(MiuixTheme.colorScheme.surfaceContainerHigh).padding(UiSpacing.inlineGap),
+                        .background(MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (glass) 0.1f else 1f)).padding(UiSpacing.inlineGap),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -145,6 +155,7 @@ private fun DayDetailNumbers(
     environment: DayEnvironment,
     clock: State<Instant>,
     target: Instant,
+    backgroundColor: Color,
 ) {
     val duration = if (event.draft.preciseTime) Duration.between(clock.value, target).abs() else Duration.ZERO
     val days = (if (event.draft.preciseTime) duration.toDays()
@@ -159,6 +170,7 @@ private fun DayDetailNumbers(
         Card(
             modifier = Modifier.fillMaxWidth(),
             cornerRadius = UiSpacing.inlineGap,
+            colors = CardDefaults.defaultColors(color = backgroundColor),
             showIndication = true,
             onClick = if (days >= 7) ({ calendarFormat = !calendarFormat }) else null,
         ) {

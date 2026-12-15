@@ -13,11 +13,12 @@ internal object UiSpacing {
     val dayItemVertical = 10.dp
     val dayDetailMaxWidth = 320.dp
     val dayDetailCorner = 32.dp
+    val appearanceSliderInset = 14.dp
+    val appearanceValueWidth = 56.dp
     val appearancePreviewCorner = 20.dp
     val appearanceTopHorizontal = 20.dp
     val appearanceTopWidth = 84.dp
     val appearanceTopHeight = 40.dp
-    val appearancePageSwitchWidth = 120.dp
     val appearanceButton = 56.dp
     val appearanceToolPadding = 7.dp
     val appearanceToolbarBottom = 8.dp

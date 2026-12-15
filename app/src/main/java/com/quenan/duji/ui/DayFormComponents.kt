@@ -18,12 +18,14 @@ import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
 import top.yukonga.miuix.kmp.basic.BasicComponent
@@ -45,12 +47,14 @@ internal fun LazyListScope.dayCardGroup(
     rows: List<DayCardItem>,
     revealStartIndex: Int = 0,
     revealIndex: Int? = null,
+    containerColor: @Composable () -> Color = { GlassCardDefaults.color() },
+    cornerRadius: Dp = GlassCardDefaults.CornerRadius,
 ) {
     rows.forEachIndexed { index, row ->
         item(key = "$key/${row.key}") {
-            val top = if (index == 0) GlassCardDefaults.CornerRadius else 0.dp
-            val bottom = if (index == rows.lastIndex) GlassCardDefaults.CornerRadius else 0.dp
-            val color = GlassCardDefaults.color()
+            val top = if (index == 0) cornerRadius else 0.dp
+            val bottom = if (index == rows.lastIndex) cornerRadius else 0.dp
+            val color = containerColor()
             DayRowReveal(
                 index = revealIndex ?: (revealStartIndex + index),
                 preparationIndex = revealStartIndex + index,

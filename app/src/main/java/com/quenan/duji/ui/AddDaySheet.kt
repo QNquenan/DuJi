@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -96,6 +97,7 @@ internal fun AddDaySheet(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
+    val scrollBehavior = rememberDaySheetScrollBehavior()
     val repeatOptions = stringArrayResource(R.array.repeat_options).toList()
     val reminderOptions = stringArrayResource(R.array.reminder_options).toList()
     val nameRequired = stringResource(R.string.event_name_required)
@@ -132,7 +134,8 @@ internal fun AddDaySheet(
                     modifier = Modifier.fillMaxWidth()
                         .then(if (overlay != 0 || dropdownExpanded || prepareEmojiPicker) Modifier.pageBackdrop(formBackdrop) else Modifier)
                         .horizontalCutoutPadding()
-                        .scrollEndHaptic().overScrollVertical(),
+                        .scrollEndHaptic().overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it })
+                        .nestedScroll(scrollBehavior.nestedScrollConnection),
                     contentPadding = padding,
                 ) {
                     item { Spacer(Modifier.height(12.dp)) }
@@ -282,8 +285,7 @@ internal fun AddDaySheet(
         onDismissFinished = onDismissFinished,
         progressiveBlur = true,
         scrollOffset = {
-            if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset.toFloat()
-            else Float.MAX_VALUE
+            daySheetScrollOffset(listState, scrollBehavior)
         },
         startAction = { DayCloseButton(onDismiss, enabled = !isSaving) },
         endAction = {

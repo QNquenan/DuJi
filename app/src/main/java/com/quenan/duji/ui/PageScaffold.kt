@@ -76,6 +76,7 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 internal fun PageScaffold(
     title: String,
     compactTitle: Boolean = false,
+    topBarContentColor: Color? = null,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     bottomBarPadding: PaddingValues? = null,
     navigationIcon: @Composable () -> Unit = {},
@@ -107,21 +108,26 @@ internal fun PageScaffold(
             contentWindowInsets = WindowInsets(0),
             topBar = {
                 BlurredBar(backdrop) {
-                    AdaptiveTopAppBar(
-                        title = title,
-                        compactTitle = compactTitle,
-                        isContentScrolled = isContentScrolled,
-                        scrollBehavior = scrollBehavior,
-                        backdrop = backdrop,
-                        navigationIcon = navigationIcon,
-                        actions = actions,
-                        contentModifier = Modifier.glassSearchBarTransition(searchExpanded, backdrop != null) { 1f },
-                        bottomContent = {
-                            if (searchLabel != null) {
-                                PageSearchHeader(searchLabel) { onSearchExpandedChange(true) }
-                            }
-                        },
-                    )
+                    val bar: @Composable () -> Unit = {
+                        AdaptiveTopAppBar(
+                            title = title,
+                            compactTitle = compactTitle,
+                            isContentScrolled = isContentScrolled,
+                            scrollBehavior = scrollBehavior,
+                            backdrop = backdrop,
+                            navigationIcon = navigationIcon,
+                            actions = actions,
+                            contentModifier = Modifier.glassSearchBarTransition(searchExpanded, backdrop != null) { 1f },
+                            bottomContent = {
+                                if (searchLabel != null) {
+                                    PageSearchHeader(searchLabel) { onSearchExpandedChange(true) }
+                                }
+                            },
+                        )
+                    }
+                    if (topBarContentColor == null) bar() else MiuixTheme(
+                        colors = MiuixTheme.colorScheme.copy(onSurface = topBarContentColor),
+                    ) { bar() }
                 }
             },
         ) { topBarPadding ->

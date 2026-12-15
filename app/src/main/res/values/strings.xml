@@ -150,4 +150,21 @@
     <string name="background_effects">Effects</string>
     <string name="background_brightness">Wallpaper brightness</string>
     <string name="background_blur">Wallpaper blur</string>
+    <string name="appearance_default_theme">默认主题</string>
+    <string name="appearance_card_tint">卡片染色</string>
+    <string name="appearance_card_opacity">卡片不透明度</string>
+    <string name="appearance_card_blur">卡片模糊</string>
+    <string name="appearance_card_refraction">折射</string>
+    <string name="appearance_card_edge">边缘厚度</string>
+    <string name="appearance_card_rim">高光描边</string>
+    <string name="appearance_wallpaper_required">需要壁纸</string>
+    <string-array name="appearance_themes">
+        <item>跟随壁纸</item><item>跟随应用</item><item>浅色模式</item><item>深色模式</item>
+    </string-array>
+    <string-array name="appearance_refractions">
+        <item>关闭</item><item>较弱</item><item>默认</item><item>较强</item><item>最强</item>
+    </string-array>
+    <string-array name="appearance_edges">
+        <item>较小</item><item>默认</item><item>较大</item><item>最大</item>
+    </string-array>
 </resources>

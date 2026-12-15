@@ -1,29 +1,27 @@
 package com.quenan.duji.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
+import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
-import kotlin.math.roundToInt
-import top.yukonga.miuix.kmp.basic.Slider
-import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
-import top.yukonga.miuix.kmp.glass.GlassCard
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -38,40 +36,90 @@ internal fun DayAppearanceSheet(
     onDismissFinished: () -> Unit,
 ) {
     val scroll = rememberLazyListState()
+    val scrollBehavior = rememberDaySheetScrollBehavior()
     val height = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() * 0.52f }
+    val hasWallpaper = draft.bitmap != null
+    val themes = stringArrayResource(R.array.appearance_themes).toList()
+    val refractions = stringArrayResource(R.array.appearance_refractions).toList()
+    val edges = stringArrayResource(R.array.appearance_edges).toList()
     GlassBottomSheet(
         show = show, backdrop = backdrop, renderInRootScaffold = false,
         title = stringResource(if (effects) R.string.background_effects else R.string.event_color),
         onDismissRequest = onDismiss, onDismissFinished = onDismissFinished,
+        insideMargin = DpSize(UiSpacing.cardContent, 0.dp),
         progressiveBlur = true, startAction = { DayCloseButton(onDismiss) },
-        scrollOffset = { if (scroll.firstVisibleItemIndex == 0) scroll.firstVisibleItemScrollOffset.toFloat() else Float.MAX_VALUE },
+        scrollOffset = { daySheetScrollOffset(scroll, scrollBehavior) },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxWidth().height(height).scrollEndHaptic().overScrollVertical(),
-            state = scroll, contentPadding = padding) {
+        LazyColumn(
+            Modifier.fillMaxWidth().height(height).scrollEndHaptic().overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it })
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
+            state = scroll, contentPadding = padding,
+        ) {
             item { Spacer(Modifier.height(UiSpacing.itemGap)) }
             if (effects) {
-                item {
-                    GlassCard(Modifier.fillMaxWidth().padding(bottom = UiSpacing.cardGap)) {
-                        Column(Modifier.padding(UiSpacing.cardContent)) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(stringResource(R.string.background_brightness))
-                                Text(draft.brightness.roundToInt().let { if (it > 0) "+$it" else it.toString() })
-                            }
-                            Slider(value = draft.brightness, onValueChange = { draft.brightness = it.roundToInt().toFloat() },
-                                enabled = draft.bitmap != null, valueRange = -50f..50f, keyPoints = listOf(0f))
+                appearanceGroup("theme", listOf(DayCardItem("mode") {
+                    GlassDropdownPreference(
+                        title = stringResource(R.string.appearance_default_theme),
+                        items = if (hasWallpaper) themes else listOf(themes[1]),
+                        selectedIndex = if (hasWallpaper) draft.effects.theme else 0,
+                        onSelectedIndexChange = { draft.effects = draft.effects.copy(theme = it) },
+                        enabled = hasWallpaper, backdrop = backdrop, renderInRootScaffold = false,
+                    )
+                }))
+                appearanceGroup("wallpaper", listOf(
+                    DayCardItem("brightness") {
+                        DayEffectSlider(R.string.background_brightness, draft.brightness, -50f..50f, 0f,
+                            hasWallpaper, signed = true) { draft.brightness = it }
+                    },
+                    DayCardItem("blur") {
+                        SwitchPreference(title = stringResource(R.string.background_blur),
+                            checked = draft.blur && hasWallpaper, enabled = hasWallpaper,
+                            onCheckedChange = { draft.blur = it })
+                    },
+                ))
+                appearanceGroup("tint", listOf(
+                    DayCardItem("color") {
+                        DayEffectSlider(R.string.appearance_card_tint, draft.effects.tint, 0f..1f, 0.12f,
+                            true, percent = true) { draft.effects = draft.effects.copy(tint = it) }
+                    },
+                    DayCardItem("opacity") {
+                        DayEffectSlider(R.string.appearance_card_opacity, draft.effects.opacity, 0f..1f, 0.34f,
+                            hasWallpaper, percent = true) { draft.effects = draft.effects.copy(opacity = it) }
+                    },
+                ))
+                appearanceGroup("glass", listOf(
+                    DayCardItem("blur") {
+                        DayEffectSlider(R.string.appearance_card_blur, draft.effects.blur, 0f..24f, 12f,
+                            hasWallpaper, suffix = "px", inputMaximum = 80f) {
+                            draft.effects = draft.effects.copy(blur = it)
                         }
-                    }
-                }
-                item {
-                    GlassCard(Modifier.fillMaxWidth().padding(bottom = UiSpacing.cardGap)) {
-                        SwitchPreference(title = stringResource(R.string.background_blur), checked = draft.blur,
-                            enabled = draft.bitmap != null, onCheckedChange = { draft.blur = it })
-                    }
-                }
+                    },
+                    DayCardItem("refraction") {
+                        DayEffectSlider(R.string.appearance_card_refraction, draft.effects.refraction.toFloat(),
+                            0f..4f, 2f, hasWallpaper, levels = refractions) {
+                            draft.effects = draft.effects.copy(refraction = it.toInt())
+                        }
+                    },
+                    DayCardItem("edge") {
+                        DayEffectSlider(R.string.appearance_card_edge, draft.effects.edge.toFloat(),
+                            0f..3f, 1f, hasWallpaper, levels = edges) {
+                            draft.effects = draft.effects.copy(edge = it.toInt())
+                        }
+                    },
+                    DayCardItem("rim") {
+                        SwitchPreference(title = stringResource(R.string.appearance_card_rim),
+                            checked = draft.effects.rim, enabled = hasWallpaper,
+                            onCheckedChange = { draft.effects = draft.effects.copy(rim = it) })
+                    },
+                ))
             } else {
-                item { Column { DayEventColorControls(draft.color, { draft.color = it }) } }
+                item { DayEventColorControls(draft.color, { draft.color = it }) }
             }
             item { Spacer(Modifier.height(24.dp).navigationBarsPadding()) }
         }
     }
 }
+
+private fun LazyListScope.appearanceGroup(key: String, rows: List<DayCardItem>) = dayCardGroup(
+    key, rows, containerColor = { StatusColors.appearanceSheetCard() }, cornerRadius = UiSpacing.cardContent,
+)

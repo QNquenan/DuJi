@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
@@ -98,6 +99,7 @@ internal fun DayEmojiPicker(
     }
     var selectedPreset by rememberSaveable { mutableStateOf(currentEmoji?.takeIf { it in PresetEmojis }) }
     val listState = rememberLazyListState()
+    val scrollBehavior = rememberDaySheetScrollBehavior()
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.5f) }
     val reveal = rememberDaySheetReveal(show)
     var wasOpened by remember { mutableStateOf(show) }
@@ -115,7 +117,8 @@ internal fun DayEmojiPicker(
                 cacheWindow = cacheWindow,
                 modifier = Modifier.fillMaxWidth()
                     .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.75f).dp)
-                    .scrollEndHaptic().overScrollVertical(),
+                    .scrollEndHaptic().overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it })
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
                 contentPadding = padding,
             ) {
                 item { Spacer(Modifier.height(12.dp)) }
@@ -199,8 +202,7 @@ internal fun DayEmojiPicker(
         onDismissFinished = onDismissFinished,
         progressiveBlur = true,
         scrollOffset = {
-            if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset.toFloat()
-            else Float.MAX_VALUE
+            daySheetScrollOffset(listState, scrollBehavior)
         },
         startAction = { DayCloseButton(onDismiss) },
         endAction = {

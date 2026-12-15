@@ -46,6 +46,7 @@ internal data class DayEvent(
     val calculatedForEpochDay: Long,
     val createdAt: Long,
     val updatedAt: Long,
+    @Embedded(prefix = "appearance_") val appearance: DayAppearanceEffects = DayAppearanceEffects(),
     val backgroundPath: String? = null,
     @ColumnInfo(defaultValue = "1.0") val backgroundScale: Float = 1f,
     @ColumnInfo(defaultValue = "0.0") val backgroundOffsetX: Float = 0f,
@@ -72,3 +73,19 @@ internal data class DayListItem(
     val preciseTime: Boolean,
     val color: Int?,
 )
+
+internal data class DayAppearanceEffects(
+    @ColumnInfo(defaultValue = "0") val theme: Int = 0,
+    @ColumnInfo(defaultValue = "0.12") val tint: Float = 0.12f,
+    @ColumnInfo(defaultValue = "0.34") val opacity: Float = 0.34f,
+    @ColumnInfo(defaultValue = "12.0") val blur: Float = 12f,
+    @ColumnInfo(defaultValue = "2") val refraction: Int = 2,
+    @ColumnInfo(defaultValue = "1") val edge: Int = 1,
+    @ColumnInfo(defaultValue = "1") val rim: Boolean = true,
+) {
+    fun validate() {
+        require(theme in 0..3 && refraction in 0..4 && edge in 0..3)
+        require(tint.isFinite() && tint in 0f..1f && opacity.isFinite() && opacity in 0f..1f)
+        require(blur.isFinite() && blur in 0f..80f)
+    }
+}
