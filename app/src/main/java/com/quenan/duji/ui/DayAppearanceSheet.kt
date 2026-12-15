@@ -47,7 +47,7 @@ internal fun DayAppearanceSheet(
     val glassDisabledReason = if (hasWallpaper) R.string.appearance_glass_required else R.string.appearance_wallpaper_required
     val sheetBackdrop = if (isRuntimeShaderSupported()) rememberLayerBackdrop() else null
     val themes = stringArrayResource(R.array.appearance_themes).toList()
-    val cardThemes = stringArrayResource(R.array.appearance_card_themes).toList()
+    val cardTextColors = stringArrayResource(R.array.appearance_card_text_colors).toList()
     val refractions = stringArrayResource(R.array.appearance_refractions).toList()
     val edges = stringArrayResource(R.array.appearance_edges).toList()
     GlassBottomSheet(
@@ -76,9 +76,9 @@ internal fun DayAppearanceSheet(
                     )
                 }, DayCardItem("card") {
                     GlassDropdownPreference(
-                        title = stringResource(R.string.appearance_card_theme),
-                        items = cardThemes, selectedIndex = draft.effects.cardTheme,
-                        onSelectedIndexChange = { draft.effects = draft.effects.copy(cardTheme = it) },
+                        title = stringResource(R.string.appearance_card_text_color),
+                        items = cardTextColors, selectedIndex = draft.effects.cardTextColor,
+                        onSelectedIndexChange = { draft.effects = draft.effects.copy(cardTextColor = it) },
                         backdrop = sheetBackdrop, renderInRootScaffold = false,
                     )
                 }))

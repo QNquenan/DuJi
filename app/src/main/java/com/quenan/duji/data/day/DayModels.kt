@@ -76,7 +76,7 @@ internal data class DayListItem(
 
 internal data class DayAppearanceEffects(
     @ColumnInfo(defaultValue = "0") val theme: Int = 0,
-    @ColumnInfo(defaultValue = "0") val cardTheme: Int = 0,
+    @ColumnInfo(defaultValue = "0") val cardTextColor: Int = 0,
     @ColumnInfo(defaultValue = "1") val glass: Boolean = true,
     @ColumnInfo(defaultValue = "0.0") val tint: Float = 0f,
     @ColumnInfo(defaultValue = "0.34") val opacity: Float = 0.34f,
@@ -86,7 +86,7 @@ internal data class DayAppearanceEffects(
     @ColumnInfo(defaultValue = "1") val rim: Boolean = true,
 ) {
     fun validate() {
-        require(theme in 0..3 && cardTheme in 0..2 && refraction in 0..4 && edge in 0..3)
+        require(theme in 0..3 && cardTextColor in 0..2 && refraction in 0..4 && edge in 0..3)
         require(tint.isFinite() && tint in 0f..1f && opacity.isFinite() && opacity in 0f..1f)
         require(blur.isFinite() && blur in 0f..80f)
     }

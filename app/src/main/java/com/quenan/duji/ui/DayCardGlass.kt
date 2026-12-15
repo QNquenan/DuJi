@@ -45,7 +45,8 @@ internal fun Modifier.dayCardGlass(backdrop: Backdrop?, effects: DayAppearanceEf
         val opacity = (effects.opacity * if (dark) 0.8f else 1f).let { (it - 0.15f).coerceIn(0f, 1f) }
         GlassMaterial(
             blurRadius = (effects.blur / density).dp,
-            first = GlassColorLayer(surface.copy(alpha = opacity), GlassColorBlendMode.SrcOver),
+            first = GlassColorLayer(if (color.alpha == 0f) Color.Transparent else surface.copy(alpha = opacity),
+                GlassColorBlendMode.SrcOver),
             second = GlassColorLayer(color.copy(alpha = color.alpha * effects.tint), GlassColorBlendMode.SrcOver),
         )
     }

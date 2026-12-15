@@ -60,8 +60,6 @@ import top.yukonga.miuix.kmp.material.GlassShadow
 import top.yukonga.miuix.kmp.material.drawGlassShadow
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.lightColorScheme
-import top.yukonga.miuix.kmp.theme.darkColorScheme
 import kotlin.math.abs
 
 @Composable
@@ -69,29 +67,20 @@ internal fun DayDetailCard(
     event: DayEvent, occurrenceEpochDay: Long, environment: DayEnvironment, clockRunning: Boolean = true,
     wallpaperBackdrop: Backdrop? = null,
 ) {
-    val appColors = MiuixTheme.colorScheme
     val color = StatusColors.eventColor(event.draft.color)
-    val cardColors = when (event.appearance.cardTheme) {
-        1 -> remember(appColors.primary, appColors.onPrimary, appColors.primaryVariant, appColors.onPrimaryVariant) {
-            lightColorScheme(primary = appColors.primary, onPrimary = appColors.onPrimary,
-                primaryVariant = appColors.primaryVariant, onPrimaryVariant = appColors.onPrimaryVariant)
-        }
-        2 -> remember(appColors.primary, appColors.onPrimary, appColors.primaryVariant, appColors.onPrimaryVariant) {
-            darkColorScheme(primary = appColors.primary, onPrimary = appColors.onPrimary,
-                primaryVariant = appColors.primaryVariant, onPrimaryVariant = appColors.onPrimaryVariant)
-        }
-        else -> appColors
+    val textColor = when (event.appearance.cardTextColor) {
+        1 -> Color.White
+        2 -> Color.Black
+        else -> null
     }
     val glassBackdrop = wallpaperBackdrop.takeIf { event.appearance.glass && isRuntimeShaderSupported() }
-    MiuixTheme(colors = cardColors, textStyles = MiuixTheme.textStyles) {
-        DayDetailCardContent(event, occurrenceEpochDay, environment, clockRunning, glassBackdrop, color)
-    }
+    DayDetailCardContent(event, occurrenceEpochDay, environment, clockRunning, glassBackdrop, color, textColor)
 }
 
 @Composable
 private fun DayDetailCardContent(
     event: DayEvent, occurrenceEpochDay: Long, environment: DayEnvironment, clockRunning: Boolean,
-    wallpaperBackdrop: Backdrop?, color: Color,
+    wallpaperBackdrop: Backdrop?, color: Color, textColor: Color?,
 ) {
     val draft = event.draft
     val date = remember(occurrenceEpochDay) { LocalDate.ofEpochDay(occurrenceEpochDay) }
@@ -105,11 +94,14 @@ private fun DayDetailCardContent(
         }
     }
     val glass = wallpaperBackdrop != null
+    val transparentGlass = glass && color.alpha == 0f
     val titleBackground = if (glass) color.copy(alpha = color.alpha * event.appearance.tint) else color
-    val titleColor = StatusColors.eventTitleColor(titleBackground, MiuixTheme.colorScheme.surfaceContainer)
+    val titleColor = textColor ?: StatusColors.eventTitleColor(titleBackground, MiuixTheme.colorScheme.surfaceContainer)
     val bodyBackground = if (glass) Color.Transparent else color.copy(alpha = color.alpha * event.appearance.tint)
         .compositeOver(MiuixTheme.colorScheme.surfaceContainer)
-    val titleShadow = StatusColors.eventTitleShadow(color)
+    val titleShadow = if (transparentGlass) Color.Transparent else StatusColors.eventTitleShadow(color)
+    val footerBackground = if (transparentGlass) Color.Transparent else
+        MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (glass) 0.1f else 1f)
     Box(
         Modifier.fillMaxWidth().padding(horizontal = UiSpacing.section).offset(y = -UiSpacing.section),
         contentAlignment = Alignment.Center,
@@ -153,19 +145,19 @@ private fun DayDetailCardContent(
                         .background(bodyBackground).padding(UiSpacing.cardContent),
                     contentAlignment = Alignment.Center,
                 ) {
-                    DayDetailNumbers(event, date, environment, clock, target, bodyBackground)
+                    DayDetailNumbers(event, date, environment, clock, target, bodyBackground, textColor)
                 }
                 val weekdays = stringArrayResource(R.array.weekday_names)
                 val dateLabel = dayDateLabel(date.toEpochDay(), draft.isLunar, draft.hideYear)
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(0.15f)
-                        .background(MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (glass) 0.1f else 1f)).padding(UiSpacing.inlineGap),
+                        .background(footerBackground).padding(UiSpacing.inlineGap),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = stringResource(R.string.day_detail_date, dateLabel, weekdays[date.dayOfWeek.value - 1]),
                         style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = textColor ?: MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -182,6 +174,7 @@ private fun DayDetailNumbers(
     clock: State<Instant>,
     target: Instant,
     backgroundColor: Color,
+    textColor: Color?,
 ) {
     val duration = if (event.draft.preciseTime) Duration.between(clock.value, target).abs() else Duration.ZERO
     val days = (if (event.draft.preciseTime) duration.toDays()
@@ -208,7 +201,7 @@ private fun DayDetailNumbers(
                     stepSize = 2.sp,
                 ),
                 fontWeight = FontWeight.Bold,
-                color = MiuixTheme.colorScheme.onSurface,
+                color = textColor ?: MiuixTheme.colorScheme.onSurface,
                 maxLines = 1,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
@@ -231,7 +224,7 @@ private fun DayDetailNumbers(
                     Text(
                         text = part,
                         style = timeStyle,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = textColor ?: MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         maxLines = 1,
                         softWrap = false,
                     )

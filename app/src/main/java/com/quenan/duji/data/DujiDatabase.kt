@@ -11,7 +11,7 @@ import com.quenan.duji.data.day.DayDao
 import com.quenan.duji.data.day.DayEvent
 
 @Database(
-    entities = [DayEvent::class], version = 6, exportSchema = true,
+    entities = [DayEvent::class], version = 7, exportSchema = true,
     autoMigrations = [AutoMigration(from = 5, to = 6)],
 )
 internal abstract class DujiDatabase : RoomDatabase() {
@@ -89,9 +89,20 @@ internal abstract class DujiDatabase : RoomDatabase() {
             }
         }
 
+        private val migration6To7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE day_events RENAME COLUMN appearance_cardTheme TO appearance_cardTextColor")
+                db.execSQL("""
+                    UPDATE day_events SET appearance_tint = 0.0,
+                        appearance_cardTextColor = CASE appearance_cardTextColor
+                            WHEN 1 THEN 2 WHEN 2 THEN 1 ELSE 0 END
+                """.trimIndent())
+            }
+        }
+
         fun create(context: Context): DujiDatabase =
             Room.databaseBuilder(context.applicationContext, DujiDatabase::class.java, "duji.db")
-                .addMigrations(migration1To2, migration2To3, migration3To4, migration4To5)
+                .addMigrations(migration1To2, migration2To3, migration3To4, migration4To5, migration6To7)
                 .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
                 .build()
     }
