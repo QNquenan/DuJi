@@ -255,15 +255,18 @@ private fun dayCardTextStyle(base: TextStyle, color: Color): TextStyle {
 
 @Composable
 private fun dayDetailNumberLabel(days: Long, unit: DayDetailUnit): AnnotatedString {
-    val number = remember(days, unit) { unit.format(days) }
-    val label = stringResource(unit.label)
-    return remember(number, label, unit) {
+    val parts = remember(days, unit) { unit.parts(days) }
+    val labels = parts.map { stringResource(it.unit.label) }
+    return remember(parts, labels, unit) {
         buildAnnotatedString {
-            append(number)
-            if (unit != DayDetailUnit.DAYS) {
-                append('\u2009')
-                withStyle(SpanStyle(fontSize = 0.45.em, fontWeight = FontWeight.Medium)) {
-                    append(label)
+            parts.forEachIndexed { index, part ->
+                if (index > 0) append('\u2002')
+                append(part.number)
+                if (unit != DayDetailUnit.DAYS) {
+                    append('\u2009')
+                    withStyle(SpanStyle(fontSize = 0.45.em, fontWeight = FontWeight.Medium)) {
+                        append(labels[index])
+                    }
                 }
             }
         }

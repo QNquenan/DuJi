@@ -15,9 +15,28 @@ internal enum class DayDetailUnit(
     WEEKS(R.string.day_detail_view_weeks, R.string.day_detail_unit_weeks, 7),
     DAYS(R.string.day_detail_view_days, R.string.day_detail_unit_days, 1);
 
-    fun format(days: Long): String = if (days % daysPerUnit == 0L) {
-        (days / daysPerUnit).toString()
-    } else {
-        BigDecimal.valueOf(days).divide(BigDecimal.valueOf(daysPerUnit), 3, RoundingMode.DOWN).toPlainString()
+    fun parts(days: Long): List<DayDetailNumberPart> {
+        if (days == 0L || this == DAYS) return listOf(DayDetailNumberPart(days.toString(), this))
+        if (days < daysPerUnit) {
+            val number = BigDecimal.valueOf(days)
+                .divide(BigDecimal.valueOf(daysPerUnit), 3, RoundingMode.DOWN).toPlainString()
+            return listOf(DayDetailNumberPart(number, this))
+        }
+        val units = when (this) {
+            YEARS -> listOf(YEARS, MONTHS, DAYS)
+            MONTHS -> listOf(MONTHS, DAYS)
+            WEEKS -> listOf(WEEKS, DAYS)
+            DAYS -> listOf(DAYS)
+        }
+        return buildList {
+            var remaining = days
+            units.forEach { unit ->
+                val count = remaining / unit.daysPerUnit
+                remaining %= unit.daysPerUnit
+                if (count > 0) add(DayDetailNumberPart(count.toString(), unit))
+            }
+        }
     }
 }
+
+internal data class DayDetailNumberPart(val number: String, val unit: DayDetailUnit)
