@@ -123,6 +123,8 @@ internal class DayDetailViewModel(
         val scale = draft.scale
         val offsetX = draft.offsetX
         val offsetY = draft.offsetY
+        val brightness = draft.brightness
+        val blur = draft.blur
         save {
             withContext(NonCancellable) {
                 var newPath: String? = null
@@ -130,7 +132,7 @@ internal class DayDetailViewModel(
                 try {
                     val path = if (draft.imageChanged) bitmap?.let { backgrounds.save(it) }
                         .also { newPath = it } else draft.original.backgroundPath
-                    check(repository.updateAppearance(id, color, path, scale, offsetX, offsetY))
+                    check(repository.updateAppearance(id, color, path, scale, offsetX, offsetY, brightness, blur))
                     committed = true
                     cachedBackground = DayBackground(path, bitmap)
                     if (draft.original.backgroundPath != path) {

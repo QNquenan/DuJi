@@ -121,7 +121,7 @@ internal fun DayDetailPage(
             navigationIcon = { BackNavigationIcon { if (!busy) onBack() } },
             actions = { DayMoreButton(anchor) { if (!busy && event != null) menuExpanded = true } },
             topLayer = { backdrop ->
-                DayDetailMenu(
+                if (appearance == null) DayDetailMenu(
                     show = menuExpanded,
                     anchor = anchor,
                     backdrop = backdrop,

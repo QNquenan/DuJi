@@ -19,6 +19,7 @@ internal object StatusColors {
     val appearanceCancel = Color(0xFF5C5C5C)
     val appearanceContent = Color.White
     val appearanceRemove = Color(0xFFB71C1C)
+    val appearanceScrim = Color.Black.copy(alpha = 0.4f)
 
     @Composable
     fun eventTitleShadow(color: Color): Color =

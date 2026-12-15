@@ -273,13 +273,6 @@ internal fun DayColorPicker(
     saving: Boolean = false,
 ) {
     var selectedColor by rememberSaveable { mutableStateOf(initialColor) }
-    val primary = MiuixTheme.colorScheme.primary.toArgb()
-    var customColor by rememberSaveable {
-        mutableIntStateOf(initialColor?.takeIf { Color(it).alpha > 0f } ?: primary)
-    }
-    val options = remember {
-        listOf<Int?>(Color.Transparent.toArgb(), null) + StatusColors.eventPresets.map { it.toArgb() }
-    }
     GlassDialog(
         show = show,
         backdrop = backdrop,
@@ -292,68 +285,80 @@ internal fun DayColorPicker(
                 .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.65f).dp)
                 .verticalScroll(rememberScrollState()),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                options.forEachIndexed { index, option ->
-                    if (index == 2) {
-                        VerticalDivider(modifier = Modifier.height(32.dp).padding(end = 8.dp))
-                    }
-                    val color = StatusColors.eventColor(option)
-                    val isSelected = selectedColor == option
-                    val description = when {
-                        option == null -> stringResource(R.string.theme_color)
-                        color.alpha == 0f -> stringResource(R.string.no_color)
-                        else -> stringResource(R.string.preset_color, index - 1)
-                    }
-                    Box(modifier = Modifier.padding(end = 8.dp)) {
-                        GlassIconButton(
-                            onClick = {
-                                if (saving) return@GlassIconButton
-                                selectedColor = option
-                                if (color.alpha > 0f) customColor = color.toArgb()
-                            },
-                            inheritTopBarMaterial = false,
-                            fill = if (color.alpha > 0f) color else GlassCardDefaults.color(),
-                            shadow = null,
-                            stroke = null,
-                            size = 40.dp,
-                            modifier = Modifier.squircleBorder(
-                                width = if (isSelected) 2.dp else 0.dp,
-                                color = MiuixTheme.colorScheme.primary,
-                                cornerRadius = 24.dp,
-                            ).padding(4.dp).semantics {
-                                contentDescription = description
-                                selected = isSelected
-                            },
-                        ) {
-                            if (color.alpha == 0f) {
-                                Icon(
-                                    imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
-                                    contentDescription = null,
-                                    tint = MiuixTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(28.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            ColorPalette(
-                color = Color(customColor),
-                onColorChanged = {
-                    if (!saving) {
-                        customColor = it.toArgb()
-                        selectedColor = customColor
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                showPreview = false,
-            )
+            DayEventColorControls(selectedColor, { selectedColor = it }, saving)
             DayDialogActions(onCancel = onDismiss, onConfirm = { onConfirm(selectedColor) }, enabled = !saving)
         }
     }
+}
+
+@Composable
+internal fun DayEventColorControls(selectedColor: Int?, onColorChange: (Int?) -> Unit, saving: Boolean = false) {
+    val primary = MiuixTheme.colorScheme.primary.toArgb()
+    var customColor by rememberSaveable {
+        mutableIntStateOf(selectedColor?.takeIf { Color(it).alpha > 0f } ?: primary)
+    }
+    val options = remember {
+        listOf<Int?>(Color.Transparent.toArgb(), null) + StatusColors.eventPresets.map { it.toArgb() }
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        options.forEachIndexed { index, option ->
+            if (index == 2) {
+                VerticalDivider(modifier = Modifier.height(32.dp).padding(end = 8.dp))
+            }
+            val color = StatusColors.eventColor(option)
+            val isSelected = selectedColor == option
+            val description = when {
+                option == null -> stringResource(R.string.theme_color)
+                color.alpha == 0f -> stringResource(R.string.no_color)
+                else -> stringResource(R.string.preset_color, index - 1)
+            }
+            Box(modifier = Modifier.padding(end = 8.dp)) {
+                GlassIconButton(
+                    onClick = {
+                        if (saving) return@GlassIconButton
+                        onColorChange(option)
+                        if (color.alpha > 0f) customColor = color.toArgb()
+                    },
+                    inheritTopBarMaterial = false,
+                    fill = if (color.alpha > 0f) color else GlassCardDefaults.color(),
+                    shadow = null,
+                    stroke = null,
+                    size = 40.dp,
+                    modifier = Modifier.squircleBorder(
+                        width = if (isSelected) 2.dp else 0.dp,
+                        color = MiuixTheme.colorScheme.primary,
+                        cornerRadius = 24.dp,
+                    ).padding(4.dp).semantics {
+                        contentDescription = description
+                        selected = isSelected
+                    },
+                ) {
+                    if (color.alpha == 0f) {
+                        Icon(
+                            imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
+                            contentDescription = null,
+                            tint = MiuixTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(28.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+    ColorPalette(
+        color = Color(customColor),
+        onColorChanged = {
+            if (!saving) {
+                customColor = it.toArgb()
+                onColorChange(customColor)
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+        showPreview = false,
+    )
 }
 
 @Composable

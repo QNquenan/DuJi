@@ -148,4 +148,7 @@
         <item>廿一</item><item>廿二</item><item>廿三</item><item>廿四</item><item>廿五</item>
         <item>廿六</item><item>廿七</item><item>廿八</item><item>廿九</item><item>三十</item>
     </string-array>
+    <string name="background_effects">效果</string>
+    <string name="background_brightness">壁纸亮度</string>
+    <string name="background_blur">壁纸模糊</string>
 </resources>

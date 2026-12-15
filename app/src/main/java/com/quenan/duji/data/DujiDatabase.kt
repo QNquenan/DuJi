@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.quenan.duji.data.day.DayDao
 import com.quenan.duji.data.day.DayEvent
 
-@Database(entities = [DayEvent::class], version = 3, exportSchema = true)
+@Database(entities = [DayEvent::class], version = 4, exportSchema = true)
 internal abstract class DujiDatabase : RoomDatabase() {
     abstract fun dayDao(): DayDao
 
@@ -66,9 +66,16 @@ internal abstract class DujiDatabase : RoomDatabase() {
             }
         }
 
+        private val migration3To4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE day_events ADD COLUMN backgroundBrightness REAL NOT NULL DEFAULT 0.0")
+                db.execSQL("ALTER TABLE day_events ADD COLUMN backgroundBlur INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun create(context: Context): DujiDatabase =
             Room.databaseBuilder(context.applicationContext, DujiDatabase::class.java, "duji.db")
-                .addMigrations(migration1To2, migration2To3)
+                .addMigrations(migration1To2, migration2To3, migration3To4)
                 .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
                 .build()
     }

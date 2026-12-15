@@ -56,9 +56,11 @@ internal class DayRepository(private val dao: DayDao) {
 
     suspend fun updateAppearance(
         id: Long, color: Int?, path: String?, scale: Float, offsetX: Float, offsetY: Float,
+        brightness: Float, blur: Boolean,
     ): Boolean = writes.withLock {
         require(scale.isFinite() && scale in 1f..5f && offsetX.isFinite() && offsetY.isFinite())
-        dao.updateAppearance(id, color, path, scale, offsetX, offsetY, System.currentTimeMillis()) == 1
+        require(brightness.isFinite() && brightness in -50f..50f)
+        dao.updateAppearance(id, color, path, scale, offsetX, offsetY, brightness, blur, System.currentTimeMillis()) == 1
     }
 
     suspend fun create(draft: DayDraft): Long = writes.withLock {
@@ -76,6 +78,7 @@ internal class DayRepository(private val dao: DayDao) {
                     id = id, createdAt = previous.createdAt,
                     backgroundPath = previous.backgroundPath, backgroundScale = previous.backgroundScale,
                     backgroundOffsetX = previous.backgroundOffsetX, backgroundOffsetY = previous.backgroundOffsetY,
+                    backgroundBrightness = previous.backgroundBrightness, backgroundBlur = previous.backgroundBlur,
                 )
             dao.update(replacement) == 1
         }

@@ -23,10 +23,12 @@ internal interface DayDao {
     @Query("""
         UPDATE day_events SET color = :color, backgroundPath = :path,
             backgroundScale = :scale, backgroundOffsetX = :offsetX, backgroundOffsetY = :offsetY,
+            backgroundBrightness = :brightness, backgroundBlur = :blur,
             updatedAt = :updatedAt WHERE id = :id
     """)
     suspend fun updateAppearance(
-        id: Long, color: Int?, path: String?, scale: Float, offsetX: Float, offsetY: Float, updatedAt: Long,
+        id: Long, color: Int?, path: String?, scale: Float, offsetX: Float, offsetY: Float,
+        brightness: Float, blur: Boolean, updatedAt: Long,
     ): Int
 
     @Insert
