@@ -4,6 +4,9 @@
     <string name="those_days">那些日子</string>
     <string name="search_days">搜索日子</string>
     <string name="sort_days">排序日子</string>
+    <string name="days_view">切换日子视图</string>
+    <string name="days_view_list">列表视图</string>
+    <string name="days_view_calendar">块日历视图</string>
     <string name="sort_ascending">正序</string>
     <string name="sort_descending">倒序</string>
     <string name="sort_by">排序依据</string>

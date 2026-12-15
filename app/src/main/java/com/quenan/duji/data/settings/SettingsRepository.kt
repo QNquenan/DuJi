@@ -19,10 +19,12 @@ import kotlinx.coroutines.flow.map
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
 
 internal enum class ThemeMode { SYSTEM, LIGHT, DARK }
+internal enum class DayViewMode { LIST, CALENDAR }
 
 internal data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.LIGHT,
     val daySort: DaySort = DaySort(),
+    val dayViewMode: DayViewMode = DayViewMode.LIST,
 )
 
 internal class SettingsRepository(context: Context) {
@@ -40,6 +42,8 @@ internal class SettingsRepository(context: Context) {
                 direction = DaySortDirection.entries.firstOrNull { it.name == preferences[DaySortDirectionKey] }
                     ?: DaySort().direction,
             ),
+            dayViewMode = DayViewMode.entries.firstOrNull { it.name == preferences[DayViewModeKey] }
+                ?: DayViewMode.LIST,
         )
     }.distinctUntilChanged()
 
@@ -55,9 +59,14 @@ internal class SettingsRepository(context: Context) {
         store.edit { it[DaySortDirectionKey] = direction.name }
     }
 
+    suspend fun setDayViewMode(mode: DayViewMode) {
+        store.edit { it[DayViewModeKey] = mode.name }
+    }
+
     private companion object {
         val ThemeModeKey = stringPreferencesKey("theme_mode")
         val DaySortFieldKey = stringPreferencesKey("day_sort_field")
         val DaySortDirectionKey = stringPreferencesKey("day_sort_direction")
+        val DayViewModeKey = stringPreferencesKey("day_view_mode")
     }
 }

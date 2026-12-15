@@ -49,6 +49,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.quenan.duji.R
+import com.quenan.duji.data.day.DayAppearanceEffects
+import com.quenan.duji.data.day.DayListItem
 import com.quenan.duji.data.day.DayEnvironment
 import com.quenan.duji.data.day.DayEvent
 import com.quenan.duji.ui.theme.StatusColors
@@ -65,6 +67,7 @@ import top.yukonga.miuix.kmp.material.GlassShadow
 import top.yukonga.miuix.kmp.material.drawGlassShadow
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import kotlin.math.abs
 
 @Composable
@@ -102,28 +105,75 @@ private fun DayDetailCardContent(
             if (draft.preciseTime) clock.value >= target else date < environment.today
         }
     }
+    DayCalendarCard(
+        name = draft.name, date = date, isLunar = draft.isLunar, hideYear = draft.hideYear,
+        elapsed = elapsed, color = color, appearance = event.appearance, textColor = textColor,
+        wallpaperBackdrop = wallpaperBackdrop,
+    ) { bodyBackground ->
+        DayDetailNumbers(event, date, environment, clock, target, bodyBackground, textColor, unit)
+    }
+}
+
+@Composable
+internal fun DayCalendarTile(
+    event: DayListItem,
+    environment: DayEnvironment,
+    modifier: Modifier = Modifier,
+    onOpenDay: (Long) -> Unit,
+) {
+    val date = remember(event.nextOccurrenceEpochDay) { LocalDate.ofEpochDay(event.nextOccurrenceEpochDay) }
+    val difference = event.nextOccurrenceEpochDay - environment.today.toEpochDay()
+    val days = abs(difference) + if (event.includeStartDay) 1 else 0
+    val textColor = when (event.appearance.cardTextColor) {
+        1 -> Color.White
+        2 -> Color.Black
+        else -> null
+    }
+    DayCalendarCard(
+        name = event.name, date = date, isLunar = event.isLunar, hideYear = event.hideYear,
+        elapsed = difference < 0, color = StatusColors.eventColor(event.color),
+        appearance = event.appearance, textColor = textColor,
+        compact = true, modifier = modifier, onClick = { onOpenDay(event.id) },
+    ) { bodyBackground ->
+        DayCalendarNumber(days, DayDetailUnit.DAYS, bodyBackground, textColor, compact = true)
+    }
+}
+
+@Composable
+private fun DayCalendarCard(
+    name: String, date: LocalDate, isLunar: Boolean, hideYear: Boolean, elapsed: Boolean,
+    color: Color, appearance: DayAppearanceEffects, textColor: Color?,
+    wallpaperBackdrop: Backdrop? = null, compact: Boolean = false,
+    modifier: Modifier = Modifier, onClick: (() -> Unit)? = null,
+    numbers: @Composable (Color) -> Unit,
+) {
     val glass = wallpaperBackdrop != null
     val transparentGlass = glass && color.alpha == 0f
-    val titleBackground = if (glass) color.copy(alpha = color.alpha * event.appearance.glassTint) else color
+    val titleBackground = if (glass) color.copy(alpha = color.alpha * appearance.glassTint) else color
     val titleColor = textColor ?: StatusColors.eventTitleColor(titleBackground, MiuixTheme.colorScheme.surfaceContainer)
-    val bodyBackground = if (glass) Color.Transparent else color.copy(alpha = color.alpha * event.appearance.cardTint)
+    val bodyBackground = if (glass) Color.Transparent else color.copy(alpha = color.alpha * appearance.cardTint)
         .compositeOver(MiuixTheme.colorScheme.surfaceContainer)
     val titleShadow = StatusColors.eventTitleShadow(color)
     val footerBackground = if (transparentGlass) Color.Transparent else
         MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (glass) 0.1f else 1f)
+    val corner = if (compact) UiSpacing.dayCalendarCorner else UiSpacing.dayDetailCorner
     Box(
-        Modifier.fillMaxWidth().padding(horizontal = UiSpacing.section).offset(y = -UiSpacing.section),
+        modifier.then(if (compact) Modifier else
+            Modifier.fillMaxWidth().padding(horizontal = UiSpacing.section).offset(y = -UiSpacing.section)),
         contentAlignment = Alignment.Center,
     ) {
         Card(
-            modifier = Modifier.widthIn(max = UiSpacing.dayDetailMaxWidth).fillMaxWidth().aspectRatio(1f)
+            modifier = Modifier.then(if (compact) Modifier else Modifier.widthIn(max = UiSpacing.dayDetailMaxWidth))
+                .fillMaxWidth().aspectRatio(1f)
                 .then(if (glass) Modifier else Modifier.drawWithCache {
-                    val shape = GlassShape(UiSpacing.dayDetailCorner)
-                    val shadow = GlassShadow(StatusColors.dayCardShadow, 0f, 12f, 48f, 0.5f)
+                    val shape = GlassShape(corner)
+                    val shadow = GlassShadow(StatusColors.dayCardShadow, 0f, if (compact) 6f else 12f, if (compact) 24f else 48f, 0.5f)
                     onDrawBehind { drawGlassShadow(shape, shadow, 1f) }
                 })
-                .dayCardGlass(wallpaperBackdrop, event.appearance, color),
-            cornerRadius = UiSpacing.dayDetailCorner,
+                .dayCardGlass(wallpaperBackdrop, appearance, color),
+            cornerRadius = corner,
+            pressFeedbackType = if (onClick != null) PressFeedbackType.Sink else PressFeedbackType.None,
+            onClick = onClick,
             insideMargin = PaddingValues(),
             colors = CardDefaults.defaultColors(color = if (glass) Color.Transparent else MiuixTheme.colorScheme.surfaceContainer),
         ) {
@@ -131,19 +181,23 @@ private fun DayDetailCardContent(
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(0.2f).zIndex(1f)
                         .then(if (glass) Modifier else Modifier.drawWithCache {
-                            val shape = GlassShape(UiSpacing.dayDetailCorner, UiSpacing.dayDetailCorner, 0.dp, 0.dp)
-                            val shadow = GlassShadow(titleShadow, 0f, 9f, 24f, 0.5f)
+                            val shape = GlassShape(corner, corner, 0.dp, 0.dp)
+                            val shadow = GlassShadow(titleShadow, 0f, if (compact) 4.5f else 9f, if (compact) 12f else 24f, 0.5f)
                             onDrawBehind { drawGlassShadow(shape, shadow, 1f) }
                         })
                         .background(titleBackground)
-                        .padding(horizontal = UiSpacing.cardContent, vertical = UiSpacing.inlineGap),
+                        .padding(
+                            horizontal = if (compact) UiSpacing.inlineGap else UiSpacing.cardContent,
+                            vertical = if (compact) UiSpacing.compactGap else UiSpacing.inlineGap,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = stringResource(
-                            if (elapsed) R.string.day_detail_elapsed else R.string.day_detail_remaining, draft.name,
+                            if (elapsed) R.string.day_detail_elapsed else R.string.day_detail_remaining, name,
                         ),
                         style = dayCardTextStyle(MiuixTheme.textStyles.title2, titleColor),
+                        autoSize = if (compact) TextAutoSize.StepBased(10.sp, 16.sp, 1.sp) else null,
                         color = titleColor,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
@@ -152,22 +206,24 @@ private fun DayDetailCardContent(
                 }
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(0.65f)
-                        .background(bodyBackground).padding(UiSpacing.cardContent),
+                        .background(bodyBackground).padding(if (compact) UiSpacing.inlineGap else UiSpacing.cardContent),
                     contentAlignment = Alignment.Center,
                 ) {
-                    DayDetailNumbers(event, date, environment, clock, target, bodyBackground, textColor, unit)
+                    numbers(bodyBackground)
                 }
                 val weekdays = stringArrayResource(R.array.weekday_names)
-                val dateLabel = dayDateLabel(date.toEpochDay(), draft.isLunar, draft.hideYear)
+                val dateLabel = dayDateLabel(date.toEpochDay(), isLunar, hideYear)
                 val footerColor = textColor ?: MiuixTheme.colorScheme.onSurfaceVariantSummary
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(0.15f)
-                        .background(footerBackground).padding(UiSpacing.inlineGap),
+                        .background(footerBackground).padding(if (compact) UiSpacing.compactGap else UiSpacing.inlineGap),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = stringResource(R.string.day_detail_date, dateLabel, weekdays[date.dayOfWeek.value - 1]),
                         style = dayCardTextStyle(MiuixTheme.textStyles.body2, footerColor),
+                        autoSize = if (compact) TextAutoSize.StepBased(8.sp, 11.sp, 1.sp) else null,
+                        maxLines = if (compact) 1 else Int.MAX_VALUE,
                         color = footerColor,
                         textAlign = TextAlign.Center,
                     )
@@ -191,33 +247,12 @@ private fun DayDetailNumbers(
     val duration = if (event.draft.preciseTime) Duration.between(clock.value, target).abs() else Duration.ZERO
     val days = (if (event.draft.preciseTime) duration.toDays()
         else abs(date.toEpochDay() - environment.today.toEpochDay())) + if (event.draft.includeStartDay) 1 else 0
-    val converted = unit != DayDetailUnit.DAYS
-    val numberColor = textColor ?: MiuixTheme.colorScheme.onSurface
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            cornerRadius = UiSpacing.inlineGap,
-            colors = CardDefaults.defaultColors(color = backgroundColor),
-        ) {
-            Text(
-                text = dayDetailNumberLabel(days, unit),
-                autoSize = TextAutoSize.StepBased(
-                    minFontSize = if (converted) 20.sp else 32.sp,
-                    maxFontSize = if (converted) 80.sp else 96.sp,
-                    stepSize = 2.sp,
-                ),
-                fontWeight = FontWeight.Bold,
-                style = dayCardTextStyle(MiuixTheme.textStyles.main, numberColor),
-                color = numberColor,
-                maxLines = 1,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-            )
-        }
+        DayCalendarNumber(days, unit, backgroundColor, textColor)
         if (event.draft.preciseTime) {
             val timeColor = textColor ?: MiuixTheme.colorScheme.onSurfaceVariantSummary
             val timeStyle = dayCardTextStyle(MiuixTheme.textStyles.body1, timeColor).copy(
@@ -244,6 +279,34 @@ private fun DayDetailNumbers(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DayCalendarNumber(
+    days: Long, unit: DayDetailUnit, backgroundColor: Color, textColor: Color?, compact: Boolean = false,
+) {
+    val converted = unit != DayDetailUnit.DAYS
+    val numberColor = textColor ?: MiuixTheme.colorScheme.onSurface
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = UiSpacing.inlineGap,
+        colors = CardDefaults.defaultColors(color = backgroundColor),
+    ) {
+        Text(
+            text = dayDetailNumberLabel(days, unit),
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = if (compact) 20.sp else if (converted) 20.sp else 32.sp,
+                maxFontSize = if (compact) 52.sp else if (converted) 80.sp else 96.sp,
+                stepSize = 2.sp,
+            ),
+            fontWeight = FontWeight.Bold,
+            style = dayCardTextStyle(MiuixTheme.textStyles.main, numberColor),
+            color = numberColor,
+            maxLines = 1,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

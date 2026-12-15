@@ -28,7 +28,9 @@ internal class DayRepository(private val dao: DayDao) {
         val sql = RoomRawQuery(
             sql = """
                 SELECT id, name, nextOccurrenceEpochDay, isLunar, hideYear, pinned,
-                       emoji, includeStartDay, preciseTime, color, nameBackgroundColor
+                       emoji, includeStartDay, preciseTime, color, nameBackgroundColor,
+                       appearance_theme, appearance_cardTextColor, appearance_glass, appearance_cardTint,
+                       appearance_glassTint, appearance_blur, appearance_refraction, appearance_edge, appearance_rim
                 FROM day_events
                 WHERE ? = '' OR instr(lower(name), lower(?)) > 0
                 ORDER BY pinned DESC, $column $direction, id DESC

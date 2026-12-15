@@ -4,6 +4,9 @@
     <string name="those_days">Those Days</string>
     <string name="search_days">Search days</string>
     <string name="sort_days">Sort days</string>
+    <string name="days_view">Change days view</string>
+    <string name="days_view_list">List view</string>
+    <string name="days_view_calendar">Block calendar view</string>
     <string name="sort_ascending">Ascending</string>
     <string name="sort_descending">Descending</string>
     <string name="sort_by">Sort by</string>

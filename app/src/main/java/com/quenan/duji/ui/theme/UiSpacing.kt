@@ -17,6 +17,7 @@ internal object UiSpacing {
     val dayNameBackgroundExtension = 2.dp
     val dayDetailMaxWidth = 320.dp
     val dayDetailCorner = 32.dp
+    val dayCalendarCorner = 16.dp
     val appearanceSliderInset = 14.dp
     val appearanceValueWidth = 56.dp
     val appearancePreviewCorner = 20.dp

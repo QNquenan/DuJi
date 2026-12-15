@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.quenan.duji.data.day.DayEnvironment
+import com.quenan.duji.data.settings.DayViewMode
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.utils.overScrollVertical
@@ -28,6 +29,7 @@ internal fun DaySearchResults(
     viewModel: DayViewModel,
     environment: DayEnvironment,
     countLayout: DayCountLayout,
+    viewMode: DayViewMode,
     scheduleError: Boolean,
     onOpenDay: (Long) -> Unit,
 ) {
@@ -47,6 +49,7 @@ internal fun DaySearchResults(
             days = days,
             environment = environment,
             countLayout = countLayout,
+            viewMode = viewMode,
             scheduleError = scheduleError,
             onAddDay = {},
             onRetrySchedule = viewModel::refresh,

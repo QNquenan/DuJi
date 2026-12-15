@@ -31,6 +31,9 @@ internal fun ThoseDaysPage(
     val scheduleError by viewModel.scheduleError.collectAsStateWhenMainPageIdle(workState)
     val countLayout = rememberDayCountLayout()
     val sort by viewModel.sort.collectAsStateWhenMainPageIdle(workState)
+    val viewMode by viewModel.viewMode.collectAsStateWhenMainPageIdle(workState)
+    val viewAnchor = rememberGlassPopupAnchor()
+    var viewExpanded by remember { mutableStateOf(false) }
     val sortAnchor = rememberGlassPopupAnchor()
     var sortExpanded by remember { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
@@ -49,6 +52,7 @@ internal fun ThoseDaysPage(
                 viewModel = viewModel,
                 environment = environment,
                 countLayout = countLayout,
+                viewMode = viewMode,
                 scheduleError = scheduleError,
                 onOpenDay = onOpenDay,
             )
@@ -61,9 +65,24 @@ internal fun ThoseDaysPage(
             )
         },
         actions = {
-            DaySortButton(anchor = sortAnchor, onClick = { sortExpanded = true })
+            DayViewButton(anchor = viewAnchor, mode = viewMode, onClick = {
+                sortExpanded = false
+                viewExpanded = true
+            })
+            DaySortButton(anchor = sortAnchor, onClick = {
+                viewExpanded = false
+                sortExpanded = true
+            })
         },
         topLayer = { backdrop ->
+            DayViewMenu(
+                expanded = viewExpanded,
+                onDismissRequest = { viewExpanded = false },
+                anchor = viewAnchor,
+                backdrop = backdrop,
+                mode = viewMode,
+                onModeChange = viewModel::setViewMode,
+            )
             DaySortMenu(
                 expanded = sortExpanded,
                 onDismissRequest = { sortExpanded = false },
@@ -79,6 +98,7 @@ internal fun ThoseDaysPage(
             days = days,
             environment = environment,
             countLayout = countLayout,
+            viewMode = viewMode,
             scheduleError = scheduleError,
             onAddDay = onAddDay,
             onRetrySchedule = viewModel::refresh,

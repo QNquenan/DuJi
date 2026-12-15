@@ -13,6 +13,7 @@ import com.quenan.duji.data.day.DaySortDirection
 import com.quenan.duji.data.day.DaySortField
 import com.quenan.duji.data.day.DayTimeSource
 import com.quenan.duji.data.settings.SettingsRepository
+import com.quenan.duji.data.settings.DayViewMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +37,8 @@ internal class DayViewModel(
 ) : ViewModel() {
     val sort = settings.settings.map { it.daySort }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, DaySort())
+    val viewMode = settings.settings.map { it.dayViewMode }.distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, DayViewMode.LIST)
     val days = sort.flatMapLatest { repository.observeDays(sort = it) }.cachedIn(viewModelScope)
     private val searchQuery = MutableStateFlow<String?>(null)
 
@@ -69,6 +72,10 @@ internal class DayViewModel(
 
     fun setSortDirection(direction: DaySortDirection) {
         viewModelScope.launch { settings.setDaySortDirection(direction) }
+    }
+
+    fun setViewMode(mode: DayViewMode) {
+        viewModelScope.launch { settings.setDayViewMode(mode) }
     }
 
     private suspend fun refresh(environment: DayEnvironment) {

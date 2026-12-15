@@ -38,6 +38,7 @@ import androidx.paging.LoadState
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayEnvironment
 import com.quenan.duji.data.day.DayListItem
+import com.quenan.duji.data.settings.DayViewMode
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.abs
@@ -56,6 +57,7 @@ internal fun LazyListScope.dayList(
     days: DayListPresentation,
     environment: DayEnvironment,
     countLayout: DayCountLayout,
+    viewMode: DayViewMode,
     scheduleError: Boolean,
     onAddDay: () -> Unit,
     onRetrySchedule: () -> Unit,
@@ -93,16 +95,22 @@ internal fun LazyListScope.dayList(
     } else if (days.itemCount > 0) {
         item(key = "day_top_space") { Spacer(Modifier.height(UiSpacing.cardGap)) }
     }
-    items(count = days.itemCount, key = days::itemKey, contentType = { "day" }) { index ->
-        days[index]?.let { event ->
-            if (index > 0 && !event.pinned && days.snapshot.items[index - 1]?.pinned == true) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = UiSpacing.section)
-                        .padding(top = UiSpacing.compactGap, bottom = UiSpacing.cardContent),
-                    thickness = 1.dp,
-                )
+    if (viewMode == DayViewMode.CALENDAR) {
+        val pinnedCount = days.snapshot.items.indexOfFirst { it?.pinned != true }
+            .let { if (it < 0) days.itemCount else it }
+        dayCalendarRows(days, 0, pinnedCount, environment, onOpenDay)
+        if (pinnedCount > 0 && pinnedCount < days.itemCount) {
+            item(key = "day_pinned_divider") { DayPinnedDivider() }
+        }
+        dayCalendarRows(days, pinnedCount, days.itemCount - pinnedCount, environment, onOpenDay)
+    } else {
+        items(count = days.itemCount, key = days::itemKey, contentType = { "day" }) { index ->
+            days[index]?.let { event ->
+                if (index > 0 && !event.pinned && days.snapshot.items[index - 1]?.pinned == true) {
+                    DayPinnedDivider()
+                }
+                DayEventCard(event, environment, countLayout, onOpenDay)
             }
-            DayEventCard(event, environment, countLayout, onOpenDay)
         }
     }
     when (days.loadState.append) {
@@ -119,6 +127,45 @@ internal fun LazyListScope.dayList(
         }
         else -> Unit
     }
+}
+
+private fun LazyListScope.dayCalendarRows(
+    days: DayListPresentation,
+    start: Int,
+    count: Int,
+    environment: DayEnvironment,
+    onOpenDay: (Long) -> Unit,
+) {
+    items(
+        count = (count + 1) / 2,
+        key = { "day_calendar_${days.itemKey(start + it * 2)}" },
+        contentType = { "day_calendar_row" },
+    ) { row ->
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
+                .padding(bottom = UiSpacing.cardGap),
+        ) {
+            repeat(2) { column ->
+                if (column > 0) Spacer(Modifier.width(UiSpacing.cardGap))
+                val index = start + row * 2 + column
+                val event = if (index < start + count) days[index] else null
+                if (event != null) {
+                    DayCalendarTile(event, environment, Modifier.weight(1f), onOpenDay)
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayPinnedDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = UiSpacing.section)
+            .padding(top = UiSpacing.compactGap, bottom = UiSpacing.cardContent),
+        thickness = 1.dp,
+    )
 }
 
 @Composable
