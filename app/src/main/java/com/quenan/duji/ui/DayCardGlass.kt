@@ -22,7 +22,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun Modifier.dayCardGlass(backdrop: Backdrop?, effects: DayAppearanceEffects, color: Color): Modifier {
     if (backdrop == null) return this
     val dark = MiuixTheme.colorScheme.background.luminance() < 0.5f
-    val surface = MiuixTheme.colorScheme.surfaceContainer
     val density = LocalDensity.current.density
     val style = remember(effects.blur, effects.refraction, effects.edge, effects.rim, dark) {
         val base = GlassDefaults.style(dark)
@@ -41,13 +40,10 @@ internal fun Modifier.dayCardGlass(backdrop: Backdrop?, effects: DayAppearanceEf
             blur = base.blur.copy(small = effects.blur, big = 0f),
         )
     }
-    val material = remember(effects, surface, color, density, dark) {
-        val opacity = (effects.opacity * if (dark) 0.8f else 1f).let { (it - 0.15f).coerceIn(0f, 1f) }
+    val material = remember(effects.blur, effects.tint, color, density) {
         GlassMaterial(
             blurRadius = (effects.blur / density).dp,
-            first = GlassColorLayer(if (color.alpha == 0f) Color.Transparent else surface.copy(alpha = opacity),
-                GlassColorBlendMode.SrcOver),
-            second = GlassColorLayer(color.copy(alpha = color.alpha * effects.tint), GlassColorBlendMode.SrcOver),
+            first = GlassColorLayer(color.copy(alpha = color.alpha * effects.tint), GlassColorBlendMode.SrcOver),
         )
     }
     return glass(backdrop, GlassShape(UiSpacing.dayDetailCorner), style = style, material = material)

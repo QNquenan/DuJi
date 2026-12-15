@@ -14,6 +14,8 @@ internal object StatusColors {
         if (1.05f / (background.compositeOver(surface).luminance() + 0.05f) >= 3f) Color.White else Color.Black
 
     val dayCardShadow = Color.Black.copy(alpha = 0.08f)
+    fun dayCardTextShadow(text: Color): Color =
+        if (text.luminance() > 0.5f) Color.Black.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.35f)
     @Composable
     fun appearanceSheetCard(): Color = if (MiuixTheme.colorScheme.background.luminance() < 0.5f)
         Color(0xFF484848).copy(alpha = 0.5f) else Color.White.copy(alpha = 0.65f)

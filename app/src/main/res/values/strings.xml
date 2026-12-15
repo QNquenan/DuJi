@@ -160,7 +160,6 @@
         <item>跟随应用</item><item>白色</item><item>黑色</item>
     </string-array>
     <string name="appearance_card_tint">卡片染色</string>
-    <string name="appearance_card_opacity">卡片不透明度</string>
     <string name="appearance_card_blur">卡片模糊</string>
     <string name="appearance_card_refraction">折射</string>
     <string name="appearance_card_edge">边缘厚度</string>

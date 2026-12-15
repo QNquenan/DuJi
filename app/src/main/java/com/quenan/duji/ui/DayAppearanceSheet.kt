@@ -99,24 +99,15 @@ internal fun DayAppearanceSheet(
                                 else R.string.appearance_wallpaper_required) { draft.blurRadius = it }
                     },
                 ))
-                appearanceGroup("tint", listOf(
-                    DayCardItem("color") {
-                        DayEffectSlider(R.string.appearance_card_tint, draft.effects.tint, 0f..1f, 0f,
-                            true, percent = true) { draft.effects = draft.effects.copy(tint = it) }
-                    },
-                    DayCardItem("opacity") {
-                        DayEffectSlider(R.string.appearance_card_opacity, draft.effects.opacity, 0f..1f, 0.34f,
-                            glassEnabled, percent = true, bottomPadding = UiSpacing.cardContent,
-                            disabledReason = glassDisabledReason) {
-                            draft.effects = draft.effects.copy(opacity = it)
-                        }
-                    },
-                ))
                 appearanceGroup("glass", listOf(
                     DayCardItem("enabled") {
                         SwitchPreference(title = stringResource(R.string.appearance_card_glass),
                             checked = glassEnabled, enabled = hasWallpaper,
                             onCheckedChange = { draft.effects = draft.effects.copy(glass = it) })
+                    },
+                    DayCardItem("color") {
+                        DayEffectSlider(R.string.appearance_card_tint, draft.effects.tint, 0f..1f, 0f,
+                            true, percent = true) { draft.effects = draft.effects.copy(tint = it) }
                     },
                     DayCardItem("blur") {
                         DayEffectSlider(R.string.appearance_card_blur, draft.effects.blur, 0f..24f, 12f,

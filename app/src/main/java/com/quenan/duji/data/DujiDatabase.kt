@@ -3,19 +3,27 @@ package com.quenan.duji.data
 import android.content.Context
 import androidx.room.Database
 import androidx.room.AutoMigration
+import androidx.room.DeleteColumn
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
+import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.quenan.duji.data.day.DayDao
 import com.quenan.duji.data.day.DayEvent
 
 @Database(
-    entities = [DayEvent::class], version = 8, exportSchema = true,
-    autoMigrations = [AutoMigration(from = 5, to = 6), AutoMigration(from = 7, to = 8)],
+    entities = [DayEvent::class], version = 9, exportSchema = true,
+    autoMigrations = [
+        AutoMigration(from = 5, to = 6), AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9, spec = DujiDatabase.RemoveCardOpacity::class),
+    ],
 )
 internal abstract class DujiDatabase : RoomDatabase() {
     abstract fun dayDao(): DayDao
+
+    @DeleteColumn(tableName = "day_events", columnName = "appearance_opacity")
+    class RemoveCardOpacity : AutoMigrationSpec
 
     companion object {
         private val migration1To2 = object : Migration(1, 2) {

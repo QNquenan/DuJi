@@ -25,13 +25,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalDensity
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -134,7 +138,7 @@ private fun DayDetailCardContent(
                         text = stringResource(
                             if (elapsed) R.string.day_detail_elapsed else R.string.day_detail_remaining, draft.name,
                         ),
-                        style = MiuixTheme.textStyles.title2,
+                        style = dayCardTextStyle(MiuixTheme.textStyles.title2, titleColor),
                         color = titleColor,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
@@ -150,6 +154,7 @@ private fun DayDetailCardContent(
                 }
                 val weekdays = stringArrayResource(R.array.weekday_names)
                 val dateLabel = dayDateLabel(date.toEpochDay(), draft.isLunar, draft.hideYear)
+                val footerColor = textColor ?: MiuixTheme.colorScheme.onSurfaceVariantSummary
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(0.15f)
                         .background(footerBackground).padding(UiSpacing.inlineGap),
@@ -157,8 +162,8 @@ private fun DayDetailCardContent(
                 ) {
                     Text(
                         text = stringResource(R.string.day_detail_date, dateLabel, weekdays[date.dayOfWeek.value - 1]),
-                        style = MiuixTheme.textStyles.body2,
-                        color = textColor ?: MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = dayCardTextStyle(MiuixTheme.textStyles.body2, footerColor),
+                        color = footerColor,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -182,6 +187,7 @@ private fun DayDetailNumbers(
         else abs(date.toEpochDay() - environment.today.toEpochDay())) + if (event.draft.includeStartDay) 1 else 0
     var calendarFormat by rememberSaveable(event.id) { mutableStateOf(false) }
     val grouped = calendarFormat && days >= 7
+    val numberColor = textColor ?: MiuixTheme.colorScheme.onSurface
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -202,14 +208,16 @@ private fun DayDetailNumbers(
                     stepSize = 2.sp,
                 ),
                 fontWeight = FontWeight.Bold,
-                color = textColor ?: MiuixTheme.colorScheme.onSurface,
+                style = dayCardTextStyle(MiuixTheme.textStyles.main, numberColor),
+                color = numberColor,
                 maxLines = 1,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
             )
         }
         if (event.draft.preciseTime) {
-            val timeStyle = MiuixTheme.textStyles.body1.copy(
+            val timeColor = textColor ?: MiuixTheme.colorScheme.onSurfaceVariantSummary
+            val timeStyle = dayCardTextStyle(MiuixTheme.textStyles.body1, timeColor).copy(
                 fontFamily = FontFamily.Monospace,
                 fontFeatureSettings = "tnum",
             )
@@ -225,13 +233,21 @@ private fun DayDetailNumbers(
                     Text(
                         text = part,
                         style = timeStyle,
-                        color = textColor ?: MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = timeColor,
                         maxLines = 1,
                         softWrap = false,
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun dayCardTextStyle(base: TextStyle, color: Color): TextStyle {
+    val density = LocalDensity.current.density
+    return remember(base, color, density) {
+        base.copy(shadow = Shadow(StatusColors.dayCardTextShadow(color), Offset(0f, density), 2f * density))
     }
 }
 
