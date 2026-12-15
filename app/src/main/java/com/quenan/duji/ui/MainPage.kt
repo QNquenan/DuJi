@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quenan.duji.R
+import com.quenan.duji.data.settings.HomePage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -66,7 +67,13 @@ private enum class MainTab(val title: Int, val emptyMessage: Int, val emptyDescr
 @Composable
 internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpenDay: (Long) -> Unit) {
     val tabs = MainTab.entries
-    val pagerState = rememberPagerState { tabs.size }
+    val initialPage = when (LocalAppSettings.current.defaultHomePage) {
+        HomePage.THOSE_DAYS -> MainTab.ThoseDays.ordinal
+        HomePage.PEOPLE -> MainTab.People.ordinal
+        HomePage.CHECK_IN -> MainTab.CheckIn.ordinal
+        HomePage.POMODORO -> MainTab.Pomodoro.ordinal
+    }
+    val pagerState = rememberPagerState(initialPage = initialPage) { tabs.size }
     val scope = rememberCoroutineScope()
     val navigation = remember(pagerState, scope) { MainPagerNavigation(pagerState, scope) }
     val workState = rememberMainPageWorkState(navigation) {

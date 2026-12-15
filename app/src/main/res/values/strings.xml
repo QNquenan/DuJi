@@ -185,4 +185,27 @@
     <string-array name="appearance_edges">
         <item>较小</item><item>默认</item><item>较大</item><item>最大</item>
     </string-array>
+    <string name="search_settings">Search settings</string>
+    <string name="personalization">Personalization</string>
+    <string name="personalization_summary">Appearance, theme colors, homepage and back gestures</string>
+    <string name="appearance_mode">Appearance</string>
+    <string name="appearance_mode_summary">Switch between light and dark mode</string>
+    <string name="light_mode">Light</string>
+    <string name="dark_mode">Dark</string>
+    <string name="follow_system">Follow system</string>
+    <string name="follow_system_summary">Automatically match the system light or dark appearance</string>
+    <string name="monet_color">Monet colors</string>
+    <string name="monet_color_summary">Use the system wallpaper colors throughout the app</string>
+    <string name="change_theme_color">Change theme color</string>
+    <string name="change_theme_color_summary">Choose a custom theme color or restore the default</string>
+    <string name="theme_color_monet_active">Using wallpaper colors; choosing a color turns off Monet</string>
+    <string name="theme_color_custom_active">Using a custom theme color</string>
+    <string name="theme_color_default_active">Using the default theme color</string>
+    <string name="restore_default_theme_color">Restore default theme color</string>
+    <string name="default_home_page">Default homepage</string>
+    <string name="default_home_page_summary">Choose the first page shown when starting the app</string>
+    <string name="predictive_back">Predictive back gesture</string>
+    <string name="predictive_back_summary">Preview back navigation for pages and Miuix dialogs and sheets</string>
+    <string name="settings_no_results">No matching settings</string>
+    <string name="settings_no_results_summary">Try searching for a setting name or description</string>
 </resources>

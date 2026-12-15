@@ -85,14 +85,14 @@ internal fun PageScaffold(
     searchExpanded: Boolean = false,
     onSearchExpandedChange: (Boolean) -> Unit = {},
     searchContent: (@Composable (String, PaddingValues, LazyListState, ScrollBehavior) -> Unit)? = null,
+    listState: LazyListState = rememberLazyListState(),
+    backdrop: LayerBackdrop? = rememberBlurBackdrop(),
     topLayer: @Composable BoxScope.(LayerBackdrop?) -> Unit = {},
     backgroundContent: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
-    val backdrop = rememberBlurBackdrop()
     val scrollBehavior = MiuixScrollBehavior()
     val scrollState = scrollBehavior.state
-    val listState = rememberLazyListState()
     val searchListState = rememberLazyListState()
     val barAlpha = rememberGlassSearchBarAlpha(searchExpanded)
     val isContentScrolled by remember(listState, scrollState) {

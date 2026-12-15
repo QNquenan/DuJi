@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -20,11 +22,16 @@ private val Context.settingsDataStore by preferencesDataStore(name = "settings")
 
 internal enum class ThemeMode { SYSTEM, LIGHT, DARK }
 internal enum class DayViewMode { LIST, CALENDAR }
+internal enum class HomePage { THOSE_DAYS, PEOPLE, CHECK_IN, POMODORO }
 
 internal data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.LIGHT,
     val daySort: DaySort = DaySort(),
     val dayViewMode: DayViewMode = DayViewMode.LIST,
+    val monetEnabled: Boolean = false,
+    val themeColor: Int? = null,
+    val defaultHomePage: HomePage = HomePage.THOSE_DAYS,
+    val predictiveBackEnabled: Boolean = true,
 )
 
 internal class SettingsRepository(context: Context) {
@@ -44,6 +51,11 @@ internal class SettingsRepository(context: Context) {
             ),
             dayViewMode = DayViewMode.entries.firstOrNull { it.name == preferences[DayViewModeKey] }
                 ?: DayViewMode.LIST,
+            monetEnabled = preferences[MonetEnabledKey] ?: false,
+            themeColor = preferences[ThemeColorKey],
+            defaultHomePage = HomePage.entries.firstOrNull { it.name == preferences[DefaultHomePageKey] }
+                ?: HomePage.THOSE_DAYS,
+            predictiveBackEnabled = preferences[PredictiveBackEnabledKey] ?: true,
         )
     }.distinctUntilChanged()
 
@@ -63,10 +75,33 @@ internal class SettingsRepository(context: Context) {
         store.edit { it[DayViewModeKey] = mode.name }
     }
 
+    suspend fun setMonetEnabled(enabled: Boolean) {
+        store.edit { it[MonetEnabledKey] = enabled }
+    }
+
+    suspend fun setThemeColor(color: Int?) {
+        store.edit {
+            if (color == null) it.remove(ThemeColorKey) else it[ThemeColorKey] = color
+            it[MonetEnabledKey] = false
+        }
+    }
+
+    suspend fun setDefaultHomePage(page: HomePage) {
+        store.edit { it[DefaultHomePageKey] = page.name }
+    }
+
+    suspend fun setPredictiveBackEnabled(enabled: Boolean) {
+        store.edit { it[PredictiveBackEnabledKey] = enabled }
+    }
+
     private companion object {
         val ThemeModeKey = stringPreferencesKey("theme_mode")
         val DaySortFieldKey = stringPreferencesKey("day_sort_field")
         val DaySortDirectionKey = stringPreferencesKey("day_sort_direction")
         val DayViewModeKey = stringPreferencesKey("day_view_mode")
+        val MonetEnabledKey = booleanPreferencesKey("monet_enabled")
+        val ThemeColorKey = intPreferencesKey("theme_color")
+        val DefaultHomePageKey = stringPreferencesKey("default_home_page")
+        val PredictiveBackEnabledKey = booleanPreferencesKey("predictive_back_enabled")
     }
 }

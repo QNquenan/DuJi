@@ -163,4 +163,27 @@
     <string name="background_blur">壁纸模糊</string>
     <string name="background_blur_radius">模糊程度</string>
     <string name="background_blur_required">需要开启壁纸模糊</string>
+    <string name="search_settings">搜索设置</string>
+    <string name="personalization">个性化</string>
+    <string name="personalization_summary">明暗切换、主题色、默认首页与返回手势</string>
+    <string name="appearance_mode">明暗切换</string>
+    <string name="appearance_mode_summary">切换浅色模式与深色模式</string>
+    <string name="light_mode">浅色模式</string>
+    <string name="dark_mode">深色模式</string>
+    <string name="follow_system">跟随系统</string>
+    <string name="follow_system_summary">自动跟随系统切换浅色与深色模式</string>
+    <string name="monet_color">莫奈取色</string>
+    <string name="monet_color_summary">使用系统壁纸配色，应用到全局主题</string>
+    <string name="change_theme_color">修改主题色</string>
+    <string name="change_theme_color_summary">自定义主题颜色，或恢复默认配色</string>
+    <string name="theme_color_monet_active">正在使用壁纸配色，选择主题色将关闭莫奈取色</string>
+    <string name="theme_color_custom_active">正在使用自定义主题色</string>
+    <string name="theme_color_default_active">正在使用默认主题色</string>
+    <string name="restore_default_theme_color">恢复默认主题色</string>
+    <string name="default_home_page">默认首页</string>
+    <string name="default_home_page_summary">选择应用冷启动时首先显示的页面</string>
+    <string name="predictive_back">预测返回手势</string>
+    <string name="predictive_back_summary">返回时跟手预览，适用于普通页面与 Miuix 弹窗、抽屉</string>
+    <string name="settings_no_results">没有匹配的设置</string>
+    <string name="settings_no_results_summary">试试搜索设置名称或相关描述</string>
 </resources>
