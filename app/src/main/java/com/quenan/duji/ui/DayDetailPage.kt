@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -15,22 +13,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
-import top.yukonga.miuix.kmp.basic.SnackbarHost
-import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.glass.GlassDialog
@@ -53,8 +48,7 @@ internal fun DayDetailPage(
         deleteState == DayDeleteState.DELETED
     BackHandler(enabled = busy) {}
     val anchor = rememberGlassPopupAnchor()
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var menuExpanded by remember { mutableStateOf(false) }
     var displayUnit by rememberSaveable { mutableStateOf(DayDetailUnit.DAYS) }
     var overlay by rememberSaveable { mutableIntStateOf(0) }
@@ -82,14 +76,14 @@ internal fun DayDetailPage(
             else {
                 overlay = 0
                 viewModel.resetSaveState()
-                snackbar.showSnackbar(saved)
+                context.showToast(saved)
             }
         }
     }
     LaunchedEffect(deleteState) {
         when (deleteState) {
             DayDeleteState.DELETED -> if (overlayVisible) overlayVisible = false else onDeleted()
-            DayDeleteState.ERROR -> snackbar.showSnackbar(deleteFailed)
+            DayDeleteState.ERROR -> context.showToast(deleteFailed)
             else -> Unit
         }
     }
@@ -104,7 +98,7 @@ internal fun DayDetailPage(
     val finishOverlay: () -> Unit = {
         overlay = 0
         if (deleteState == DayDeleteState.DELETED) onDeleted()
-        else if (saveState == DaySaveState.SAVED) scope.launch { snackbar.showSnackbar(saved) }
+        else if (saveState == DaySaveState.SAVED) context.showToast(saved)
         viewModel.resetSaveState()
     }
     DayAppearanceEditor(
@@ -115,7 +109,7 @@ internal fun DayDetailPage(
         onClosed = {
             val applied = saveState == DaySaveState.SAVED
             viewModel.closeAppearance()
-            if (applied) scope.launch { snackbar.showSnackbar(saved) }
+            if (applied) context.showToast(saved)
         },
     ) {
         PageScaffold(
@@ -182,10 +176,6 @@ internal fun DayDetailPage(
                         }
                     }
                 }
-                SnackbarHost(
-                    state = snackbar,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(UiSpacing.pageHorizontal).navigationBarsPadding(),
-                )
             },
             backgroundContent = {
                 Box(Modifier.fillMaxSize().pageBackdrop(wallpaperBackdrop)) {

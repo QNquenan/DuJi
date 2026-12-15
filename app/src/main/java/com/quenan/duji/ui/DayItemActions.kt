@@ -5,27 +5,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayListItem
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
-import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.SnackbarHost
-import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
@@ -54,9 +49,9 @@ internal fun BoxScope.DayItemMenu(
     GlassPopup(
         show = menuShown,
         onDismissRequest = onDismiss,
-        anchorBounds = target.bounds,
+        anchorBounds = Rect(target.bounds.center, target.bounds.center),
         backdrop = backdrop,
-        horizontalAlignment = Alignment.Start,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         GlassPopupItem(
             text = stringResource(R.string.edit_day),
@@ -84,8 +79,7 @@ internal fun BoxScope.DayItemActionOverlays(
     val completed = state.saveState == DaySaveState.SAVED || state.deleteState == DayDeleteState.DELETED
     val busy = state.busy || completed
     BackHandler(enabled = busy) {}
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val saved = stringResource(R.string.event_updated)
     val deleted = stringResource(R.string.event_deleted)
     val readFailed = stringResource(R.string.day_read_failed)
@@ -94,16 +88,16 @@ internal fun BoxScope.DayItemActionOverlays(
     LaunchedEffect(state.loadFailed) {
         if (state.loadFailed) {
             viewModel.closeItemAction()
-            scope.launch { snackbar.showSnackbar(readFailed) }
+            context.showToast(readFailed)
         }
     }
     LaunchedEffect(state.deleteState) {
-        if (state.deleteState == DayDeleteState.ERROR) snackbar.showSnackbar(deleteFailed)
+        if (state.deleteState == DayDeleteState.ERROR) context.showToast(deleteFailed)
     }
     val dismiss: () -> Unit = { if (!busy) show = false }
     val finish: () -> Unit = {
         viewModel.closeItemAction()
-        if (completed) scope.launch { snackbar.showSnackbar(if (state.saveState == DaySaveState.SAVED) saved else deleted) }
+        if (completed) context.showToast(if (state.saveState == DaySaveState.SAVED) saved else deleted)
     }
     if (event != null) {
         when (state.action) {
@@ -145,8 +139,4 @@ internal fun BoxScope.DayItemActionOverlays(
             null -> Unit
         }
     }
-    SnackbarHost(
-        state = snackbar,
-        modifier = Modifier.align(Alignment.BottomCenter).padding(UiSpacing.pageHorizontal).navigationBarsPadding(),
-    )
 }

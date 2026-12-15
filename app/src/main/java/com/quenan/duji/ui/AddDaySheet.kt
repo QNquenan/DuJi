@@ -24,15 +24,14 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -45,9 +44,6 @@ import com.quenan.duji.data.day.DayRepeat
 import com.quenan.duji.ui.theme.StatusColors
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
-import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.SnackbarHost
-import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
@@ -105,8 +101,7 @@ internal fun AddDaySheet(
     var wasOpened by remember { mutableStateOf(show) }
     var dropdownExpanded by remember { mutableStateOf(false) }
     SideEffect { if (show) wasOpened = true }
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val listState = rememberLazyListState()
     val scrollBehavior = rememberDaySheetScrollBehavior()
     val repeatOptions = stringArrayResource(R.array.repeat_options).toList()
@@ -123,8 +118,7 @@ internal fun AddDaySheet(
     val saveFailed = stringResource(R.string.day_save_failed)
     LaunchedEffect(saveState, show) {
         if (show && saveState == DaySaveState.ERROR) {
-            snackbar.newestSnackbarData()?.dismiss()
-            snackbar.showSnackbar(saveFailed)
+            context.showToast(saveFailed)
         }
     }
 
@@ -294,10 +288,6 @@ internal fun AddDaySheet(
                     ), revealStartIndex = 6, revealIndex = 4)
                     item { Spacer(Modifier.height(24.dp).navigationBarsPadding()) }
                 }
-                SnackbarHost(
-                    state = snackbar,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp).navigationBarsPadding(),
-                )
             }
         }
     }
@@ -365,10 +355,7 @@ internal fun AddDaySheet(
                             nameBackgroundColor = nameBackgroundColor,
                         ))
                     } else {
-                        scope.launch {
-                            snackbar.newestSnackbarData()?.dismiss()
-                            snackbar.showSnackbar(message)
-                        }
+                        context.showToast(message)
                     }
                 },
             )

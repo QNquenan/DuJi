@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,8 +38,6 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.SnackbarHost
-import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.glass.GlassFloatingActionButton
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
@@ -84,7 +83,7 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
         addSheetMounted = true
         showAddSheet = true
     }
-    val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
     val successMessage = stringResource(R.string.event_created)
     val saveState by viewModel.saveState.collectAsStateWithLifecycle()
     LaunchedEffect(saveState) {
@@ -96,7 +95,7 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
                 addSheetMounted = false
                 creationConfirmed = false
                 viewModel.resetSaveState()
-                scope.launch { snackbar.showSnackbar(successMessage) }
+                context.showToast(successMessage)
             }
         }
     }
@@ -128,7 +127,6 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0),
-        snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.padding(horizontal = 12.dp)) },
         bottomBar = {
             if (!daySearchExpanded) {
                 Box(
@@ -179,7 +177,7 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
                     viewModel.resetSaveState()
                     if (creationConfirmed) {
                         creationConfirmed = false
-                        scope.launch { snackbar.showSnackbar(successMessage) }
+                        context.showToast(successMessage)
                     }
                 },
             )
