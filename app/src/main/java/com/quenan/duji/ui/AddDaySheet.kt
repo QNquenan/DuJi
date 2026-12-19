@@ -137,7 +137,6 @@ internal fun AddDaySheet(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxWidth()
-                        .then(if (overlay != 0 || dropdownExpanded || prepareEmojiPicker) Modifier.pageBackdrop(formBackdrop) else Modifier)
                         .horizontalCutoutPadding()
                         .scrollEndHaptic().overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it })
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -300,6 +299,7 @@ internal fun AddDaySheet(
     GlassBottomSheet(
         show = show,
         backdrop = backdrop,
+        modifier = Modifier.pageBackdrop(formBackdrop),
         title = stringResource(if (initialDraft == null) R.string.add_day else R.string.edit_day),
         allowDismiss = !isSaving,
         onDismissRequest = onDismiss,

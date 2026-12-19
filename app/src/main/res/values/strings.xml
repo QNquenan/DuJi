@@ -195,11 +195,8 @@
     <string name="follow_system_summary">Automatically match the system light or dark appearance</string>
     <string name="monet_color">Monet colors</string>
     <string name="monet_color_summary">Use the system wallpaper colors throughout the app</string>
-    <string name="change_theme_color">Change theme color</string>
+    <string name="change_theme_color">Theme color</string>
     <string name="change_theme_color_summary">Choose a custom theme color or restore the default</string>
-    <string name="theme_color_monet_active">Using wallpaper colors; choosing a color turns off Monet</string>
-    <string name="theme_color_custom_active">Using a custom theme color</string>
-    <string name="theme_color_default_active">Using the default theme color</string>
     <string name="restore_default_theme_color">Restore default theme color</string>
     <string name="default_home_page">Default homepage</string>
     <string name="default_home_page_summary">Choose the first page shown when starting the app</string>

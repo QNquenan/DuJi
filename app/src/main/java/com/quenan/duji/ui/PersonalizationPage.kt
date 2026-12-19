@@ -122,47 +122,46 @@ internal fun PersonalizationPage(
                 )
             }
         }
-        settingsCard(PersonalizationItem.FOLLOW_SYSTEM.name) {
-            SwitchPreference(
-                title = stringResource(R.string.follow_system),
-                checked = settings.themeMode == ThemeMode.SYSTEM,
-                onCheckedChange = { viewModel.setThemeMode(if (it) ThemeMode.SYSTEM else ThemeMode.LIGHT) },
-            )
-        }
-        settingsCard(PersonalizationItem.MONET.name) {
-            SwitchPreference(
-                title = stringResource(R.string.monet_color),
-                checked = settings.monetEnabled,
-                onCheckedChange = viewModel::setMonetEnabled,
-            )
-        }
-        settingsCard(PersonalizationItem.THEME_COLOR.name) {
-            ArrowPreference(
-                title = stringResource(R.string.change_theme_color),
-                summary = stringResource(when {
-                    settings.monetEnabled -> R.string.theme_color_monet_active
-                    settings.themeColor != null -> R.string.theme_color_custom_active
-                    else -> R.string.theme_color_default_active
-                }),
-                onClick = { colorPickerMounted = true; showColorPicker = true },
-            )
-        }
-        settingsCard(PersonalizationItem.HOME_PAGE.name) {
-            GlassDropdownPreference(
-                title = stringResource(R.string.default_home_page),
-                items = homePages,
-                selectedIndex = settings.defaultHomePage.ordinal,
-                onSelectedIndexChange = { viewModel.setDefaultHomePage(HomePage.entries[it]) },
-                backdrop = backdrop,
-            )
-        }
-        settingsCard(PersonalizationItem.PREDICTIVE_BACK.name) {
-            SwitchPreference(
-                title = stringResource(R.string.predictive_back),
-                checked = settings.predictiveBackEnabled,
-                onCheckedChange = viewModel::setPredictiveBackEnabled,
-            )
-        }
+        settingsCardGroup(listOf(
+            DayCardItem(PersonalizationItem.FOLLOW_SYSTEM.name) {
+                SwitchPreference(
+                    title = stringResource(R.string.follow_system),
+                    checked = settings.themeMode == ThemeMode.SYSTEM,
+                    onCheckedChange = { viewModel.setThemeMode(if (it) ThemeMode.SYSTEM else ThemeMode.LIGHT) },
+                )
+            },
+            DayCardItem(PersonalizationItem.MONET.name) {
+                SwitchPreference(
+                    title = stringResource(R.string.monet_color),
+                    checked = settings.monetEnabled,
+                    onCheckedChange = viewModel::setMonetEnabled,
+                )
+            },
+            DayCardItem(PersonalizationItem.THEME_COLOR.name) {
+                ArrowPreference(
+                    title = stringResource(R.string.change_theme_color),
+                    onClick = { colorPickerMounted = true; showColorPicker = true },
+                )
+            },
+        ))
+        settingsCardGroup(listOf(
+            DayCardItem(PersonalizationItem.HOME_PAGE.name) {
+                GlassDropdownPreference(
+                    title = stringResource(R.string.default_home_page),
+                    items = homePages,
+                    selectedIndex = settings.defaultHomePage.ordinal,
+                    onSelectedIndexChange = { viewModel.setDefaultHomePage(HomePage.entries[it]) },
+                    backdrop = backdrop,
+                )
+            },
+            DayCardItem(PersonalizationItem.PREDICTIVE_BACK.name) {
+                SwitchPreference(
+                    title = stringResource(R.string.predictive_back),
+                    checked = settings.predictiveBackEnabled,
+                    onCheckedChange = viewModel::setPredictiveBackEnabled,
+                )
+            },
+        ))
     }
 }
 

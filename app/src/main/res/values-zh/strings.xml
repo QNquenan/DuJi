@@ -173,11 +173,8 @@
     <string name="follow_system_summary">自动跟随系统切换浅色与深色模式</string>
     <string name="monet_color">莫奈取色</string>
     <string name="monet_color_summary">使用系统壁纸配色，应用到全局主题</string>
-    <string name="change_theme_color">修改主题色</string>
+    <string name="change_theme_color">主题色</string>
     <string name="change_theme_color_summary">自定义主题颜色，或恢复默认配色</string>
-    <string name="theme_color_monet_active">正在使用壁纸配色，选择主题色将关闭莫奈取色</string>
-    <string name="theme_color_custom_active">正在使用自定义主题色</string>
-    <string name="theme_color_default_active">正在使用默认主题色</string>
     <string name="restore_default_theme_color">恢复默认主题色</string>
     <string name="default_home_page">默认首页</string>
     <string name="default_home_page_summary">选择应用冷启动时首先显示的页面</string>
