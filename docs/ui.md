@@ -41,6 +41,8 @@ Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/co
 
 - **不足一屏的抽屉**：即使 `canScrollBackward = false`，也必须保留向上弹性滚动的位移；首项偏移使用 `(firstVisibleItemScrollOffset - overscrollOffset).coerceAtLeast(0f)`，不能提前返回 0，也不能使用可能残留的累计 `contentOffset`。同一个 lazy item 放多个纵向控件时必须用 `Column` 承载，避免重叠且确保列表测量完整内容高度。
 
-- **抽屉内的下拉菜单采样**：在 `GlassBottomSheet.modifier` 上为完整面板挂独立的 `layerBackdrop`，下拉菜单使用这个 backdrop，包含抽屉表面、正文和顶栏；菜单通过 Scaffold 的弹出层展示在采样面板之外。不能直接沿用抽屉背后编辑页面的 backdrop，否则菜单与抽屉会变成同级采样；也不能把弹出菜单本身包含进采样层。
+- **抽屉内的下拉菜单采样**：在 `GlassBottomSheet.modifier` 上为完整面板挂独立的 `layerBackdrop`，菜单采样必须包含抽屉表面、正文和顶栏，并按下一条规则与页面合成完整场景；菜单通过 Scaffold 的弹出层展示在采样面板之外。不能直接沿用抽屉背后编辑页面的 backdrop，否则菜单与抽屉会变成同级采样；也不能把弹出菜单本身包含进采样层。
+
+- **抽屉内二级弹窗／抽屉的完整场景采样**：一级面板的 `layerBackdrop` 只覆盖自身边界；二级抽屉更高，或模糊核跨过一级顶栏、圆角、面板边界时，单独传一级面板采样会读到透明像素。使用 `rememberSheetSceneBackdrop(pageBackdrop, panelBackdrop)`，按“不透明底层 → 原页面 → 一级完整面板”的顺序合成供二级弹层使用的采样，采样边界沿用页面，不能限于一级面板。一级 `GlassBottomSheet.backdrop` 仍采样原页面，`modifier` 只记录 `panelBackdrop`；下拉菜单与二级弹层使用合成后的场景，且经 Scaffold 弹出层放在面板记录范围之外。不要把合成场景传回一级表面造成循环采样，也不要仅在面板内填底色代替完整场景。日子表单的日期、事件图标、时间、颜色弹层，以及人物表单的“添加更多项”和生日选择器均遵循此规则；检查二级抽屉高于一级、一级滚动后顶栏模糊出现、圆角边缘、拖动和深浅主题下是否持续采样到一级抽屉且无透明带。
 
 - **二级弹窗内部玻璃控件的采样**：每层控件采样它实际所在表面的背景。一级抽屉供二级弹窗采样；二级弹窗中的 Tab 等玻璃控件应采样二级弹窗自身的表面，不能继续复用一级抽屉的 backdrop。`GlassDialog` 未暴露独立表面采样插槽时，可用 Miuix `OverlayDialog` + `glassDialogSurface` 组合：把弹窗玻璃表面放在独立背景 Box 上记录 `layerBackdrop`，正文和 Tab 放在同级前景 Box，并保留原有内边距、圆角、遮罩及动效。不要在包含 Tab 的整个弹窗或正文容器上记录供 Tab 使用的 backdrop，否则会触发自身采样保护而跳过采样。

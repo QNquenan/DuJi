@@ -116,7 +116,8 @@ internal fun AddPersonSheet(show: Boolean, backdrop: Backdrop?, onDismiss: () ->
     var linkBirthday by rememberSaveable { mutableStateOf(false) }
     var overlay by rememberSaveable { mutableStateOf<String?>(null) }
     var overlayVisible by rememberSaveable { mutableStateOf(false) }
-    val sheetBackdrop = rememberLayerBackdrop()
+    val sheetPanelBackdrop = rememberLayerBackdrop()
+    val sheetBackdrop = rememberSheetSceneBackdrop(backdrop, sheetPanelBackdrop)
     val genders = listOf(
         stringResource(R.string.person_gender_male),
         stringResource(R.string.person_gender_female),
@@ -130,7 +131,7 @@ internal fun AddPersonSheet(show: Boolean, backdrop: Backdrop?, onDismiss: () ->
         show = show,
         title = stringResource(R.string.add_person),
         backdrop = backdrop,
-        modifier = Modifier.pageBackdrop(sheetBackdrop),
+        modifier = Modifier.pageBackdrop(sheetPanelBackdrop),
         onDismiss = onDismiss,
     ) {
         dayCardGroup("person_basics", listOf(

@@ -93,9 +93,9 @@ internal fun AddDaySheet(
     var overlay by rememberSaveable { mutableIntStateOf(0) }
     var overlayVisible by rememberSaveable { mutableStateOf(false) }
     var emojiPickerSession by rememberSaveable { mutableIntStateOf(0) }
-    val sampleBackground = MiuixTheme.colorScheme.surface
     val themeColor = MiuixTheme.colorScheme.primary.toArgb()
-    val formBackdrop = rememberLayerBackdrop(onDrawUnderlay = { drawRect(sampleBackground) })
+    val formPanelBackdrop = rememberLayerBackdrop()
+    val formBackdrop = rememberSheetSceneBackdrop(backdrop, formPanelBackdrop)
     val reveal = rememberDaySheetReveal(show, cardMotion = true)
     val prepareEmojiPicker = show && !reveal.active
     var wasOpened by remember { mutableStateOf(show) }
@@ -299,7 +299,7 @@ internal fun AddDaySheet(
     GlassBottomSheet(
         show = show,
         backdrop = backdrop,
-        modifier = Modifier.pageBackdrop(formBackdrop),
+        modifier = Modifier.pageBackdrop(formPanelBackdrop),
         title = stringResource(if (initialDraft == null) R.string.add_day else R.string.edit_day),
         allowDismiss = !isSaving,
         onDismissRequest = onDismiss,
