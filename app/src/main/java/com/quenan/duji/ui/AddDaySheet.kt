@@ -45,7 +45,6 @@ import com.quenan.duji.ui.theme.StatusColors
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Alarm
@@ -94,8 +93,8 @@ internal fun AddDaySheet(
     var overlayVisible by rememberSaveable { mutableStateOf(false) }
     var emojiPickerSession by rememberSaveable { mutableIntStateOf(0) }
     val themeColor = MiuixTheme.colorScheme.primary.toArgb()
-    val formPanelBackdrop = rememberLayerBackdrop()
-    val formBackdrop = rememberSheetSceneBackdrop(backdrop, formPanelBackdrop)
+    val formScene = rememberSheetSceneBackdrop(backdrop, show)
+    val formBackdrop = formScene.backdrop
     val reveal = rememberDaySheetReveal(show, cardMotion = true)
     val prepareEmojiPicker = show && !reveal.active
     var wasOpened by remember { mutableStateOf(show) }
@@ -296,71 +295,76 @@ internal fun AddDaySheet(
         DaySheetPreparation(preparationAllowed) { preparedContent(PaddingValues()) }
     }
 
-    GlassBottomSheet(
-        show = show,
-        backdrop = backdrop,
-        modifier = Modifier.pageBackdrop(formPanelBackdrop),
-        title = stringResource(if (initialDraft == null) R.string.add_day else R.string.edit_day),
-        allowDismiss = !isSaving,
-        onDismissRequest = onDismiss,
-        onDismissFinished = onDismissFinished,
-        progressiveBlur = true,
-        scrollOffset = {
-            daySheetScrollOffset(listState, scrollBehavior)
-        },
-        startAction = { DayCloseButton(onDismiss, enabled = !isSaving) },
-        endAction = {
-            DaySheetActionButton(
-                symbol = MiuixIcons.Symbol.Ok,
-                contentDescription = stringResource(if (isSaving) R.string.saving_day else R.string.confirm),
-                enabled = !isSaving && saveState != DaySaveState.SAVED,
-                onClick = {
-                    val interval = customCycle.text.toString().trim().toIntOrNull()
-                    val message = when {
-                        name.text.toString().trim().isEmpty() -> nameRequired
-                        custom && (interval ?: 0) <= 0 -> cycleRequired
-                        !custom && targetDate == null -> dateRequired
-                        else -> null
-                    }
-                    if (message == null) {
-                        val today = DayCalendar.clamp(LocalDate.now())
-                        val preservedDate = initialDraft?.takeIf {
-                            repeatRule == it.repeatRule && lunar == it.isLunar &&
-                                (if (custom) interval == it.customCycleDays else targetDate == it.targetEpochDay)
+    SheetSceneHost(formScene) {
+        GlassBottomSheet(
+            show = show,
+            backdrop = backdrop,
+            renderInRootScaffold = false,
+            title = stringResource(if (initialDraft == null) R.string.add_day else R.string.edit_day),
+            allowDismiss = !isSaving,
+            onDismissRequest = onDismiss,
+            onDismissFinished = {
+                formScene.onDismissFinished()
+                onDismissFinished()
+            },
+            progressiveBlur = true,
+            scrollOffset = {
+                daySheetScrollOffset(listState, scrollBehavior)
+            },
+            startAction = { DayCloseButton(onDismiss, enabled = !isSaving) },
+            endAction = {
+                DaySheetActionButton(
+                    symbol = MiuixIcons.Symbol.Ok,
+                    contentDescription = stringResource(if (isSaving) R.string.saving_day else R.string.confirm),
+                    enabled = !isSaving && saveState != DaySaveState.SAVED,
+                    onClick = {
+                        val interval = customCycle.text.toString().trim().toIntOrNull()
+                        val message = when {
+                            name.text.toString().trim().isEmpty() -> nameRequired
+                            custom && (interval ?: 0) <= 0 -> cycleRequired
+                            !custom && targetDate == null -> dateRequired
+                            else -> null
                         }
-                        val target = preservedDate?.let { LocalDate.ofEpochDay(it.targetEpochDay) } ?: when (repeatRule) {
-                            DayRepeat.CUSTOM -> today.plusDays(requireNotNull(interval).toLong())
-                            DayRepeat.WEEKLY -> today.with(TemporalAdjusters.nextOrSame(
-                                LocalDate.ofEpochDay(requireNotNull(targetDate)).dayOfWeek,
+                        if (message == null) {
+                            val today = DayCalendar.clamp(LocalDate.now())
+                            val preservedDate = initialDraft?.takeIf {
+                                repeatRule == it.repeatRule && lunar == it.isLunar &&
+                                    (if (custom) interval == it.customCycleDays else targetDate == it.targetEpochDay)
+                            }
+                            val target = preservedDate?.let { LocalDate.ofEpochDay(it.targetEpochDay) } ?: when (repeatRule) {
+                                DayRepeat.CUSTOM -> today.plusDays(requireNotNull(interval).toLong())
+                                DayRepeat.WEEKLY -> today.with(TemporalAdjusters.nextOrSame(
+                                    LocalDate.ofEpochDay(requireNotNull(targetDate)).dayOfWeek,
+                                ))
+                                DayRepeat.MONTHLY -> DayCalendar.monthlyAnchor(
+                                    LocalDate.ofEpochDay(requireNotNull(targetDate)).dayOfMonth, today,
+                                )
+                                else -> LocalDate.ofEpochDay(requireNotNull(targetDate))
+                            }
+                            onConfirm(DayDraft(
+                                name = name.text.toString().trim(),
+                                targetEpochDay = target.toEpochDay(),
+                                isLunar = preservedDate?.isLunar ?: (lunar && !weekly && !monthly && !custom),
+                                repeatRule = repeatRule,
+                                customCycleDays = interval.takeIf { custom },
+                                pinned = pinned,
+                                hideYear = monthly || (hideYear && birthday),
+                                emoji = emoji,
+                                includeStartDay = includeStartDay,
+                                reminderLeadDays = when (reminder) { 1 -> 1; 2 -> 7; else -> 0 },
+                                reminderMinutes = reminderMinutes,
+                                preciseTime = preciseTime,
+                                color = eventColor,
+                                nameBackgroundColor = nameBackgroundColor,
                             ))
-                            DayRepeat.MONTHLY -> DayCalendar.monthlyAnchor(
-                                LocalDate.ofEpochDay(requireNotNull(targetDate)).dayOfMonth, today,
-                            )
-                            else -> LocalDate.ofEpochDay(requireNotNull(targetDate))
+                        } else {
+                            context.showToast(message)
                         }
-                        onConfirm(DayDraft(
-                            name = name.text.toString().trim(),
-                            targetEpochDay = target.toEpochDay(),
-                            isLunar = preservedDate?.isLunar ?: (lunar && !weekly && !monthly && !custom),
-                            repeatRule = repeatRule,
-                            customCycleDays = interval.takeIf { custom },
-                            pinned = pinned,
-                            hideYear = monthly || (hideYear && birthday),
-                            emoji = emoji,
-                            includeStartDay = includeStartDay,
-                            reminderLeadDays = when (reminder) { 1 -> 1; 2 -> 7; else -> 0 },
-                            reminderMinutes = reminderMinutes,
-                            preciseTime = preciseTime,
-                            color = eventColor,
-                            nameBackgroundColor = nameBackgroundColor,
-                        ))
-                    } else {
-                        context.showToast(message)
-                    }
-                },
-            )
-        },
-    ) { padding -> preparedContent(padding) }
+                    },
+                )
+            },
+        ) { padding -> preparedContent(padding) }
+    }
 
     val dismissOverlay = { overlayVisible = false }
     val finishOverlay = { overlay = 0 }
