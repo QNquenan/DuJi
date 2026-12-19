@@ -84,6 +84,8 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
     }
     val backdrop = rememberBlurBackdrop()
     var daySearchExpanded by rememberSaveable { mutableStateOf(false) }
+    var peopleSearchExpanded by rememberSaveable { mutableStateOf(false) }
+    var showAddPersonSheet by rememberSaveable { mutableStateOf(false) }
     var addSheetMounted by rememberSaveable { mutableStateOf(false) }
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var creationConfirmed by rememberSaveable { mutableStateOf(false) }
@@ -139,7 +141,7 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
             modifier = Modifier.fillMaxSize(),
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
-                if (!daySearchExpanded) {
+                if (!daySearchExpanded && !peopleSearchExpanded) {
                     Box(
                         modifier = Modifier.fillMaxWidth().trackMainNavigationInput(workState),
                         contentAlignment = Alignment.Center,
@@ -153,17 +155,24 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
                             },
                             backdrop = backdrop,
                             modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp),
-                            trailingAction = if (navigation.selectedPage == MainTab.ThoseDays.ordinal) {
+                            trailingAction = if (navigation.selectedPage == MainTab.ThoseDays.ordinal ||
+                                navigation.selectedPage == MainTab.People.ordinal) {
                                 {
                                     GlassFloatingActionButton(
-                                        onClick = onAddDay,
+                                        onClick = {
+                                            if (navigation.selectedPage == MainTab.People.ordinal) showAddPersonSheet = true
+                                            else onAddDay()
+                                        },
                                         backdrop = backdrop,
                                         size = 54.dp,
                                         fill = MiuixTheme.colorScheme.primary.copy(alpha = 0.85f),
                                     ) {
                                         Icon(
                                             imageVector = MiuixIcons.Symbol.Add.toImageVector(),
-                                            contentDescription = stringResource(R.string.add_day),
+                                            contentDescription = stringResource(
+                                                if (navigation.selectedPage == MainTab.People.ordinal) R.string.add_person
+                                                else R.string.add_day,
+                                            ),
                                             tint = MiuixTheme.colorScheme.onPrimary,
                                             modifier = Modifier.size(28.dp),
                                         )
@@ -175,6 +184,11 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
                 }
             },
         ) { contentPadding ->
+            AddPersonSheet(
+                show = showAddPersonSheet,
+                backdrop = backdrop,
+                onDismiss = { showAddPersonSheet = false },
+            )
             if (addSheetMounted) {
                 AddDaySheet(
                     show = showAddSheet,
@@ -198,7 +212,7 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
                 modifier = Modifier.fillMaxSize().pageBackdrop(backdrop).pagerGestureOverride(
                     pagerState = pagerState,
                     flingBehavior = flingBehavior,
-                    enabled = !daySearchExpanded,
+                    enabled = !daySearchExpanded && !peopleSearchExpanded,
                     onTriggered = workState::prioritizeTransition,
                 ),
                 userScrollEnabled = false,
@@ -220,6 +234,13 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
                         onOpenSettings = onOpenSettings,
                         onOpenDay = onOpenDay,
                         onShowItemMenu = onShowMenu,
+                    )
+                } else if (page == MainTab.People.ordinal) {
+                    PeoplePage(
+                        bottomBarPadding = contentPadding,
+                        searchExpanded = peopleSearchExpanded,
+                        onSearchExpandedChange = { peopleSearchExpanded = it },
+                        onOpenSettings = onOpenSettings,
                     )
                 } else {
                     PageScaffold(

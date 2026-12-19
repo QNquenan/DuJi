@@ -1,0 +1,334 @@
+package com.quenan.duji.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.quenan.duji.R
+import com.quenan.duji.data.day.DayRepeat
+import com.quenan.duji.ui.theme.UiSpacing
+import java.util.UUID
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.SmallTitle
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassBottomSheet
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
+import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+
+private enum class PersonField(val title: Int, val keyboard: KeyboardType = KeyboardType.Text) {
+    Phone(R.string.person_phone, KeyboardType.Phone),
+    Address(R.string.person_address),
+    Appellation(R.string.person_appellation),
+    Website(R.string.person_website, KeyboardType.Uri),
+    Birthday(R.string.person_birthday),
+    Relationship(R.string.person_relationship),
+    Notes(R.string.person_notes),
+    FavoriteFoods(R.string.person_favorite_foods),
+    DietaryRestrictions(R.string.person_dietary_restrictions),
+    Hobbies(R.string.person_hobbies),
+}
+
+private class PersonListEntry(val id: String, val input: TextFieldState)
+
+@Stable
+private class PersonListDraft(initial: List<PersonListEntry> = emptyList()) {
+    val entries = initial.toMutableStateList()
+
+    fun add() {
+        entries.add(PersonListEntry(UUID.randomUUID().toString(), TextFieldState()))
+    }
+}
+
+private val PersonListSaver = listSaver<PersonListDraft, Any>(
+    save = { draft ->
+        draft.entries.flatMap {
+            listOf(it.id, it.input.text.toString(), it.input.selection.start, it.input.selection.end)
+        }
+    },
+    restore = { saved ->
+        PersonListDraft(saved.chunked(4).map {
+            PersonListEntry(it[0] as String, TextFieldState(it[1] as String, TextRange(it[2] as Int, it[3] as Int)))
+        })
+    },
+)
+
+@Composable
+internal fun AddPersonSheet(show: Boolean, backdrop: Backdrop?, onDismiss: () -> Unit) {
+    val name = rememberTextFieldState()
+    var gender by rememberSaveable { mutableIntStateOf(2) }
+    var fields by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val inputs = mapOf(
+        PersonField.Phone to rememberTextFieldState(),
+        PersonField.Address to rememberTextFieldState(),
+        PersonField.Appellation to rememberTextFieldState(),
+        PersonField.Website to rememberTextFieldState(),
+        PersonField.Relationship to rememberTextFieldState(),
+        PersonField.Notes to rememberTextFieldState(),
+    )
+    val lists = mapOf(
+        PersonField.FavoriteFoods to rememberSaveable(saver = PersonListSaver) { PersonListDraft() },
+        PersonField.DietaryRestrictions to rememberSaveable(saver = PersonListSaver) { PersonListDraft() },
+        PersonField.Hobbies to rememberSaveable(saver = PersonListSaver) { PersonListDraft() },
+    )
+    var birthday by rememberSaveable { mutableStateOf<Long?>(null) }
+    var lunar by rememberSaveable { mutableStateOf(false) }
+    var hideYear by rememberSaveable { mutableStateOf(false) }
+    var linkBirthday by rememberSaveable { mutableStateOf(false) }
+    var overlay by rememberSaveable { mutableStateOf<String?>(null) }
+    var overlayVisible by rememberSaveable { mutableStateOf(false) }
+    val sheetBackdrop = rememberLayerBackdrop()
+    val genders = listOf(
+        stringResource(R.string.person_gender_male),
+        stringResource(R.string.person_gender_female),
+        stringResource(R.string.person_gender_unknown),
+    )
+    fun openOverlay(value: String) {
+        overlay = value
+        overlayVisible = true
+    }
+    PersonFormSheet(
+        show = show,
+        title = stringResource(R.string.add_person),
+        backdrop = backdrop,
+        modifier = Modifier.pageBackdrop(sheetBackdrop),
+        onDismiss = onDismiss,
+    ) {
+        dayCardGroup("person_basics", listOf(
+            DayCardItem("name") {
+                DayInputRow(
+                    title = stringResource(R.string.person_name),
+                    state = name,
+                    label = stringResource(R.string.required),
+                    textStyle = MiuixTheme.textStyles.main.copy(
+                        color = MiuixTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.End,
+                    ),
+                )
+            },
+            DayCardItem("gender") {
+                DayDropdownPreference(
+                    title = stringResource(R.string.person_gender),
+                    items = genders,
+                    icons = List(genders.size) { MiuixIcons.Symbol.ContactsBook },
+                    selectedIndex = gender,
+                    onSelectedIndexChange = { gender = it },
+                    backdrop = sheetBackdrop,
+                )
+            },
+        ))
+        fields.forEach { fieldName ->
+            val field = PersonField.valueOf(fieldName)
+            when (field) {
+                PersonField.Birthday -> dayCardGroup("person_birthday", listOf(
+                    DayCardItem("date") {
+                        DayValueRow(
+                            title = stringResource(field.title),
+                            value = dayDateLabel(birthday, lunar, hideYear),
+                            onClick = { openOverlay("birthday") },
+                        )
+                    },
+                    DayCardItem("link") {
+                        SwitchPreference(
+                            title = stringResource(R.string.person_link_birthday),
+                            summary = stringResource(R.string.person_link_birthday_description),
+                            checked = linkBirthday,
+                            onCheckedChange = { linkBirthday = it },
+                        )
+                    },
+                ))
+                PersonField.FavoriteFoods, PersonField.DietaryRestrictions, PersonField.Hobbies -> {
+                    personListField(field, lists.getValue(field))
+                }
+                else -> dayCardGroup("person_${field.name}", listOf(
+                    DayCardItem("input") {
+                        DayInputRow(
+                            title = stringResource(field.title),
+                            state = inputs.getValue(field),
+                            label = stringResource(R.string.person_input_hint),
+                            keyboardOptions = KeyboardOptions(keyboardType = field.keyboard),
+                        )
+                    },
+                ))
+            }
+        }
+        if (fields.size < PersonField.entries.size) {
+            dayCardGroup("person_more", listOf(DayCardItem("add") {
+                BasicComponent(
+                    title = stringResource(R.string.person_add_more),
+                    onClick = { openOverlay("fields") },
+                    endActions = {
+                        PersonAddIcon()
+                    },
+                )
+            }))
+        }
+    }
+    when (overlay) {
+        "fields" -> PersonFormSheet(
+            show = show && overlayVisible,
+            title = stringResource(R.string.person_add_more),
+            backdrop = sheetBackdrop,
+            onDismiss = { overlayVisible = false },
+            onDismissFinished = { overlay = null },
+        ) {
+            dayCardGroup("person_available_fields", PersonField.entries.filter { it.name !in fields }.map { field ->
+                DayCardItem(field.name) {
+                    BasicComponent(
+                        title = stringResource(field.title),
+                        onClick = {
+                            fields = fields + field.name
+                            overlayVisible = false
+                        },
+                    )
+                }
+            })
+        }
+        "birthday" -> DayDatePicker(
+            show = show && overlayVisible,
+            backdrop = sheetBackdrop,
+            initialDate = birthday,
+            initialLunar = lunar,
+            initialHideYear = hideYear,
+            repeatRule = DayRepeat.BIRTHDAY,
+            onDismiss = { overlayVisible = false },
+            onDismissFinished = { overlay = null },
+            onConfirm = { date, isLunar, hidden ->
+                birthday = date
+                lunar = isLunar
+                hideYear = hidden
+            },
+        )
+    }
+}
+
+private fun LazyListScope.personListField(field: PersonField, draft: PersonListDraft) {
+    item(key = "person_list_title/${field.name}", contentType = "person_list_title") {
+        SmallTitle(stringResource(field.title))
+    }
+    dayCardGroup("person_list_${field.name}", buildList {
+        draft.entries.forEachIndexed { index, entry ->
+            add(DayCardItem(entry.id) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        DayInputRow(
+                            title = stringResource(R.string.person_list_item, index + 1),
+                            state = entry.input,
+                            label = stringResource(R.string.person_input_hint),
+                        )
+                    }
+                    IconButton(
+                        onClick = { draft.entries.remove(entry) },
+                        backgroundColor = Color.Transparent,
+                    ) {
+                        Icon(
+                            imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
+                            contentDescription = stringResource(R.string.person_remove_item),
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                            modifier = Modifier.size(28.dp),
+                        )
+                    }
+                }
+            })
+        }
+        add(DayCardItem("add") {
+            BasicComponent(
+                title = stringResource(R.string.person_add_item),
+                onClick = draft::add,
+                endActions = { PersonAddIcon() },
+            )
+        })
+    })
+}
+
+@Composable
+private fun PersonAddIcon() {
+    Icon(
+        imageVector = MiuixIcons.Symbol.Add.toImageVector(),
+        contentDescription = null,
+        tint = MiuixTheme.colorScheme.primary,
+        modifier = Modifier.size(28.dp),
+    )
+}
+
+@Composable
+private fun PersonFormSheet(
+    show: Boolean,
+    title: String,
+    backdrop: Backdrop?,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    onDismissFinished: () -> Unit = {},
+    content: LazyListScope.() -> Unit,
+) {
+    val listState = rememberLazyListState()
+    val scrollBehavior = rememberDaySheetScrollBehavior()
+    val reveal = rememberDaySheetReveal(show)
+    GlassBottomSheet(
+        show = show,
+        title = title,
+        backdrop = backdrop,
+        modifier = modifier,
+        onDismissRequest = onDismiss,
+        onDismissFinished = onDismissFinished,
+        progressiveBlur = true,
+        scrollOffset = { daySheetScrollOffset(listState, scrollBehavior) },
+        startAction = { DayCloseButton(onDismiss) },
+    ) { padding ->
+        CompositionLocalProvider(LocalDaySheetReveal provides reveal) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxWidth()
+                    .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.8f).dp)
+                    .horizontalCutoutPadding()
+                    .scrollEndHaptic()
+                    .overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it })
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                contentPadding = padding,
+            ) {
+                item { Spacer(Modifier.height(UiSpacing.itemGap)) }
+                content()
+                item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }
+            }
+        }
+    }
+}
