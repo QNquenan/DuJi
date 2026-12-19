@@ -165,7 +165,6 @@
     <string name="background_blur_required">需要开启壁纸模糊</string>
     <string name="search_settings">搜索设置</string>
     <string name="personalization">个性化</string>
-    <string name="personalization_summary">明暗切换、主题色、默认首页与返回手势</string>
     <string name="appearance_mode">明暗切换</string>
     <string name="appearance_mode_summary">切换浅色模式与深色模式</string>
     <string name="light_mode">浅色模式</string>

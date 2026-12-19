@@ -187,7 +187,6 @@
     </string-array>
     <string name="search_settings">Search settings</string>
     <string name="personalization">Personalization</string>
-    <string name="personalization_summary">Appearance, theme colors, homepage and back gestures</string>
     <string name="appearance_mode">Appearance</string>
     <string name="appearance_mode_summary">Switch between light and dark mode</string>
     <string name="light_mode">Light</string>

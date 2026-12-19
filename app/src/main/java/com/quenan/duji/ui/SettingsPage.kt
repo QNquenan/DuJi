@@ -57,7 +57,6 @@ internal fun SettingsPage(onBack: () -> Unit, onPersonalization: (Personalizatio
         settingsCard("personalization") {
             ArrowPreference(
                 title = stringResource(R.string.personalization),
-                summary = stringResource(R.string.personalization_summary),
                 onClick = { onPersonalization(null) },
             )
         }
@@ -94,9 +93,9 @@ private fun SettingsSearchResults(
                 ArrowPreference(title = personalization, onClick = { onSelect(null) })
             }
         }
-        matches.forEach { (item, title, summary) ->
+        matches.forEach { (item, title, _) ->
             settingsCard(item.name) {
-                ArrowPreference(title = title, summary = "$personalization · $summary", onClick = { onSelect(item) })
+                ArrowPreference(title = title, summary = personalization, onClick = { onSelect(item) })
             }
         }
         if (matches.isEmpty()) {

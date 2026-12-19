@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,16 +66,13 @@ internal fun PersonalizationPage(
         ThemeMode.DARK -> true
     }
     val backdrop = rememberBlurBackdrop()
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = target?.let { it.ordinal + 1 } ?: 0)
     var showColorPicker by rememberSaveable { mutableStateOf(false) }
     var colorPickerMounted by rememberSaveable { mutableStateOf(false) }
     val homePages = listOf(
         stringResource(R.string.those_days), stringResource(R.string.people),
         stringResource(R.string.check_in), stringResource(R.string.pomodoro),
     )
-    LaunchedEffect(target) {
-        target?.let { listState.scrollToItem(it.ordinal + 1) }
-    }
     PageScaffold(
         title = stringResource(R.string.personalization),
         navigationIcon = { BackNavigationIcon(onBack) },
@@ -129,7 +125,6 @@ internal fun PersonalizationPage(
         settingsCard(PersonalizationItem.FOLLOW_SYSTEM.name) {
             SwitchPreference(
                 title = stringResource(R.string.follow_system),
-                summary = stringResource(R.string.follow_system_summary),
                 checked = settings.themeMode == ThemeMode.SYSTEM,
                 onCheckedChange = { viewModel.setThemeMode(if (it) ThemeMode.SYSTEM else ThemeMode.LIGHT) },
             )
@@ -137,7 +132,6 @@ internal fun PersonalizationPage(
         settingsCard(PersonalizationItem.MONET.name) {
             SwitchPreference(
                 title = stringResource(R.string.monet_color),
-                summary = stringResource(R.string.monet_color_summary),
                 checked = settings.monetEnabled,
                 onCheckedChange = viewModel::setMonetEnabled,
             )
@@ -156,7 +150,6 @@ internal fun PersonalizationPage(
         settingsCard(PersonalizationItem.HOME_PAGE.name) {
             GlassDropdownPreference(
                 title = stringResource(R.string.default_home_page),
-                summary = stringResource(R.string.default_home_page_summary),
                 items = homePages,
                 selectedIndex = settings.defaultHomePage.ordinal,
                 onSelectedIndexChange = { viewModel.setDefaultHomePage(HomePage.entries[it]) },
@@ -166,7 +159,6 @@ internal fun PersonalizationPage(
         settingsCard(PersonalizationItem.PREDICTIVE_BACK.name) {
             SwitchPreference(
                 title = stringResource(R.string.predictive_back),
-                summary = stringResource(R.string.predictive_back_summary),
                 checked = settings.predictiveBackEnabled,
                 onCheckedChange = viewModel::setPredictiveBackEnabled,
             )

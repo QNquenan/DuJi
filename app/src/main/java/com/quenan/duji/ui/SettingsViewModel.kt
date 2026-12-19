@@ -5,16 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.quenan.duji.data.settings.SettingsRepository
 import com.quenan.duji.data.settings.ThemeMode
 import com.quenan.duji.data.settings.HomePage
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 internal class SettingsViewModel(private val repository: SettingsRepository) : ViewModel() {
-    val settings = repository.settings.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5_000),
-        null,
-    )
+    val settings = repository.settingsState
 
     fun setThemeMode(mode: ThemeMode) { viewModelScope.launch { repository.setThemeMode(mode) } }
     fun setMonetEnabled(enabled: Boolean) { viewModelScope.launch { repository.setMonetEnabled(enabled) } }
