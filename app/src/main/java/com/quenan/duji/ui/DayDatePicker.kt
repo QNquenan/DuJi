@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
 import com.quenan.duji.calendar.DayCalendar
@@ -48,10 +49,16 @@ import top.yukonga.miuix.kmp.basic.NumberPicker
 import top.yukonga.miuix.kmp.basic.NumberPickerDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassDialogDefaults
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
+import top.yukonga.miuix.kmp.glass.glassDialogSurface
+import top.yukonga.miuix.kmp.layout.DialogDefaults
+import top.yukonga.miuix.kmp.layout.DialogMotion
+import top.yukonga.miuix.kmp.layout.DialogSurfaceScope
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
@@ -84,7 +91,7 @@ internal fun DayDatePicker(
     val pagerState = rememberPagerState(initialPage = if (initialLunar) 1 else 0) { 2 }
     var confirmedSelection by remember { mutableStateOf<Triple<Long, Boolean, Boolean>?>(null) }
 
-    GlassDialog(
+    DatePickerDialog(
         show = show,
         backdrop = backdrop,
         onDismissRequest = onDismiss,
@@ -92,7 +99,7 @@ internal fun DayDatePicker(
             confirmedSelection?.let { (date, lunar, hidden) -> onConfirm(date, lunar, hidden) }
             onDismissFinished()
         },
-    ) {
+    ) { dialogBackdrop ->
         Column(
             modifier = Modifier.fillMaxWidth()
                 .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.65f).dp)
@@ -136,7 +143,7 @@ internal fun DayDatePicker(
                     tabs = listOf(stringResource(R.string.solar_calendar), stringResource(R.string.lunar_calendar)),
                     selectedIndex = calendarPage,
                     onSelect = { useLunar = it == 1 },
-                    backdrop = backdrop,
+                    backdrop = dialogBackdrop,
                     material = GlassDialogDefaults.material(),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -187,6 +194,41 @@ internal fun DayDatePicker(
                 },
                 enabled = weekly || monthly || (!pagerState.isScrollInProgress && (!useLunar || lunarReady)),
             )
+        }
+    }
+}
+
+@Composable
+private fun DatePickerDialog(
+    show: Boolean,
+    backdrop: Backdrop,
+    onDismissRequest: () -> Unit,
+    onDismissFinished: () -> Unit,
+    content: @Composable (Backdrop) -> Unit,
+) {
+    var surfaceScope by remember { mutableStateOf<DialogSurfaceScope?>(null) }
+    val dialogBackdrop = rememberLayerBackdrop()
+    val panelSurface = glassDialogSurface(backdrop)
+    val insideMargin = DialogDefaults.insideMargin
+    OverlayDialog(
+        show = show,
+        onDismissRequest = onDismissRequest,
+        onDismissFinished = onDismissFinished,
+        insideMargin = DpSize.Zero,
+        dimColor = GlassDialogDefaults.ScrimColor,
+        motion = DialogMotion.Glass,
+        surface = {
+            surfaceScope = this
+            Modifier.squircleClip(cornerRadius)
+        },
+    ) {
+        surfaceScope?.let { scope ->
+            Box {
+                Box(Modifier.matchParentSize().pageBackdrop(dialogBackdrop).then(panelSurface(scope)))
+                Box(Modifier.padding(horizontal = insideMargin.width, vertical = insideMargin.height)) {
+                    content(dialogBackdrop)
+                }
+            }
         }
     }
 }

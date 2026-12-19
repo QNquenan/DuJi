@@ -42,3 +42,5 @@ Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/co
 - **不足一屏的抽屉**：即使 `canScrollBackward = false`，也必须保留向上弹性滚动的位移；首项偏移使用 `(firstVisibleItemScrollOffset - overscrollOffset).coerceAtLeast(0f)`，不能提前返回 0，也不能使用可能残留的累计 `contentOffset`。同一个 lazy item 放多个纵向控件时必须用 `Column` 承载，避免重叠且确保列表测量完整内容高度。
 
 - **抽屉内的下拉菜单采样**：在 `GlassBottomSheet.modifier` 上为完整面板挂独立的 `layerBackdrop`，下拉菜单使用这个 backdrop，包含抽屉表面、正文和顶栏；菜单通过 Scaffold 的弹出层展示在采样面板之外。不能直接沿用抽屉背后编辑页面的 backdrop，否则菜单与抽屉会变成同级采样；也不能把弹出菜单本身包含进采样层。
+
+- **二级弹窗内部玻璃控件的采样**：每层控件采样它实际所在表面的背景。一级抽屉供二级弹窗采样；二级弹窗中的 Tab 等玻璃控件应采样二级弹窗自身的表面，不能继续复用一级抽屉的 backdrop。`GlassDialog` 未暴露独立表面采样插槽时，可用 Miuix `OverlayDialog` + `glassDialogSurface` 组合：把弹窗玻璃表面放在独立背景 Box 上记录 `layerBackdrop`，正文和 Tab 放在同级前景 Box，并保留原有内边距、圆角、遮罩及动效。不要在包含 Tab 的整个弹窗或正文容器上记录供 Tab 使用的 backdrop，否则会触发自身采样保护而跳过采样。
