@@ -1,8 +1,5 @@
 package com.quenan.duji.ui
 
-import android.app.Activity
-import android.content.ContextWrapper
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +39,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -53,7 +48,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toIntSize
-import androidx.core.view.WindowCompat
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
@@ -142,7 +136,7 @@ internal fun DayAppearanceEditor(
     LaunchedEffect(saveState, draft) {
         if (saveState == DaySaveState.SAVED && draft != null) draft.exiting = true
     }
-    BackHandler(draft != null) {
+    PageBackHandler(draft != null) {
         if (!controlsBusy) {
             if (sheet != 0) sheetVisible = false else draft?.exiting = true
         }
@@ -185,7 +179,6 @@ internal fun DayAppearanceEditor(
             }
         }
         if (draft != null) {
-            AppearanceSystemBars()
             Box(Modifier.fillMaxSize().pointerInput(draft, busy, sheet) {
                 if (!busy && sheet == 0) editDayWallpaper(draft, motion::previewScale)
             })
@@ -289,24 +282,6 @@ private fun AppearanceTool(symbol: VariableSymbol, description: String,
         GlassIconButton(onClick = { if (enabled) { haptics.performHapticFeedback(HapticFeedbackType.VirtualKey); onClick() } },
             size = UiSpacing.appearanceButton, fill = color, stroke = null, shadow = null, inheritTopBarMaterial = false) {
             Icon(rememberSymbolPainter(symbol), description, tint = StatusColors.appearanceContent, modifier = Modifier.size(iconSize))
-        }
-    }
-}
-
-@Composable
-private fun AppearanceSystemBars() {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        val activity = generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
-            .filterIsInstance<Activity>().firstOrNull()
-        val controller = activity?.let { WindowCompat.getInsetsController(it.window, view) }
-        val lightStatus = controller?.isAppearanceLightStatusBars
-        val lightNavigation = controller?.isAppearanceLightNavigationBars
-        controller?.isAppearanceLightStatusBars = false
-        controller?.isAppearanceLightNavigationBars = false
-        onDispose {
-            if (lightStatus != null) controller.isAppearanceLightStatusBars = lightStatus
-            if (lightNavigation != null) controller.isAppearanceLightNavigationBars = lightNavigation
         }
     }
 }

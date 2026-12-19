@@ -1,6 +1,5 @@
 package com.quenan.duji.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
@@ -35,7 +34,7 @@ internal fun BoxScope.DayItemActionOverlays(
     var show by remember(event?.id, state.action) { mutableStateOf(event != null) }
     val completed = state.saveState == DaySaveState.SAVED || state.deleteState == DayDeleteState.DELETED
     val busy = state.busy || completed
-    BackHandler(enabled = busy) {}
+    PageBackHandler(enabled = busy) {}
     val context = LocalContext.current
     val saved = stringResource(R.string.event_updated)
     val deleted = stringResource(R.string.event_deleted)

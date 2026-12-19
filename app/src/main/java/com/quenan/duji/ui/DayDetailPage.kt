@@ -1,6 +1,5 @@
 package com.quenan.duji.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,7 +46,7 @@ internal fun DayDetailPage(
     val background by viewModel.background.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.CREATED)
     val busy = saveState == DaySaveState.SAVING || deleteState == DayDeleteState.DELETING ||
         deleteState == DayDeleteState.DELETED
-    BackHandler(enabled = busy) {}
+    PageBackHandler(enabled = busy) {}
     val anchor = rememberGlassPopupAnchor()
     val context = LocalContext.current
     var menuExpanded by remember { mutableStateOf(false) }
@@ -67,7 +67,7 @@ internal fun DayDetailPage(
     val controlColor = effectiveEvent?.let {
         rememberDayControlsColor(wallpaper, appearance?.brightness ?: it.backgroundBrightness, it.appearance)
     }
-    if (appearance == null) DayDetailSystemBars(controlColor)
+    DayDetailSystemBars(if (appearance != null) Color.White else controlColor)
     val saved = stringResource(R.string.event_updated)
     val deleteFailed = stringResource(R.string.day_delete_failed)
     LaunchedEffect(saveState) {

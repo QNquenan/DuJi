@@ -11,10 +11,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.activity.compose.LocalActivity
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.quenan.duji.data.settings.SettingsRepository
 import com.quenan.duji.data.settings.ThemeMode
 import com.quenan.duji.data.settings.AppSettings
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -22,11 +18,10 @@ import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 
 internal val LocalAppSettings = compositionLocalOf { AppSettings() }
+internal val LocalSystemBarAppearance = compositionLocalOf<(Boolean?) -> Unit> { {} }
 
 @Composable
-internal fun DujiTheme(repository: SettingsRepository, content: @Composable () -> Unit) {
-    val factory = remember(repository) { viewModelFactory { initializer { SettingsViewModel(repository) } } }
-    val viewModel: SettingsViewModel = viewModel(factory = factory)
+internal fun DujiTheme(viewModel: SettingsViewModel, systemBarAppearance: Boolean?, content: @Composable () -> Unit) {
     val loadedSettings by viewModel.settings.collectAsStateWithLifecycle()
     val settings = loadedSettings ?: return
     val dark = when (settings.themeMode) {
@@ -47,11 +42,12 @@ internal fun DujiTheme(repository: SettingsRepository, content: @Composable () -
         )
     }
     val activity = LocalActivity.current
+    val lightSystemBars = systemBarAppearance ?: !dark
     SideEffect {
         activity?.let {
             WindowInsetsControllerCompat(it.window, it.window.decorView).apply {
-                isAppearanceLightStatusBars = !dark
-                isAppearanceLightNavigationBars = !dark
+                isAppearanceLightStatusBars = lightSystemBars
+                isAppearanceLightNavigationBars = lightSystemBars
             }
         }
     }

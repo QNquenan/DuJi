@@ -13,16 +13,10 @@ import com.quenan.duji.data.day.DaySort
 import com.quenan.duji.data.day.DaySortDirection
 import com.quenan.duji.data.day.DaySortField
 import java.io.IOException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
 
@@ -42,9 +36,8 @@ internal data class AppSettings(
 
 internal class SettingsRepository(context: Context) {
     private val store: DataStore<Preferences> = context.applicationContext.settingsDataStore
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    val settingsState = store.data.catch { error ->
+    val settings: Flow<AppSettings> = store.data.catch { error ->
         if (error is IOException) emit(emptyPreferences()) else throw error
     }.map { preferences ->
         AppSettings(
@@ -64,9 +57,7 @@ internal class SettingsRepository(context: Context) {
                 ?: HomePage.THOSE_DAYS,
             predictiveBackEnabled = preferences[PredictiveBackEnabledKey] ?: true,
         )
-    }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, null)
-
-    val settings: Flow<AppSettings> = settingsState.filterNotNull()
+    }.distinctUntilChanged()
 
     suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { it[ThemeModeKey] = mode.name }

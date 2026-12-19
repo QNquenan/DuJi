@@ -1,6 +1,5 @@
 package com.quenan.duji.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -119,7 +118,7 @@ internal fun DayItemMenuHost(
         }
     }
     val dismiss: () -> Unit = { show = false }
-    BackHandler(enabled = target != null, onBack = dismiss)
+    PageBackHandler(enabled = target != null, onBack = dismiss)
     BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { hostOrigin = it.positionInWindow() }) {
         Box(
             Modifier.fillMaxSize().graphicsLayer {

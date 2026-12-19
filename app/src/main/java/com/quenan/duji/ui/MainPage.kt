@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -49,6 +50,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.Timer
 import top.yukonga.miuix.kmp.icon.symbol.Years
+import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -76,8 +78,9 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
     val pagerState = rememberPagerState(initialPage = initialPage) { tabs.size }
     val scope = rememberCoroutineScope()
     val navigation = remember(pagerState, scope) { MainPagerNavigation(pagerState, scope) }
+    val transition by rememberUpdatedState(LocalNavTransitionScope.current)
     val workState = rememberMainPageWorkState(navigation) {
-        navigation.isNavigating || pagerState.isScrollInProgress
+        navigation.isNavigating || pagerState.isScrollInProgress || transition.isRunning || transition.relativeDepth != 0f
     }
     val backdrop = rememberBlurBackdrop()
     var daySearchExpanded by rememberSaveable { mutableStateOf(false) }

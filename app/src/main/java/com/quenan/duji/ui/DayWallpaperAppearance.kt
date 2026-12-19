@@ -1,7 +1,5 @@
 package com.quenan.duji.ui
 
-import android.app.Activity
-import android.content.ContextWrapper
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -11,8 +9,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 import com.quenan.duji.data.day.DayAppearanceEffects
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -53,20 +49,9 @@ internal fun rememberDayControlsColor(bitmap: Bitmap?, brightness: Float, effect
 
 @Composable
 internal fun DayDetailSystemBars(color: Color?) {
-    val view = LocalView.current
-    DisposableEffect(view, color) {
-        val activity = generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
-            .filterIsInstance<Activity>().firstOrNull()
-        val controller = activity?.let { WindowCompat.getInsetsController(it.window, view) }
-        val status = controller?.isAppearanceLightStatusBars
-        val navigation = controller?.isAppearanceLightNavigationBars
-        if (color != null) {
-            controller?.isAppearanceLightStatusBars = color == Color.Black
-            controller?.isAppearanceLightNavigationBars = color == Color.Black
-        }
-        onDispose {
-            if (status != null) controller.isAppearanceLightStatusBars = status
-            if (navigation != null) controller.isAppearanceLightNavigationBars = navigation
-        }
+    val appearance = LocalSystemBarAppearance.current
+    DisposableEffect(appearance, color) {
+        appearance(color?.let { it == Color.Black })
+        onDispose { appearance(null) }
     }
 }
