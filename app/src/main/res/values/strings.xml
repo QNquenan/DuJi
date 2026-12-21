@@ -9,6 +9,7 @@
     <string name="days_view_calendar">Block calendar view</string>
     <string name="sort_ascending">Ascending</string>
     <string name="sort_descending">Descending</string>
+    <string name="sort_order">Sort order</string>
     <string name="sort_by">Sort by</string>
     <string name="sort_by_name">Name</string>
     <string name="sort_by_date">Date</string>
@@ -18,8 +19,6 @@
     <string name="add_person">Add person</string>
     <string name="search_people">Search people</string>
     <string name="sort_people">Sort people</string>
-    <string name="people_sort_ascending_hint">Name initial A–Z</string>
-    <string name="people_sort_descending_hint">Name initial Z–A</string>
     <string name="people_search_empty">No matching profiles</string>
     <string name="people_search_empty_description">Try another name.</string>
     <string name="person_name">Name</string>

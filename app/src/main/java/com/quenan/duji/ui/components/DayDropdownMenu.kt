@@ -38,7 +38,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class DayMenuItem(
     val text: String,
-    val icon: VariableSymbol,
+    val icon: VariableSymbol? = null,
     val selected: Boolean = false,
     val onClick: () -> Unit = {},
     val summary: String? = null,
@@ -130,8 +130,6 @@ internal fun BoxScope.DayDropdownMenu(
             materialAnchor = anchor, sizing = sizing,
             onDismissFinished = { submenuPath = null },
         ) {
-            DayMenuRow(parent, arrowRotation = { arrow.value }, onClick = { submenuShown = false })
-            DayMenuDivider()
             parent.children.forEach { item ->
                 DayMenuRow(item, onClick = {
                     item.onClick()
@@ -151,7 +149,7 @@ private fun DayMenuRow(
     onClick: () -> Unit,
 ) {
     GlassPopupItem(
-        text = item.text, icon = remember(item.icon) { item.icon.toImageVector() },
+        text = item.text, icon = remember(item.icon) { item.icon?.toImageVector() },
         summary = item.summary, selected = item.selected,
         showArrow = item.children.isNotEmpty(), arrowRotation = arrowRotation, modifier = modifier,
         contentColor = if (item.destructive) StatusColors.danger() else MiuixTheme.colorScheme.onSurfaceContainer,

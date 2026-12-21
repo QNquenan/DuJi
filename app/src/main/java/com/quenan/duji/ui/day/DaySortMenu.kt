@@ -18,10 +18,7 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Date
 import top.yukonga.miuix.kmp.icon.symbol.Filter
-import top.yukonga.miuix.kmp.icon.symbol.Rename
-import top.yukonga.miuix.kmp.icon.symbol.Sort2
 import top.yukonga.miuix.kmp.icon.symbol.Sort1
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -53,43 +50,41 @@ internal fun BoxScope.DaySortMenu(
 ) {
     val ascending = stringResource(R.string.sort_ascending)
     val descending = stringResource(R.string.sort_descending)
+    val sortOrder = stringResource(R.string.sort_order)
     val sortBy = stringResource(R.string.sort_by)
     val name = stringResource(R.string.sort_by_name)
     val date = stringResource(R.string.sort_by_date)
-    val entries = remember(sort, ascending, descending, sortBy, name, date, onFieldChange, onDirectionChange) {
+    val entries = remember(sort, ascending, descending, sortOrder, sortBy, name, date, onFieldChange, onDirectionChange) {
         listOf(
             DayMenuGroup(
                 items = listOf(
                     DayMenuItem(
-                        text = ascending,
+                        text = sortOrder,
                         icon = MiuixIcons.Symbol.Sort1,
-                        selected = sort.direction == DaySortDirection.ASCENDING,
-                        onClick = { onDirectionChange(DaySortDirection.ASCENDING) },
+                        children = listOf(
+                            DayMenuItem(
+                                text = ascending,
+                                selected = sort.direction == DaySortDirection.ASCENDING,
+                                onClick = { onDirectionChange(DaySortDirection.ASCENDING) },
+                            ),
+                            DayMenuItem(
+                                text = descending,
+                                selected = sort.direction == DaySortDirection.DESCENDING,
+                                onClick = { onDirectionChange(DaySortDirection.DESCENDING) },
+                            ),
+                        ),
                     ),
-                    DayMenuItem(
-                        text = descending,
-                        icon = MiuixIcons.Symbol.Sort2,
-                        selected = sort.direction == DaySortDirection.DESCENDING,
-                        onClick = { onDirectionChange(DaySortDirection.DESCENDING) },
-                    ),
-                ),
-            ),
-            DayMenuGroup(
-                items = listOf(
                     DayMenuItem(
                         text = sortBy,
                         icon = MiuixIcons.Symbol.Filter,
-                        summary = if (sort.field == DaySortField.NAME) name else date,
                         children = listOf(
                             DayMenuItem(
                                 text = name,
-                                icon = MiuixIcons.Symbol.Rename,
                                 selected = sort.field == DaySortField.NAME,
                                 onClick = { onFieldChange(DaySortField.NAME) },
                             ),
                             DayMenuItem(
                                 text = date,
-                                icon = MiuixIcons.Symbol.Date,
                                 selected = sort.field == DaySortField.DATE,
                                 onClick = { onFieldChange(DaySortField.DATE) },
                             ),

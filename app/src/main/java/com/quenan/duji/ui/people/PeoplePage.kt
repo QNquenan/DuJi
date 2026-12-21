@@ -70,7 +70,6 @@ import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.Sort1
-import top.yukonga.miuix.kmp.icon.symbol.Sort2
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -150,18 +149,20 @@ internal fun PeoplePage(
                     },
                     entries = listOf(DayMenuGroup(listOf(
                         DayMenuItem(
-                            text = stringResource(R.string.sort_ascending),
+                            text = stringResource(R.string.sort_order),
                             icon = MiuixIcons.Symbol.Sort1,
-                            summary = stringResource(R.string.people_sort_ascending_hint),
-                            selected = ascending,
-                            onClick = { ascending = true },
-                        ),
-                        DayMenuItem(
-                            text = stringResource(R.string.sort_descending),
-                            icon = MiuixIcons.Symbol.Sort2,
-                            summary = stringResource(R.string.people_sort_descending_hint),
-                            selected = !ascending,
-                            onClick = { ascending = false },
+                            children = listOf(
+                                DayMenuItem(
+                                    text = stringResource(R.string.sort_ascending),
+                                    selected = ascending,
+                                    onClick = { ascending = true },
+                                ),
+                                DayMenuItem(
+                                    text = stringResource(R.string.sort_descending),
+                                    selected = !ascending,
+                                    onClick = { ascending = false },
+                                ),
+                            ),
                         ),
                     ))),
                 )

@@ -9,6 +9,7 @@
     <string name="days_view_calendar">块日历视图</string>
     <string name="sort_ascending">正序</string>
     <string name="sort_descending">倒序</string>
+    <string name="sort_order">排序顺序</string>
     <string name="sort_by">排序依据</string>
     <string name="sort_by_name">名字</string>
     <string name="sort_by_date">日期</string>
@@ -18,8 +19,6 @@
     <string name="add_person">添加人物</string>
     <string name="search_people">搜索人物</string>
     <string name="sort_people">排序人物</string>
-    <string name="people_sort_ascending_hint">姓名首字母 A–Z</string>
-    <string name="people_sort_descending_hint">姓名首字母 Z–A</string>
     <string name="people_search_empty">没有找到匹配的人物</string>
     <string name="people_search_empty_description">试试其他姓名。</string>
     <string name="person_name">姓名</string>
