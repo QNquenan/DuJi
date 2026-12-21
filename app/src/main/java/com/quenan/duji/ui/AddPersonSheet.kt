@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
@@ -37,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayRepeat
+import com.quenan.duji.data.people.PersonDraft
 import com.quenan.duji.ui.theme.UiSpacing
 import java.util.UUID
 import top.yukonga.miuix.kmp.basic.BasicComponent
@@ -49,6 +52,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -93,7 +97,14 @@ private val PersonListSaver = listSaver<PersonListDraft, Any>(
 )
 
 @Composable
-internal fun AddPersonSheet(show: Boolean, backdrop: Backdrop?, onDismiss: () -> Unit) {
+internal fun AddPersonSheet(
+    show: Boolean,
+    backdrop: Backdrop?,
+    saveState: PersonSaveState,
+    onDismiss: () -> Unit,
+    onConfirm: (PersonDraft) -> Unit,
+    onDismissFinished: () -> Unit,
+) {
     val name = rememberTextFieldState()
     var gender by rememberSaveable { mutableIntStateOf(2) }
     var fields by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -119,6 +130,12 @@ internal fun AddPersonSheet(show: Boolean, backdrop: Backdrop?, onDismiss: () ->
     val sheetScene = rememberSheetSceneBackdrop(backdrop, show)
     val sheetBackdrop = sheetScene.backdrop
     val listState = rememberLazyListState()
+    val context = LocalContext.current
+    val nameRequired = stringResource(R.string.person_name_required)
+    val saveFailed = stringResource(R.string.person_save_failed)
+    LaunchedEffect(saveState, show) {
+        if (show && saveState == PersonSaveState.ERROR) context.showToast(saveFailed)
+    }
     val genders = listOf(
         stringResource(R.string.person_gender_male),
         stringResource(R.string.person_gender_female),
@@ -136,7 +153,40 @@ internal fun AddPersonSheet(show: Boolean, backdrop: Backdrop?, onDismiss: () ->
             listState = listState,
             renderInRootScaffold = false,
             onDismiss = onDismiss,
-            onDismissFinished = sheetScene::onDismissFinished,
+            onDismissFinished = {
+                sheetScene.onDismissFinished()
+                onDismissFinished()
+            },
+            endAction = {
+                DaySheetActionButton(
+                    symbol = MiuixIcons.Symbol.Ok,
+                    contentDescription = stringResource(if (saveState == PersonSaveState.SAVING) R.string.saving_person else R.string.confirm),
+                    enabled = saveState != PersonSaveState.SAVING && saveState != PersonSaveState.SAVED,
+                    onClick = {
+                        val trimmedName = name.text.toString().trim()
+                        if (trimmedName.isEmpty()) {
+                            context.showToast(nameRequired)
+                        } else {
+                            onConfirm(PersonDraft(
+                                name = trimmedName,
+                                gender = gender,
+                                phone = inputs.getValue(PersonField.Phone).text.toString(),
+                                address = inputs.getValue(PersonField.Address).text.toString(),
+                                appellation = inputs.getValue(PersonField.Appellation).text.toString(),
+                                website = inputs.getValue(PersonField.Website).text.toString(),
+                                birthdayEpochDay = birthday,
+                                birthdayLunar = lunar,
+                                birthdayHideYear = hideYear,
+                                relationship = inputs.getValue(PersonField.Relationship).text.toString(),
+                                notes = inputs.getValue(PersonField.Notes).text.toString(),
+                                favoriteFoods = lists.getValue(PersonField.FavoriteFoods).entries.map { it.input.text.toString() },
+                                dietaryRestrictions = lists.getValue(PersonField.DietaryRestrictions).entries.map { it.input.text.toString() },
+                                hobbies = lists.getValue(PersonField.Hobbies).entries.map { it.input.text.toString() },
+                            ))
+                        }
+                    },
+                )
+            },
         ) {
             dayCardGroup("person_basics", listOf(
                 DayCardItem("name") {
@@ -305,6 +355,7 @@ private fun PersonFormSheet(
     listState: LazyListState = rememberLazyListState(),
     renderInRootScaffold: Boolean = true,
     onDismissFinished: () -> Unit = {},
+    endAction: @Composable (() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val scrollBehavior = rememberDaySheetScrollBehavior()
@@ -319,6 +370,7 @@ private fun PersonFormSheet(
         progressiveBlur = true,
         scrollOffset = { daySheetScrollOffset(listState, scrollBehavior) },
         startAction = { DayCloseButton(onDismiss) },
+        endAction = endAction,
     ) { padding ->
         CompositionLocalProvider(LocalDaySheetReveal provides reveal) {
             LazyColumn(

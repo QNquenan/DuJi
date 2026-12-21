@@ -11,9 +11,11 @@ import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.quenan.duji.data.day.DayDao
 import com.quenan.duji.data.day.DayEvent
+import com.quenan.duji.data.people.Person
+import com.quenan.duji.data.people.PersonDao
 
 @Database(
-    entities = [DayEvent::class], version = 12, exportSchema = true,
+    entities = [DayEvent::class, Person::class], version = 13, exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 5, to = 6), AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9, spec = DujiDatabase.RemoveCardOpacity::class),
@@ -24,6 +26,7 @@ import com.quenan.duji.data.day.DayEvent
 )
 internal abstract class DujiDatabase : RoomDatabase() {
     abstract fun dayDao(): DayDao
+    abstract fun personDao(): PersonDao
 
     @DeleteColumn(tableName = "day_events", columnName = "appearance_opacity")
     class RemoveCardOpacity : AutoMigrationSpec
@@ -114,9 +117,36 @@ internal abstract class DujiDatabase : RoomDatabase() {
             }
         }
 
+        private val migration12To13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `people` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `gender` INTEGER NOT NULL,
+                        `phone` TEXT NOT NULL,
+                        `address` TEXT NOT NULL,
+                        `appellation` TEXT NOT NULL,
+                        `website` TEXT NOT NULL,
+                        `birthdayEpochDay` INTEGER,
+                        `birthdayLunar` INTEGER NOT NULL,
+                        `birthdayHideYear` INTEGER NOT NULL,
+                        `relationship` TEXT NOT NULL,
+                        `notes` TEXT NOT NULL,
+                        `favoriteFoods` TEXT NOT NULL,
+                        `dietaryRestrictions` TEXT NOT NULL,
+                        `hobbies` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_people_name` ON `people` (`name`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_people_createdAt` ON `people` (`createdAt`)")
+            }
+        }
+
         fun create(context: Context): DujiDatabase =
             Room.databaseBuilder(context.applicationContext, DujiDatabase::class.java, "duji.db")
-                .addMigrations(migration1To2, migration2To3, migration3To4, migration4To5, migration6To7)
+                .addMigrations(migration1To2, migration2To3, migration3To4, migration4To5, migration6To7, migration12To13)
                 .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
                 .build()
     }

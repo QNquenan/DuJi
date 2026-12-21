@@ -45,11 +45,18 @@ internal fun DujiApp(container: AppContainer) {
                     }
                 }
                 val dayViewModel: DayViewModel = viewModel(factory = factory)
+                val peopleFactory = remember(container) {
+                    viewModelFactory {
+                        initializer { PeopleViewModel(container.people, container.days) }
+                    }
+                }
+                val peopleViewModel: PeopleViewModel = viewModel(factory = peopleFactory)
                 NavigationPage {
                     MainPage(
                         onOpenSettings = { push(route, AppRoute.Settings) },
                         viewModel = dayViewModel,
                         onOpenDay = { id -> push(route, AppRoute.DayDetail(id)) },
+                        peopleViewModel = peopleViewModel,
                     )
                 }
             }

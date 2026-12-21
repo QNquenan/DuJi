@@ -41,6 +41,9 @@
     <string name="person_link_birthday">Link to Those Days</string>
     <string name="person_link_birthday_description">Automatically create a birthday entry when enabled</string>
     <string name="person_input_hint">Enter here</string>
+    <string name="person_name_required">Enter a name</string>
+    <string name="saving_person">Saving…</string>
+    <string name="person_save_failed">Could not save this profile. Your input is still here. Please retry.</string>
     <string name="person_add_item">Add an item</string>
     <string name="person_remove_item">Remove item</string>
     <string name="person_list_item">Item %1$d</string>

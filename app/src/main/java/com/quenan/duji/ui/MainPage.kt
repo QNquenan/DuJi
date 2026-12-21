@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,7 +68,12 @@ private enum class MainTab(val title: Int, val emptyMessage: Int, val emptyDescr
 }
 
 @Composable
-internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpenDay: (Long) -> Unit) {
+internal fun MainPage(
+    onOpenSettings: () -> Unit,
+    viewModel: DayViewModel,
+    onOpenDay: (Long) -> Unit,
+    peopleViewModel: PeopleViewModel,
+) {
     val tabs = MainTab.entries
     val initialPage = when (LocalAppSettings.current.defaultHomePage) {
         HomePage.THOSE_DAYS -> MainTab.ThoseDays.ordinal
@@ -86,6 +92,8 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
     var daySearchExpanded by rememberSaveable { mutableStateOf(false) }
     var peopleSearchExpanded by rememberSaveable { mutableStateOf(false) }
     var showAddPersonSheet by rememberSaveable { mutableStateOf(false) }
+    var personSheetGeneration by rememberSaveable { mutableIntStateOf(0) }
+    var personSaveState by rememberSaveable { mutableStateOf(PersonSaveState.IDLE) }
     var addSheetMounted by rememberSaveable { mutableStateOf(false) }
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var creationConfirmed by rememberSaveable { mutableStateOf(false) }
@@ -160,7 +168,11 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
                                 {
                                     GlassFloatingActionButton(
                                         onClick = {
-                                            if (navigation.selectedPage == MainTab.People.ordinal) showAddPersonSheet = true
+                                            if (navigation.selectedPage == MainTab.People.ordinal) {
+                                                personSaveState = PersonSaveState.IDLE
+                                                personSheetGeneration++
+                                                showAddPersonSheet = true
+                                            }
                                             else onAddDay()
                                         },
                                         backdrop = backdrop,
@@ -184,11 +196,23 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
                 }
             },
         ) { contentPadding ->
-            AddPersonSheet(
-                show = showAddPersonSheet,
-                backdrop = backdrop,
-                onDismiss = { showAddPersonSheet = false },
-            )
+            key(personSheetGeneration) {
+                AddPersonSheet(
+                    show = showAddPersonSheet,
+                    backdrop = backdrop,
+                    saveState = personSaveState,
+                    onDismiss = { if (personSaveState != PersonSaveState.SAVING) showAddPersonSheet = false },
+                    onConfirm = { draft ->
+                        peopleViewModel.create(draft) { state ->
+                            personSaveState = state
+                            if (state == PersonSaveState.SAVED) showAddPersonSheet = false
+                        }
+                    },
+                    onDismissFinished = {
+                        if (!showAddPersonSheet) personSaveState = PersonSaveState.IDLE
+                    },
+                )
+            }
             if (addSheetMounted) {
                 AddDaySheet(
                     show = showAddSheet,
@@ -241,6 +265,7 @@ internal fun MainPage(onOpenSettings: () -> Unit, viewModel: DayViewModel, onOpe
                         searchExpanded = peopleSearchExpanded,
                         onSearchExpandedChange = { peopleSearchExpanded = it },
                         onOpenSettings = onOpenSettings,
+                        viewModel = peopleViewModel,
                     )
                 } else {
                     PageScaffold(
