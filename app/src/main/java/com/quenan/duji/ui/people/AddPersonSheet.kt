@@ -104,27 +104,28 @@ internal fun AddPersonSheet(
     onDismiss: () -> Unit,
     onConfirm: (PersonDraft) -> Unit,
     onDismissFinished: () -> Unit,
+    initialDraft: PersonDraft? = null,
 ) {
-    val name = rememberTextFieldState()
-    var gender by rememberSaveable { mutableIntStateOf(2) }
-    var fields by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val name = rememberTextFieldState(initialDraft?.name.orEmpty())
+    var gender by rememberSaveable { mutableIntStateOf(initialDraft?.gender ?: 2) }
+    var fields by rememberSaveable { mutableStateOf(initialPersonFields(initialDraft)) }
     val inputs = mapOf(
-        PersonField.Phone to rememberTextFieldState(),
-        PersonField.Address to rememberTextFieldState(),
-        PersonField.Appellation to rememberTextFieldState(),
-        PersonField.Website to rememberTextFieldState(),
-        PersonField.Relationship to rememberTextFieldState(),
-        PersonField.Notes to rememberTextFieldState(),
+        PersonField.Phone to rememberTextFieldState(initialDraft?.phone.orEmpty()),
+        PersonField.Address to rememberTextFieldState(initialDraft?.address.orEmpty()),
+        PersonField.Appellation to rememberTextFieldState(initialDraft?.appellation.orEmpty()),
+        PersonField.Website to rememberTextFieldState(initialDraft?.website.orEmpty()),
+        PersonField.Relationship to rememberTextFieldState(initialDraft?.relationship.orEmpty()),
+        PersonField.Notes to rememberTextFieldState(initialDraft?.notes.orEmpty()),
     )
     val lists = mapOf(
-        PersonField.FavoriteFoods to rememberSaveable(saver = PersonListSaver) { PersonListDraft() },
-        PersonField.DietaryRestrictions to rememberSaveable(saver = PersonListSaver) { PersonListDraft() },
-        PersonField.Hobbies to rememberSaveable(saver = PersonListSaver) { PersonListDraft() },
+        PersonField.FavoriteFoods to rememberSaveable(saver = PersonListSaver) { personListDraft(initialDraft?.favoriteFoods) },
+        PersonField.DietaryRestrictions to rememberSaveable(saver = PersonListSaver) { personListDraft(initialDraft?.dietaryRestrictions) },
+        PersonField.Hobbies to rememberSaveable(saver = PersonListSaver) { personListDraft(initialDraft?.hobbies) },
     )
-    var birthday by rememberSaveable { mutableStateOf<Long?>(null) }
-    var lunar by rememberSaveable { mutableStateOf(false) }
-    var hideYear by rememberSaveable { mutableStateOf(false) }
-    var linkBirthday by rememberSaveable { mutableStateOf(false) }
+    var birthday by rememberSaveable { mutableStateOf(initialDraft?.birthdayEpochDay) }
+    var lunar by rememberSaveable { mutableStateOf(initialDraft?.birthdayLunar ?: false) }
+    var hideYear by rememberSaveable { mutableStateOf(initialDraft?.birthdayHideYear ?: false) }
+    var linkBirthday by rememberSaveable { mutableStateOf(initialDraft?.linkBirthday ?: false) }
     var overlay by rememberSaveable { mutableStateOf<String?>(null) }
     var overlayVisible by rememberSaveable { mutableStateOf(false) }
     val sheetScene = rememberSheetSceneBackdrop(backdrop, show)
@@ -148,7 +149,7 @@ internal fun AddPersonSheet(
     SheetSceneHost(sheetScene) {
         PersonFormSheet(
             show = show,
-            title = stringResource(R.string.add_person),
+            title = stringResource(if (initialDraft == null) R.string.add_person else R.string.edit_person),
             backdrop = backdrop,
             listState = listState,
             renderInRootScaffold = false,
@@ -161,7 +162,7 @@ internal fun AddPersonSheet(
                 DaySheetActionButton(
                     symbol = MiuixIcons.Symbol.Ok,
                     contentDescription = stringResource(if (saveState == PersonSaveState.SAVING) R.string.saving_person else R.string.confirm),
-                    enabled = saveState != PersonSaveState.SAVING && saveState != PersonSaveState.SAVED,
+                    enabled = show && saveState != PersonSaveState.SAVING && saveState != PersonSaveState.SAVED,
                     onClick = {
                         val trimmedName = name.text.toString().trim()
                         if (trimmedName.isEmpty()) {
@@ -297,6 +298,26 @@ internal fun AddPersonSheet(
         )
     }
 }
+
+private fun initialPersonFields(draft: PersonDraft?): List<String> {
+    if (draft == null) return emptyList()
+    return buildList {
+        if (draft.phone.isNotEmpty()) add(PersonField.Phone.name)
+        if (draft.address.isNotEmpty()) add(PersonField.Address.name)
+        if (draft.appellation.isNotEmpty()) add(PersonField.Appellation.name)
+        if (draft.website.isNotEmpty()) add(PersonField.Website.name)
+        if (draft.birthdayEpochDay != null) add(PersonField.Birthday.name)
+        if (draft.relationship.isNotEmpty()) add(PersonField.Relationship.name)
+        if (draft.notes.isNotEmpty()) add(PersonField.Notes.name)
+        if (draft.favoriteFoods.isNotEmpty()) add(PersonField.FavoriteFoods.name)
+        if (draft.dietaryRestrictions.isNotEmpty()) add(PersonField.DietaryRestrictions.name)
+        if (draft.hobbies.isNotEmpty()) add(PersonField.Hobbies.name)
+    }
+}
+
+private fun personListDraft(values: List<String>?): PersonListDraft = PersonListDraft(
+    values.orEmpty().map { PersonListEntry(UUID.randomUUID().toString(), TextFieldState(it)) },
+)
 
 private fun LazyListScope.personListField(field: PersonField, draft: PersonListDraft) {
     item(key = "person_list_title/${field.name}", contentType = "person_list_title") {

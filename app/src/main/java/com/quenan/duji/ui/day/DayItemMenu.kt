@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -30,7 +29,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlurEffect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -43,24 +41,16 @@ import com.quenan.duji.R
 import com.quenan.duji.data.day.DayEnvironment
 import com.quenan.duji.data.day.DayListItem
 import com.quenan.duji.data.settings.DayViewMode
-import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.CardDefaults
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
 import top.yukonga.miuix.kmp.glass.glassSurface
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.material.GlassShape
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
 internal data class DayItemMenuTarget(
     val event: DayListItem,
@@ -182,39 +172,15 @@ internal fun DayItemMenuHost(
                     .padding(UiSpacing.dayShortcutPadding),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DayShortcutButton(MiuixIcons.Symbol.Edit, stringResource(R.string.edit_day), show) {
+                ItemShortcutButton(MiuixIcons.Symbol.Edit, stringResource(R.string.edit_day), show) {
                     pendingAction = DayItemAction.EDIT
                     dismiss()
                 }
-                DayShortcutButton(MiuixIcons.Symbol.Delete, stringResource(R.string.delete_day), show, destructive = true) {
+                ItemShortcutButton(MiuixIcons.Symbol.Delete, stringResource(R.string.delete_day), show, destructive = true) {
                     pendingAction = DayItemAction.DELETE
                     dismiss()
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun DayShortcutButton(
-    icon: VariableSymbol, label: String, enabled: Boolean, destructive: Boolean = false, onClick: () -> Unit,
-) {
-    Card(
-        modifier = Modifier.size(UiSpacing.dayShortcutItemWidth, UiSpacing.dayShortcutItemHeight),
-        cornerRadius = UiSpacing.dayShortcutItemCorner,
-        insideMargin = PaddingValues(),
-        colors = CardDefaults.defaultColors(color = Color.Transparent),
-        pressFeedbackType = PressFeedbackType.Sink,
-        showIndication = true,
-        onClick = { if (enabled) onClick() },
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = remember(icon) { icon.toImageVector() },
-                contentDescription = label,
-                tint = if (destructive) StatusColors.danger() else MiuixTheme.colorScheme.onSurface,
-                modifier = Modifier.size(UiSpacing.dayShortcutIcon),
-            )
         }
     }
 }

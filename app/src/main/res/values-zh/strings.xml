@@ -39,7 +39,7 @@
     <string name="person_dietary_restrictions">忌口</string>
     <string name="person_hobbies">爱好</string>
     <string name="person_link_birthday">关联那些日子</string>
-    <string name="person_link_birthday_description">开启后自动生成生日日子项</string>
+    <string name="person_link_birthday_description">开启后创建或更新生日日子项，关闭后保留已有日子项</string>
     <string name="person_input_hint">请输入</string>
     <string name="person_add_item">添加一项</string>
     <string name="person_remove_item">移除此项</string>
@@ -211,4 +211,14 @@
     <string name="predictive_back_summary">返回时跟手预览，适用于普通页面与 Miuix 弹窗、抽屉</string>
     <string name="settings_no_results">没有匹配的设置</string>
     <string name="settings_no_results_summary">试试搜索设置名称或相关描述</string>
+    <string name="edit_person">编辑人物</string>
+    <string name="delete_person">删除人物</string>
+    <string name="delete_person_confirmation">确定删除“%1$s”的档案吗？删除后无法恢复，已有日子项将保留。</string>
+    <string name="deleting_person">正在删除…</string>
+    <string name="person_created">人物添加成功</string>
+    <string name="person_updated">人物保存成功</string>
+    <string name="person_deleted">人物删除成功</string>
+    <string name="person_delete_failed">删除失败，请重试。</string>
+    <string name="settings_saved">设置已保存</string>
+    <string name="settings_save_failed">设置保存失败，请重试。</string>
 </resources>

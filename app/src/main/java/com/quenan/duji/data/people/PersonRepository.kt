@@ -1,44 +1,90 @@
 package com.quenan.duji.data.people
 
+import androidx.room.withTransaction
+import com.quenan.duji.data.DujiDatabase
+import com.quenan.duji.data.day.DayDraft
+import com.quenan.duji.data.day.DayRepeat
+import com.quenan.duji.data.day.DayRepository
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
-internal class PersonRepository(private val dao: PersonDao) {
+internal class PersonRepository(private val database: DujiDatabase, private val days: DayRepository) {
+    private val dao = database.personDao()
+
     fun observeAll(): Flow<List<Person>> = dao.observeAll()
 
     fun observe(id: Long): Flow<Person?> = dao.observe(id)
 
     suspend fun create(draft: PersonDraft): Long = withContext(Dispatchers.Default) {
-        val normalized = draft.copy(
-            name = draft.name.trim(),
-            phone = draft.phone.trim(),
-            address = draft.address.trim(),
-            appellation = draft.appellation.trim(),
-            website = draft.website.trim(),
-            relationship = draft.relationship.trim(),
-            notes = draft.notes.trim(),
-            favoriteFoods = draft.favoriteFoods.map(String::trim).filter(String::isNotEmpty),
-            dietaryRestrictions = draft.dietaryRestrictions.map(String::trim).filter(String::isNotEmpty),
-            hobbies = draft.hobbies.map(String::trim).filter(String::isNotEmpty),
+        database.withTransaction {
+            dao.insert(person(draft).copy(linkedBirthdayId = saveBirthday(null, draft)))
+        }
+    }
+
+    suspend fun update(id: Long, draft: PersonDraft): Boolean = withContext(Dispatchers.Default) {
+        database.withTransaction {
+            val previous = dao.get(id) ?: return@withTransaction false
+            val replacement = person(draft).copy(
+                id = id, createdAt = previous.createdAt,
+                linkedBirthdayId = saveBirthday(previous.linkedBirthdayId, draft),
+            )
+            check(dao.update(replacement) == 1)
+            true
+        }
+    }
+
+    suspend fun delete(id: Long): Boolean = dao.delete(id) == 1
+
+    private suspend fun saveBirthday(id: Long?, draft: PersonDraft): Long? {
+        val date = draft.birthdayEpochDay ?: return null
+        if (!draft.linkBirthday) return null
+        val dayDao = database.dayDao()
+        val previous = id?.let { dayDao.get(it) }
+        val birthday = days.event(
+            DayDraft(
+                name = draft.name.trim(), targetEpochDay = date, isLunar = draft.birthdayLunar,
+                repeatRule = DayRepeat.BIRTHDAY, customCycleDays = null, pinned = previous?.draft?.pinned ?: false,
+                hideYear = draft.birthdayHideYear, emoji = previous?.draft?.emoji ?: "🎂",
+                includeStartDay = previous?.draft?.includeStartDay ?: false,
+                reminderLeadDays = previous?.draft?.reminderLeadDays ?: 0,
+                reminderMinutes = previous?.draft?.reminderMinutes ?: 9 * 60,
+                preciseTime = previous?.draft?.preciseTime ?: false,
+                color = previous?.draft?.color, nameBackgroundColor = previous?.draft?.nameBackgroundColor,
+            ),
+            LocalDate.now(), System.currentTimeMillis(),
         )
+        if (previous == null) return dayDao.insert(birthday)
+        check(dayDao.update(previous.copy(
+            draft = birthday.draft, lunarDate = birthday.lunarDate,
+            nextOccurrenceEpochDay = birthday.nextOccurrenceEpochDay,
+            calculatedForEpochDay = birthday.calculatedForEpochDay, updatedAt = birthday.updatedAt,
+        )) == 1)
+        return previous.id
+    }
+
+    private fun person(draft: PersonDraft): Person {
+        val normalized = draft.copy(name = draft.name.trim())
         require(normalized.name.isNotEmpty())
-        dao.insert(Person(
+        return Person(
             name = normalized.name,
             gender = normalized.gender,
-            phone = normalized.phone,
-            address = normalized.address,
-            appellation = normalized.appellation,
-            website = normalized.website,
+            phone = normalized.phone.trim(),
+            address = normalized.address.trim(),
+            appellation = normalized.appellation.trim(),
+            website = normalized.website.trim(),
             birthdayEpochDay = normalized.birthdayEpochDay,
             birthdayLunar = normalized.birthdayLunar,
             birthdayHideYear = normalized.birthdayHideYear,
-            relationship = normalized.relationship,
-            notes = normalized.notes,
-            favoriteFoods = normalized.favoriteFoods.joinToString("\n"),
-            dietaryRestrictions = normalized.dietaryRestrictions.joinToString("\n"),
-            hobbies = normalized.hobbies.joinToString("\n"),
+            relationship = normalized.relationship.trim(),
+            notes = normalized.notes.trim(),
+            favoriteFoods = normalized.favoriteFoods.normalizedLines(),
+            dietaryRestrictions = normalized.dietaryRestrictions.normalizedLines(),
+            hobbies = normalized.hobbies.normalizedLines(),
             createdAt = System.currentTimeMillis(),
-        ))
+        )
     }
 }
+
+private fun List<String>.normalizedLines(): String = map(String::trim).filter(String::isNotEmpty).joinToString("\n")

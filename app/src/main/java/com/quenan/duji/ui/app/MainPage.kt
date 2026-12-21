@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,9 +91,6 @@ internal fun MainPage(
     val backdrop = rememberBlurBackdrop()
     var daySearchExpanded by rememberSaveable { mutableStateOf(false) }
     var peopleSearchExpanded by rememberSaveable { mutableStateOf(false) }
-    var showAddPersonSheet by rememberSaveable { mutableStateOf(false) }
-    var personSheetGeneration by rememberSaveable { mutableIntStateOf(0) }
-    var personSaveState by rememberSaveable { mutableStateOf(PersonSaveState.IDLE) }
     var addSheetMounted by rememberSaveable { mutableStateOf(false) }
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var creationConfirmed by rememberSaveable { mutableStateOf(false) }
@@ -170,9 +166,7 @@ internal fun MainPage(
                                     GlassFloatingActionButton(
                                         onClick = {
                                             if (navigation.selectedPage == MainTab.People.ordinal) {
-                                                personSaveState = PersonSaveState.IDLE
-                                                personSheetGeneration++
-                                                showAddPersonSheet = true
+                                                peopleViewModel.openAction(PersonItemAction.CREATE)
                                             }
                                             else onAddDay()
                                         },
@@ -197,23 +191,7 @@ internal fun MainPage(
                 }
             },
         ) { contentPadding ->
-            key(personSheetGeneration) {
-                AddPersonSheet(
-                    show = showAddPersonSheet,
-                    backdrop = backdrop,
-                    saveState = personSaveState,
-                    onDismiss = { if (personSaveState != PersonSaveState.SAVING) showAddPersonSheet = false },
-                    onConfirm = { draft ->
-                        peopleViewModel.create(draft) { state ->
-                            personSaveState = state
-                            if (state == PersonSaveState.SAVED) showAddPersonSheet = false
-                        }
-                    },
-                    onDismissFinished = {
-                        if (!showAddPersonSheet) personSaveState = PersonSaveState.IDLE
-                    },
-                )
-            }
+            PersonActionOverlays(peopleViewModel, backdrop)
             if (addSheetMounted) {
                 AddDaySheet(
                     show = showAddSheet,
@@ -268,6 +246,7 @@ internal fun MainPage(
                         onOpenSettings = onOpenSettings,
                         viewModel = peopleViewModel,
                         onOpenPerson = onOpenPerson,
+                        onPersonAction = peopleViewModel::openAction,
                     )
                 } else {
                     PageScaffold(

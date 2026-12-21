@@ -15,7 +15,7 @@ import com.quenan.duji.data.people.Person
 import com.quenan.duji.data.people.PersonDao
 
 @Database(
-    entities = [DayEvent::class, Person::class], version = 13, exportSchema = true,
+    entities = [DayEvent::class, Person::class], version = 14, exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 5, to = 6), AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9, spec = DujiDatabase.RemoveCardOpacity::class),
@@ -144,9 +144,15 @@ internal abstract class DujiDatabase : RoomDatabase() {
             }
         }
 
+        private val migration13To14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE people ADD COLUMN linkedBirthdayId INTEGER")
+            }
+        }
+
         fun create(context: Context): DujiDatabase =
             Room.databaseBuilder(context.applicationContext, DujiDatabase::class.java, "duji.db")
-                .addMigrations(migration1To2, migration2To3, migration3To4, migration4To5, migration6To7, migration12To13)
+                .addMigrations(migration1To2, migration2To3, migration3To4, migration4To5, migration6To7, migration12To13, migration13To14)
                 .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
                 .build()
     }

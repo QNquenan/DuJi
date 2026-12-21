@@ -12,7 +12,7 @@ internal class AppContainer(context: Context) {
     private val appContext = context.applicationContext
     private val database by lazy { DujiDatabase.create(appContext) }
     val days by lazy { DayRepository(database.dayDao()) }
-    val people by lazy { PersonRepository(database.personDao()) }
+    val people by lazy { PersonRepository(database, days) }
     val dayTime by lazy { DayTimeSource(appContext) }
     val settings by lazy { SettingsRepository(appContext) }
     val files by lazy { PrivateFileStore(appContext) }

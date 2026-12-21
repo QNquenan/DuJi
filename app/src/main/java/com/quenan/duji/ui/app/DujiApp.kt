@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -28,6 +29,11 @@ internal fun DujiApp(container: AppContainer) {
     val systemBarAppearances = remember { mutableStateMapOf<NavKey, Boolean>() }
     DujiTheme(settingsViewModel, systemBarAppearance = systemBarAppearances[backStack.lastOrNull()]) {
         val context = LocalContext.current
+        LaunchedEffect(container) {
+            container.settings.writeResults.collect { succeeded ->
+                context.showToast(context.getString(if (succeeded) R.string.settings_saved else R.string.settings_save_failed))
+            }
+        }
         val deletedMessage = stringResource(R.string.event_deleted)
         fun pop(route: AppRoute): Boolean {
             if (backStack.size <= 1 || backStack.lastOrNull() != route) return false
@@ -47,7 +53,7 @@ internal fun DujiApp(container: AppContainer) {
                 val dayViewModel: DayViewModel = viewModel(factory = factory)
                 val peopleFactory = remember(container) {
                     viewModelFactory {
-                        initializer { PeopleViewModel(container.people, container.days) }
+                        initializer { PeopleViewModel(container.people) }
                     }
                 }
                 val peopleViewModel: PeopleViewModel = viewModel(factory = peopleFactory)

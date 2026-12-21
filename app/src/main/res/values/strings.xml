@@ -39,7 +39,7 @@
     <string name="person_dietary_restrictions">Dietary restrictions</string>
     <string name="person_hobbies">Hobbies</string>
     <string name="person_link_birthday">Link to Those Days</string>
-    <string name="person_link_birthday_description">Automatically create a birthday entry when enabled</string>
+    <string name="person_link_birthday_description">Create or update a birthday entry when enabled. Existing entries are kept when disabled.</string>
     <string name="person_input_hint">Enter here</string>
     <string name="person_name_required">Enter a name</string>
     <string name="saving_person">Saving…</string>
@@ -237,4 +237,14 @@
     <string name="predictive_back_summary">Preview back navigation for pages and Miuix dialogs and sheets</string>
     <string name="settings_no_results">No matching settings</string>
     <string name="settings_no_results_summary">Try searching for a setting name or description</string>
+    <string name="edit_person">Edit profile</string>
+    <string name="delete_person">Delete profile</string>
+    <string name="delete_person_confirmation">Delete “%1$s”? This cannot be undone. Entries in Those Days will be kept.</string>
+    <string name="deleting_person">Deleting…</string>
+    <string name="person_created">Profile created</string>
+    <string name="person_updated">Profile saved</string>
+    <string name="person_deleted">Profile deleted</string>
+    <string name="person_delete_failed">Could not delete this profile. Please retry.</string>
+    <string name="settings_saved">Settings saved</string>
+    <string name="settings_save_failed">Could not save settings. Please retry.</string>
 </resources>

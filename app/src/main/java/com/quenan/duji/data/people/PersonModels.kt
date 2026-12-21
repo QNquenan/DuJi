@@ -43,6 +43,7 @@ internal data class Person(
     val dietaryRestrictions: String,
     val hobbies: String,
     val createdAt: Long,
+    val linkedBirthdayId: Long? = null,
 )
 
 internal fun Person.toDraft(): PersonDraft = PersonDraft(
@@ -55,7 +56,7 @@ internal fun Person.toDraft(): PersonDraft = PersonDraft(
     birthdayEpochDay = birthdayEpochDay,
     birthdayLunar = birthdayLunar,
     birthdayHideYear = birthdayHideYear,
-    linkBirthday = false,
+    linkBirthday = linkedBirthdayId != null,
     relationship = relationship,
     notes = notes,
     favoriteFoods = favoriteFoods.lines().filter(String::isNotBlank),

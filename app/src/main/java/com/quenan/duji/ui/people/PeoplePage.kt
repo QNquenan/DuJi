@@ -57,13 +57,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
+import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
+import top.yukonga.miuix.kmp.glass.glassSurface
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.Sort1
 import top.yukonga.miuix.kmp.icon.symbol.Sort2
@@ -85,13 +89,14 @@ internal fun PeoplePage(
     onOpenSettings: () -> Unit,
     viewModel: PeopleViewModel,
     onOpenPerson: (Long) -> Unit,
+    onPersonAction: (PersonItemAction, Person) -> Unit,
 ) {
     var ascending by rememberSaveable { mutableStateOf(true) }
     var sortExpanded by remember { mutableStateOf(false) }
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val sortAnchor = rememberGlassPopupAnchor()
     val sortLabel = stringResource(R.string.sort_people)
-    PersonItemMenuHost(onOpenPerson) { onLongPress ->
+    PersonItemMenuHost(onOpenPerson, onPersonAction) { onLongPress ->
         PageScaffold(
             title = stringResource(R.string.people),
             bottomBarPadding = bottomBarPadding,
@@ -214,8 +219,8 @@ private fun PersonCard(
         .filter(String::isNotEmpty)
         .joinToString(" · ")
     Card(
-        modifier = (if (listItem) modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
-            .padding(bottom = UiSpacing.cardGap) else modifier)
+        modifier = (if (listItem) Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
+            .padding(bottom = UiSpacing.cardGap) else Modifier).then(modifier)
             .then(if (LocalPersonMenuId.current == person.id) Modifier.drawWithContent {} else Modifier),
         insideMargin = PaddingValues(0.dp),
         pressFeedbackType = if (onClick != null || onLongPress != null) PressFeedbackType.Sink else PressFeedbackType.None,
@@ -267,22 +272,32 @@ private val LocalPersonMenuId = compositionLocalOf<Long?> { null }
 @Composable
 private fun PersonItemMenuHost(
     onOpenPerson: (Long) -> Unit,
+    onPersonAction: (PersonItemAction, Person) -> Unit,
     content: @Composable (onLongPress: (Person, Rect) -> Unit) -> Unit,
 ) {
     var target by remember { mutableStateOf<PersonMenuTarget?>(null) }
     var show by remember { mutableStateOf(false) }
+    var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val blur = remember { Animatable(0f) }
     val scale = remember { Animatable(1f) }
     val backdrop = rememberBlurBackdrop()
     val density = LocalDensity.current
+    val expandedScale = target?.bounds?.width?.takeIf { it > 0f }?.let {
+        minOf(1.01f, 1f + with(density) { UiSpacing.inlineGap.toPx() } / it)
+    } ?: 1f
     var hostOrigin by remember { mutableStateOf(Offset.Zero) }
-    LaunchedEffect(target, show) {
+    LaunchedEffect(target, show, expandedScale) {
         if (target == null) return@LaunchedEffect
         coroutineScope {
             launch { blur.animateTo(if (show) 1f else 0f, tween(if (show) 280 else 250)) }
-            launch { scale.animateTo(if (show) 1.02f else 1f, tween(if (show) 120 else 250)) }
+            launch { scale.animateTo(if (show) expandedScale else 1f, tween(if (show) 120 else 250)) }
         }
-        if (!show) target = null
+        if (!show) {
+            val action = pendingAction
+            target = null
+            pendingAction = null
+            action?.invoke()
+        }
     }
     PageBackHandler(enabled = target != null, onBack = { show = false })
     BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { hostOrigin = it.positionInWindow() }) {
@@ -296,6 +311,7 @@ private fun PersonItemMenuHost(
                 content { person, bounds ->
                     if (target == null) {
                         target = PersonMenuTarget(person, bounds)
+                        pendingAction = null
                         show = true
                     }
                 }
@@ -320,10 +336,48 @@ private fun PersonItemMenuHost(
             }
             PersonCard(
                 person = selected.person,
-                onClick = { show = false; onOpenPerson(selected.person.id) },
+                onClick = {
+                    if (show) {
+                        pendingAction = { onOpenPerson(selected.person.id) }
+                        show = false
+                    }
+                },
                 modifier = cardModifier,
                 listItem = false,
             )
+            val insets = WindowInsets.systemBars.asPaddingValues()
+            val menuWidth = UiSpacing.dayShortcutItemWidth * 2 + UiSpacing.dayShortcutPadding * 2
+            val menuHeight = UiSpacing.dayShortcutItemHeight + UiSpacing.dayShortcutPadding * 2
+            val margin = UiSpacing.pageHorizontal
+            val topLimit = insets.calculateTopPadding() + margin
+            val bottomLimit = maxHeight - insets.calculateBottomPadding() - margin - menuHeight
+            val left = with(density) { bounds.center.x.toDp() - menuWidth / 2 }
+                .coerceIn(margin, (maxWidth - menuWidth - margin).coerceAtLeast(margin))
+            val expansion = (expandedScale - 1f) / 2
+            val cardTop = with(density) { (bounds.top - bounds.height * expansion).toDp() }
+            val cardBottom = with(density) { (bounds.bottom + bounds.height * expansion).toDp() }
+            val above = cardTop - UiSpacing.inlineGap - menuHeight >= topLimit
+            val top = (if (above) cardTop - UiSpacing.inlineGap - menuHeight else cardBottom + UiSpacing.inlineGap)
+                .coerceIn(topLimit, bottomLimit.coerceAtLeast(topLimit))
+            val surface = glassSurface(backdrop, GlassPopupDefaults.visuals(shadow = null), UiSpacing.dayShortcutCorner)
+            Row(
+                Modifier.offset(left, top).graphicsLayer {
+                    alpha = blur.value
+                    scaleX = 0.8f + blur.value * 0.2f
+                    scaleY = scaleX
+                    transformOrigin = TransformOrigin(0.5f, if (above) 1f else 0f)
+                }.then(surface(GlassShape(UiSpacing.dayShortcutCorner)))
+                    .padding(UiSpacing.dayShortcutPadding),
+            ) {
+                ItemShortcutButton(MiuixIcons.Symbol.Edit, stringResource(R.string.edit_person), show) {
+                    pendingAction = { onPersonAction(PersonItemAction.EDIT, selected.person) }
+                    show = false
+                }
+                ItemShortcutButton(MiuixIcons.Symbol.Delete, stringResource(R.string.delete_person), show, destructive = true) {
+                    pendingAction = { onPersonAction(PersonItemAction.DELETE, selected.person) }
+                    show = false
+                }
+            }
         }
     }
 }

@@ -120,7 +120,7 @@ internal class DayRepository(private val dao: DayDao) {
         }
     }
 
-    private fun event(draft: DayDraft, today: LocalDate, now: Long): DayEvent {
+    internal fun event(draft: DayDraft, today: LocalDate, now: Long): DayEvent {
         require(draft.name.isNotBlank())
         val target = LocalDate.ofEpochDay(draft.targetEpochDay)
         if (draft.repeatRule != DayRepeat.CUSTOM) require(target in DayCalendar.minimum..DayCalendar.maximum)

@@ -46,3 +46,5 @@ Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/co
 - **抽屉内二级弹窗／抽屉的完整场景采样**：使用 `rememberSheetSceneBackdrop(pageBackdrop, show)` 与 `SheetSceneHost(scene)`，在根 Scaffold 弹出层中建立透明的全屏 Miuix Scaffold 采样宿主。一级抽屉在该宿主内使用 `renderInRootScaffold = false`，其表面仍采样原页面；宿主的 `layerBackdrop` 统一记录一级抽屉的整屏遮罩、玻璃表面、正文和顶栏，并通过 `onDrawUnderlay` 仅为采样补入页面背景。二级弹层与下拉菜单使用 `scene.backdrop`，继续由根 Scaffold 展示在采样宿主之外。不要把裸页面与单独面板手工叠加：漏掉一级遮罩会使面板内外色阶不同，二次模糊后出现脏色与分层色块；单独采样面板又会在二级抽屉更高时读到透明区域。宿主自身不得增加遮罩或返回处理；保留至一级抽屉关闭动画完成后调用 `scene.onDismissFinished()`，列表状态放在宿主外以保留重开位置。日子表单的日期、事件图标、时间、颜色弹层，以及人物表单的“添加更多项”和生日选择器均遵循此规则；检查一级顶栏模糊带、圆角、二级高于一级、拖动和深浅主题下是否连续采样且无透明带、硬边色块。
 
 - **二级弹窗内部玻璃控件的采样**：每层控件采样它实际所在表面的背景。一级抽屉供二级弹窗采样；二级弹窗中的 Tab 等玻璃控件应采样二级弹窗自身的表面，不能继续复用一级抽屉的 backdrop。`GlassDialog` 未暴露独立表面采样插槽时，可用 Miuix `OverlayDialog` + `glassDialogSurface` 组合：把弹窗玻璃表面放在独立背景 Box 上记录 `layerBackdrop`，正文和 Tab 放在同级前景 Box，并保留原有内边距、圆角、遮罩及动效。不要在包含 Tab 的整个弹窗或正文容器上记录供 Tab 使用的 backdrop，否则会触发自身采样保护而跳过采样。
+
+- **操作成功提示**：创建、保存、更新、删除以及设置变更等操作，必须在实际执行成功后统一调用项目的 `Context.showToast(...)`，显示 Android 系统级 Toast；每次操作只提示一次，弹层操作在关闭动画完成后提示。不要用页面内临时文本、Snackbar 或其他局部提示替代成功 Toast，不在提交请求时提前提示成功。
