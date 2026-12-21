@@ -218,6 +218,4 @@
     <string name="person_updated">人物保存成功</string>
     <string name="person_deleted">人物删除成功</string>
     <string name="person_delete_failed">删除失败，请重试。</string>
-    <string name="settings_saved">设置已保存</string>
-    <string name="settings_save_failed">设置保存失败，请重试。</string>
 </resources>

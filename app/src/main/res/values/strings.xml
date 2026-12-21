@@ -244,6 +244,4 @@
     <string name="person_updated">Profile saved</string>
     <string name="person_deleted">Profile deleted</string>
     <string name="person_delete_failed">Could not delete this profile. Please retry.</string>
-    <string name="settings_saved">Settings saved</string>
-    <string name="settings_save_failed">Could not save settings. Please retry.</string>
 </resources>
