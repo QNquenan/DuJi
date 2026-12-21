@@ -177,6 +177,7 @@ internal fun AddPersonSheet(
                                 birthdayEpochDay = birthday,
                                 birthdayLunar = lunar,
                                 birthdayHideYear = hideYear,
+                                linkBirthday = linkBirthday,
                                 relationship = inputs.getValue(PersonField.Relationship).text.toString(),
                                 notes = inputs.getValue(PersonField.Notes).text.toString(),
                                 favoriteFoods = lists.getValue(PersonField.FavoriteFoods).entries.map { it.input.text.toString() },

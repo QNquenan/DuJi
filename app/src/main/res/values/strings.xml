@@ -44,6 +44,7 @@
     <string name="person_name_required">Enter a name</string>
     <string name="saving_person">Saving…</string>
     <string name="person_save_failed">Could not save this profile. Your input is still here. Please retry.</string>
+    <string name="person_not_found">This profile no longer exists.</string>
     <string name="person_add_item">Add an item</string>
     <string name="person_remove_item">Remove item</string>
     <string name="person_list_item">Item %1$d</string>

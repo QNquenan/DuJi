@@ -7,6 +7,8 @@ import kotlinx.coroutines.withContext
 internal class PersonRepository(private val dao: PersonDao) {
     fun observeAll(): Flow<List<Person>> = dao.observeAll()
 
+    fun observe(id: Long): Flow<Person?> = dao.observe(id)
+
     suspend fun create(draft: PersonDraft): Long = withContext(Dispatchers.Default) {
         val normalized = draft.copy(
             name = draft.name.trim(),

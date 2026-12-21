@@ -57,6 +57,7 @@ internal fun DujiApp(container: AppContainer) {
                         viewModel = dayViewModel,
                         onOpenDay = { id -> push(route, AppRoute.DayDetail(id)) },
                         peopleViewModel = peopleViewModel,
+                        onOpenPerson = { id -> push(route, AppRoute.PersonDetail(id)) },
                     )
                 }
             }
@@ -98,6 +99,20 @@ internal fun DujiApp(container: AppContainer) {
                             onDeleted = { if (pop(route)) context.showToast(deletedMessage) },
                         )
                     }
+                }
+            }
+            entry<AppRoute.PersonDetail>(contentKey = { it.savedKey }) { route ->
+                val factory = remember(container, route.id) {
+                    viewModelFactory {
+                        initializer { PersonDetailViewModel(route.id, container.people) }
+                    }
+                }
+                val detailViewModel: PersonDetailViewModel = viewModel(factory = factory)
+                NavigationPage {
+                    PersonDetailPage(
+                        viewModel = detailViewModel,
+                        onBack = { pop(route) },
+                    )
                 }
             }
         }

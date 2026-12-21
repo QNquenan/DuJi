@@ -10,6 +10,7 @@ import com.quenan.duji.data.people.PersonDraft
 import com.quenan.duji.data.people.PersonRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -22,6 +23,8 @@ internal class PeopleViewModel(
     val profiles: StateFlow<List<Person>> = people.observeAll()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    fun observeProfile(id: Long): Flow<Person?> = people.observe(id)
+
     private var saveState = PersonSaveState.IDLE
 
     fun create(draft: PersonDraft, onResult: (PersonSaveState) -> Unit) {
@@ -31,7 +34,7 @@ internal class PeopleViewModel(
         viewModelScope.launch {
             saveState = runCatching {
                 people.create(draft)
-                if (draft.birthdayEpochDay != null) {
+                if (draft.linkBirthday && draft.birthdayEpochDay != null) {
                     days.create(DayDraft(
                         name = draft.name.trim(),
                         targetEpochDay = draft.birthdayEpochDay,

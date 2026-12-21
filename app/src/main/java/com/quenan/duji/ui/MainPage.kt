@@ -73,6 +73,7 @@ internal fun MainPage(
     viewModel: DayViewModel,
     onOpenDay: (Long) -> Unit,
     peopleViewModel: PeopleViewModel,
+    onOpenPerson: (Long) -> Unit,
 ) {
     val tabs = MainTab.entries
     val initialPage = when (LocalAppSettings.current.defaultHomePage) {
@@ -266,6 +267,7 @@ internal fun MainPage(
                         onSearchExpandedChange = { peopleSearchExpanded = it },
                         onOpenSettings = onOpenSettings,
                         viewModel = peopleViewModel,
+                        onOpenPerson = onOpenPerson,
                     )
                 } else {
                     PageScaffold(

@@ -25,6 +25,10 @@ internal sealed interface AppRoute : NavKey {
     data class DayDetail(val id: Long) : AppRoute {
         override val savedKey = "day:$id"
     }
+
+    data class PersonDetail(val id: Long) : AppRoute {
+        override val savedKey = "person:$id"
+    }
 }
 
 private val AppBackStackSaver = listSaver<NavBackStack, String>(
@@ -39,6 +43,8 @@ private val AppBackStackSaver = listSaver<NavBackStack, String>(
                     .firstOrNull { it.name == key.substringAfter(':') }?.let(AppRoute::Personalization)
                 key.startsWith("day:") -> key.substringAfter(':').toLongOrNull()
                     ?.takeIf { it > 0 }?.let(AppRoute::DayDetail)
+                key.startsWith("person:") -> key.substringAfter(':').toLongOrNull()
+                    ?.takeIf { it > 0 }?.let(AppRoute::PersonDetail)
                 else -> null
             }
         }
