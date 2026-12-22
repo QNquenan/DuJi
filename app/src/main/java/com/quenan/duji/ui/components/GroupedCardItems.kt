@@ -1,0 +1,38 @@
+package com.quenan.duji.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.dp
+import com.quenan.duji.ui.theme.UiSpacing
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.squircle.squircleSurface
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+internal fun LazyListScope.groupedCardItems(rows: List<DayCardItem>) {
+    rows.forEachIndexed { index, row ->
+        item(key = row.key) {
+            val color = MiuixTheme.colorScheme.surfaceContainer
+            val top = if (index == 0) CardDefaults.CornerRadius else 0.dp
+            val bottom = if (index == rows.lastIndex) CardDefaults.CornerRadius else 0.dp
+            Box(
+                Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
+                    .padding(bottom = if (index == rows.lastIndex) UiSpacing.cardGap else 0.dp)
+                    .then(if (index != rows.lastIndex) Modifier.drawBehind {
+                        drawRect(color, topLeft = Offset(0f, size.height), size = Size(size.width, 2f))
+                    } else Modifier)
+                    .then(if (top > 0.dp || bottom > 0.dp) {
+                        Modifier.squircleSurface(color, top, top, bottom, bottom)
+                    } else Modifier.background(color)),
+            ) {
+                row.content()
+            }
+        }
+    }
+}

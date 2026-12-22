@@ -32,6 +32,7 @@
     <string name="person_appellation">Nickname</string>
     <string name="person_website">Website</string>
     <string name="person_birthday">Birthday</string>
+    <string name="person_birthday_tomorrow">Tomorrow</string>
     <string name="person_relationship">Relationship</string>
     <string name="person_notes">Notes</string>
     <string name="person_favorite_foods">Favorite foods</string>

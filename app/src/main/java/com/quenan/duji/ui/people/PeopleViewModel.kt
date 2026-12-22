@@ -28,14 +28,16 @@ internal data class PersonActionState(
     val completed: Boolean get() = saveState == PersonSaveState.SAVED || deleteState == PersonDeleteState.DELETED
 }
 
-internal class PeopleViewModel(private val people: PersonRepository) : ViewModel() {
+internal class PeopleViewModel(private val people: PersonRepository) : PersonActionViewModel(people) {
     val profiles: StateFlow<List<Person>> = people.observeAll()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    fun observeProfile(id: Long): Flow<Person?> = people.observe(id)
+}
+
+internal abstract class PersonActionViewModel(private val people: PersonRepository) : ViewModel() {
     private val _itemAction = MutableStateFlow(PersonActionState())
     val itemAction = _itemAction.asStateFlow()
-
-    fun observeProfile(id: Long): Flow<Person?> = people.observe(id)
 
     fun openAction(action: PersonItemAction, person: Person? = null) {
         if (_itemAction.value.action != null) return

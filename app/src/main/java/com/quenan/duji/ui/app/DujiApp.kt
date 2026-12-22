@@ -114,7 +114,7 @@ internal fun DujiApp(container: AppContainer) {
             entry<AppRoute.PersonDetail>(contentKey = { it.savedKey }) { route ->
                 val factory = remember(container, route.id) {
                     viewModelFactory {
-                        initializer { PersonDetailViewModel(route.id, container.people) }
+                        initializer { PersonDetailViewModel(route.id, container.people, container.dayTime) }
                     }
                 }
                 val detailViewModel: PersonDetailViewModel = viewModel(factory = factory)

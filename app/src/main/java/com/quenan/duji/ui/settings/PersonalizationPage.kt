@@ -122,7 +122,7 @@ internal fun PersonalizationPage(
                 )
             }
         }
-        settingsCardGroup(listOf(
+        groupedCardItems(listOf(
             DayCardItem(PersonalizationItem.FOLLOW_SYSTEM.name) {
                 SwitchPreference(
                     title = stringResource(R.string.follow_system),
@@ -144,7 +144,7 @@ internal fun PersonalizationPage(
                 )
             },
         ))
-        settingsCardGroup(listOf(
+        groupedCardItems(listOf(
             DayCardItem(PersonalizationItem.HOME_PAGE.name) {
                 GlassDropdownPreference(
                     title = stringResource(R.string.default_home_page),

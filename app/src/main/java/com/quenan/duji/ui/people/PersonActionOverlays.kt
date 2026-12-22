@@ -25,7 +25,7 @@ import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 
 @Composable
-internal fun PersonActionOverlays(viewModel: PeopleViewModel, backdrop: Backdrop?) {
+internal fun PersonActionOverlays(viewModel: PersonActionViewModel, backdrop: Backdrop?) {
     val state by viewModel.itemAction.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val successMessage = stringResource(when (state.action) {

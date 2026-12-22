@@ -22,13 +22,15 @@ internal object DayOccurrences {
                 val candidate = target.plusMonths(months)
                 if (candidate < notBefore) target.plusMonths(months + 1) else candidate
             }
-            DayRepeat.YEARLY, DayRepeat.BIRTHDAY -> if (lunar != null) {
-                lunarYear(lunar, notBefore)
-            } else {
-                val candidate = target.withYear(notBefore.year)
-                if (candidate < notBefore) target.withYear(notBefore.year + 1) else candidate
-            }
+            DayRepeat.YEARLY, DayRepeat.BIRTHDAY -> nextYearly(target, lunar, today)
         }
+    }
+
+    fun nextYearly(target: LocalDate, lunar: LunarDay?, today: LocalDate): LocalDate {
+        val notBefore = maxOf(target, today)
+        if (lunar != null) return lunarYear(lunar, notBefore)
+        val candidate = target.withYear(notBefore.year)
+        return if (candidate < notBefore) target.withYear(notBefore.year + 1) else candidate
     }
 
     private fun everyDays(target: LocalDate, notBefore: LocalDate, period: Int): LocalDate {
