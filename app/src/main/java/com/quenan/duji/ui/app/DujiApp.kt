@@ -14,9 +14,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.quenan.duji.R
 import com.quenan.duji.data.AppContainer
+import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
+import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
 import top.yukonga.miuix.kmp.nav.core.NavKey
+import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
 
 @Composable
 internal fun DujiApp(container: AppContainer) {
@@ -37,7 +40,14 @@ internal fun DujiApp(container: AppContainer) {
         fun push(from: AppRoute, to: AppRoute) {
             if (backStack.lastOrNull() == from) backStack.add(to)
         }
-        NavDisplay(backStack = backStack, modifier = Modifier.fillMaxSize()) {
+        val systemCornerRadius = rememberNavSystemCornerRadius()
+        NavDisplay(
+            backStack = backStack,
+            modifier = Modifier.fillMaxSize(),
+            effects = NavDisplayEffects(
+                cornerClipRadius = systemCornerRadius.takeIf { it.value > 0f } ?: UiSpacing.navigationCorner,
+            ),
+        ) {
             entry<AppRoute.Home>(contentKey = { it.savedKey }) { route ->
                 val factory = remember(container) {
                     viewModelFactory {

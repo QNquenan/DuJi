@@ -3,6 +3,7 @@ package com.quenan.duji.ui.theme
 import androidx.compose.ui.unit.dp
 
 internal object UiSpacing {
+    val navigationCorner = 28.dp
     val pageHorizontal = 12.dp
     val section = 24.dp
     val cardGap = 12.dp
