@@ -146,6 +146,9 @@ internal fun PeoplePage(
                         DayMenuItem(
                             text = stringResource(R.string.sort_order),
                             icon = MiuixIcons.Symbol.Sort1,
+                            summary = stringResource(
+                                if (ascending) R.string.sort_ascending else R.string.sort_descending,
+                            ),
                             children = listOf(
                                 DayMenuItem(
                                     text = stringResource(R.string.sort_ascending),

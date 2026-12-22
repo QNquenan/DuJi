@@ -61,6 +61,7 @@ internal fun BoxScope.DaySortMenu(
                     DayMenuItem(
                         text = sortOrder,
                         icon = MiuixIcons.Symbol.Sort1,
+                        summary = if (sort.direction == DaySortDirection.ASCENDING) ascending else descending,
                         children = listOf(
                             DayMenuItem(
                                 text = ascending,
@@ -77,6 +78,7 @@ internal fun BoxScope.DaySortMenu(
                     DayMenuItem(
                         text = sortBy,
                         icon = MiuixIcons.Symbol.Filter,
+                        summary = if (sort.field == DaySortField.NAME) name else date,
                         children = listOf(
                             DayMenuItem(
                                 text = name,
