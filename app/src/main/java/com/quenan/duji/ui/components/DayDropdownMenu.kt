@@ -130,6 +130,10 @@ internal fun BoxScope.DayDropdownMenu(
             materialAnchor = anchor, sizing = sizing,
             onDismissFinished = { submenuPath = null },
         ) {
+            DayMenuRow(
+                item = parent.copy(children = emptyList()),
+                onClick = { submenuShown = false },
+            )
             parent.children.forEach { item ->
                 DayMenuRow(item, onClick = {
                     item.onClick()
