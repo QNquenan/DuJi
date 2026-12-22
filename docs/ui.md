@@ -7,7 +7,7 @@ Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/co
 
 - 所有组件用 miuix（其内部已 squircle 渲染圆角）。全量图标使用 `MiuixIcons.Glass.*`（原生 `28.dp`，避免无故压小导致描边过细；返回按钮统一走 `BackNavigationIcon`（`GlassIconButton` + `MiuixIcons.Glass.ChevronBackward`），顶栏操作按钮走 `TopBarIconButton`（`GlassIconButton` + `28.dp` `MiuixIcons.Glass.*`）；底栏与侧边栏图标 `MiuixIcons.Glass.HomeFill` / `ControlCenter` / `Cloud` / `SettingsFill`；Badge `squircleBackground(color, 3.dp)` + 9.sp Bold Monospace。顶栏弹出菜单使用 `GlassIconButton`（`.glassPopupAnchor(anchor)` + 图标上的 `.glassPopupAnchorContent(anchor)`）配合 `TopLayer { GlassIconDropdownMenu(...) }`；分段标签使用 `GlassSegmentedTabRow`；对话框/底栏弹窗优先使用 `GlassDialog` / `GlassBottomSheet` / `GlassDropdownPreference`（配合 `PageBackdropBox` 提供的 `LocalPageBackdrop`），`GlassDialog` 内输入框统一用 `GlassTextField`。
 
-- **二级下拉菜单**：优先使用 Miuix `GlassIconDropdownMenu`，不要手工叠加 `GlassTransformPopup` 与 `GlassSecondaryPopup`。级联菜单必须从一级父项原位向下展开；二级面板保留父项标题行，并在标题与选项之间使用 `GlassPopupDefaults` 的横向分隔线。一级父项的 `summary` 必须实时显示二级菜单当前选中项，避免标题和实际选项脱节；打开二级菜单时要保留父项摘要、选中状态与返回箭头。
+- **二级下拉菜单**：优先使用 Miuix `GlassIconDropdownMenu`；如果需要补充 Miuix 默认级联菜单没有的标题图标，必须保持 `GlassTransformPopup` + `GlassSecondaryPopup` 的原位展开、玻璃采样和返回动画，不能改成独立跳转式弹层。二级面板保留带父项图标的标题行，并在标题与选项之间使用 `GlassPopupDefaults` 的横向分隔线，二级具体选项不显示图标。一级父项的 `summary` 必须实时显示二级菜单当前选中项，避免标题和实际选项脱节；打开二级菜单时要保留父项摘要、选中状态与返回箭头。
 
 - **自定义形状用 squircle modifier**（`top.yukonga.miuix.kmp.squircle.*`，非 miuix 组件的手搓形状不用 `RoundedCornerShape` clip/background）。按性能选：非点击纯色背景 → `squircleBackground`（无 offscreen layer，**不要 clip**）；图片/必须裁剪 → `squircleClip`（一个 offscreen layer）；可点击 → `squircleSurface` + `.clickable{}`（涟漪裁进圆角），条件可点击时退化为 `squircleBackground`。
 
