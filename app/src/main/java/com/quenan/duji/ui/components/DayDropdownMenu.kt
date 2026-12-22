@@ -40,17 +40,17 @@ internal fun BoxScope.DayDropdownMenu(
         anchor = anchor,
         anchorContent = anchorContent,
         entries = entries.map { group ->
-            DropdownEntry(group.items.map(DayMenuItem::toDropdownItem))
+            DropdownEntry(group.items.map { it.toDropdownItem(includeIcon = true) })
         },
         backdrop = backdrop,
     )
 }
 
-private fun DayMenuItem.toDropdownItem(): DropdownItem = DropdownItem(
+private fun DayMenuItem.toDropdownItem(includeIcon: Boolean): DropdownItem = DropdownItem(
     text = text,
     selected = selected,
     summary = summary,
-    icon = icon?.let { symbol ->
+    icon = icon?.takeIf { includeIcon }?.let { symbol ->
         { modifier ->
             Icon(
                 imageVector = symbol.toImageVector(),
@@ -60,6 +60,6 @@ private fun DayMenuItem.toDropdownItem(): DropdownItem = DropdownItem(
             )
         }
     },
-    children = children.takeIf { it.isNotEmpty() }?.map(DayMenuItem::toDropdownItem),
+    children = children.takeIf { it.isNotEmpty() }?.map { it.toDropdownItem(includeIcon = false) },
     onClick = onClick,
 )
