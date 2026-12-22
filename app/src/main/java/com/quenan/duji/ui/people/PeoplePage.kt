@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -46,8 +45,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import com.quenan.duji.R
@@ -56,7 +53,6 @@ import com.quenan.duji.ui.theme.UiSpacing
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
 import top.yukonga.miuix.kmp.glass.glassSurface
@@ -71,7 +67,6 @@ import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.Sort1
 import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.overScrollVertical
@@ -174,12 +169,12 @@ internal fun PeoplePage(
 }
 
 private fun LazyListScope.peopleListItems(
-    profiles: List<Person>, query: String, ascending: Boolean, onOpenPerson: (Long) -> Unit,
-    onLongPress: (Person, Rect) -> Unit,
+    profiles: List<PersonListItem>, query: String, ascending: Boolean, onOpenPerson: (Long) -> Unit,
+    onLongPress: (PersonListItem, Rect) -> Unit,
 ) {
-    val comparator = compareBy<Person, String>(String.CASE_INSENSITIVE_ORDER) { it.name }
+    val comparator = compareBy<PersonListItem, String>(String.CASE_INSENSITIVE_ORDER) { it.person.name }
     val filtered = profiles.asSequence()
-        .filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
+        .filter { query.isBlank() || it.person.name.contains(query.trim(), ignoreCase = true) }
         .sortedWith(if (ascending) comparator else comparator.reversed())
         .toList()
     if (filtered.isEmpty()) {
@@ -190,12 +185,13 @@ private fun LazyListScope.peopleListItems(
         )
         return
     }
-    items(filtered, key = { it.id }, contentType = { "person_card" }) { person ->
+    item(key = "people_top_spacing") { Spacer(Modifier.height(UiSpacing.cardGap)) }
+    items(filtered, key = { it.person.id }, contentType = { "person_card" }) { item ->
         var bounds = Rect.Zero
         PersonCard(
-            person = person,
-            onClick = { onOpenPerson(person.id) },
-            onLongPress = { onLongPress(person, bounds) },
+            item = item,
+            onClick = { onOpenPerson(item.person.id) },
+            onLongPress = { onLongPress(item, bounds) },
             modifier = Modifier.onGloballyPositioned { bounds = it.boundsInWindow() },
         )
     }
@@ -203,70 +199,26 @@ private fun LazyListScope.peopleListItems(
 
 @Composable
 private fun PersonCard(
-    person: Person,
+    item: PersonListItem,
     onClick: (() -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     listItem: Boolean = true,
 ) {
-    val initials = person.name.trim().take(2).ifEmpty { "?" }
-    val gender = when (person.gender) {
-        0 -> stringResource(R.string.person_gender_male)
-        1 -> stringResource(R.string.person_gender_female)
-        else -> stringResource(R.string.person_gender_unknown)
-    }
-    val metadata = listOf(person.relationship, gender, person.phone)
-        .map(String::trim)
-        .filter(String::isNotEmpty)
-        .joinToString(" · ")
     Card(
         modifier = (if (listItem) Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
             .padding(bottom = UiSpacing.cardGap) else Modifier).then(modifier)
-            .then(if (LocalPersonMenuId.current == person.id) Modifier.drawWithContent {} else Modifier),
+            .then(if (LocalPersonMenuId.current == item.person.id) Modifier.drawWithContent {} else Modifier),
         insideMargin = PaddingValues(0.dp),
         pressFeedbackType = if (onClick != null || onLongPress != null) PressFeedbackType.Sink else PressFeedbackType.None,
         onClick = onClick,
         onLongPress = onLongPress,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(UiSpacing.cardContent),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            Text(
-                text = initials,
-                modifier = Modifier.size(52.dp)
-                    .squircleBackground(MiuixTheme.colorScheme.primary.copy(alpha = 0.14f), 18.dp)
-                    .wrapContentSize(androidx.compose.ui.Alignment.Center),
-                color = MiuixTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
-                style = MiuixTheme.textStyles.title4,
-            )
-            androidx.compose.foundation.layout.Column(
-                modifier = Modifier.weight(1f).padding(start = UiSpacing.itemGap),
-            ) {
-                Text(
-                    text = person.name,
-                    style = MiuixTheme.textStyles.main,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (metadata.isNotEmpty()) {
-                    Text(
-                        text = metadata,
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = UiSpacing.compactGap),
-                    )
-                }
-            }
-        }
+        PersonCardContent(item)
     }
 }
 
-private data class PersonMenuTarget(val person: Person, val bounds: Rect)
+private data class PersonMenuTarget(val item: PersonListItem, val bounds: Rect)
 
 private val LocalPersonMenuId = compositionLocalOf<Long?> { null }
 
@@ -274,7 +226,7 @@ private val LocalPersonMenuId = compositionLocalOf<Long?> { null }
 private fun PersonItemMenuHost(
     onOpenPerson: (Long) -> Unit,
     onPersonAction: (PersonItemAction, Person) -> Unit,
-    content: @Composable (onLongPress: (Person, Rect) -> Unit) -> Unit,
+    content: @Composable (onLongPress: (PersonListItem, Rect) -> Unit) -> Unit,
 ) {
     var target by remember { mutableStateOf<PersonMenuTarget?>(null) }
     var show by remember { mutableStateOf(false) }
@@ -308,10 +260,10 @@ private fun PersonItemMenuHost(
                 renderEffect = if (radius > 0.01f) BlurEffect(radius, radius, TileMode.Clamp) else null
             }.pageBackdrop(backdrop),
         ) {
-            CompositionLocalProvider(LocalPersonMenuId provides target?.person?.id) {
-                content { person, bounds ->
+            CompositionLocalProvider(LocalPersonMenuId provides target?.item?.person?.id) {
+                content { item, bounds ->
                     if (target == null) {
-                        target = PersonMenuTarget(person, bounds)
+                        target = PersonMenuTarget(item, bounds)
                         pendingAction = null
                         show = true
                     }
@@ -336,10 +288,10 @@ private fun PersonItemMenuHost(
                 transformOrigin = TransformOrigin(0.5f, 0.5f)
             }
             PersonCard(
-                person = selected.person,
+                item = selected.item,
                 onClick = {
                     if (show) {
-                        pendingAction = { onOpenPerson(selected.person.id) }
+                        pendingAction = { onOpenPerson(selected.item.person.id) }
                         show = false
                     }
                 },
@@ -371,11 +323,11 @@ private fun PersonItemMenuHost(
                     .padding(UiSpacing.dayShortcutPadding),
             ) {
                 ItemShortcutButton(MiuixIcons.Symbol.Edit, stringResource(R.string.edit_person), show) {
-                    pendingAction = { onPersonAction(PersonItemAction.EDIT, selected.person) }
+                    pendingAction = { onPersonAction(PersonItemAction.EDIT, selected.item.person) }
                     show = false
                 }
                 ItemShortcutButton(MiuixIcons.Symbol.Delete, stringResource(R.string.delete_person), show, destructive = true) {
-                    pendingAction = { onPersonAction(PersonItemAction.DELETE, selected.person) }
+                    pendingAction = { onPersonAction(PersonItemAction.DELETE, selected.item.person) }
                     show = false
                 }
             }

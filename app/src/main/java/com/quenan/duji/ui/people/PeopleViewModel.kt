@@ -1,16 +1,23 @@
 package com.quenan.duji.ui
 
+import android.icu.text.BreakIterator
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.quenan.duji.calendar.DayCalendar
+import com.quenan.duji.data.day.DayOccurrences
+import com.quenan.duji.data.day.DayTimeSource
 import com.quenan.duji.data.people.Person
 import com.quenan.duji.data.people.PersonDraft
 import com.quenan.duji.data.people.PersonRepository
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -28,9 +35,26 @@ internal data class PersonActionState(
     val completed: Boolean get() = saveState == PersonSaveState.SAVED || deleteState == PersonDeleteState.DELETED
 }
 
-internal class PeopleViewModel(private val people: PersonRepository) : PersonActionViewModel(people) {
-    val profiles: StateFlow<List<Person>> = people.observeAll()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+internal data class PersonListItem(val person: Person, val monogram: String, val daysUntilBirthday: Long?)
+
+internal fun Person.daysUntilBirthday(today: LocalDate): Long? {
+    val date = LocalDate.ofEpochDay(birthdayEpochDay ?: return null)
+    val lunar = if (birthdayLunar) DayCalendar.lunar(date) else null
+    return DayOccurrences.nextYearly(date, lunar, today).toEpochDay() - today.toEpochDay()
+}
+
+internal class PeopleViewModel(
+    private val people: PersonRepository,
+    timeSource: DayTimeSource,
+) : PersonActionViewModel(people) {
+    val profiles = combine(people.observeAll(), timeSource.observe()) { profiles, environment ->
+        val characters = BreakIterator.getCharacterInstance()
+        profiles.map { person ->
+            characters.setText(person.name)
+            val monogram = person.name.take(characters.next().coerceAtLeast(0))
+            PersonListItem(person, monogram, person.daysUntilBirthday(environment.today))
+        }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun observeProfile(id: Long): Flow<Person?> = people.observe(id)
 }

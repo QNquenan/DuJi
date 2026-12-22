@@ -57,7 +57,7 @@ internal fun DujiApp(container: AppContainer) {
                 val dayViewModel: DayViewModel = viewModel(factory = factory)
                 val peopleFactory = remember(container) {
                     viewModelFactory {
-                        initializer { PeopleViewModel(container.people) }
+                        initializer { PeopleViewModel(container.people, container.dayTime) }
                     }
                 }
                 val peopleViewModel: PeopleViewModel = viewModel(factory = peopleFactory)
