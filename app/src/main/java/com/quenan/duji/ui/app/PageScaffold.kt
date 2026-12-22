@@ -116,7 +116,14 @@ internal fun PageScaffold(
                             scrollBehavior = scrollBehavior,
                             backdrop = backdrop,
                             navigationIcon = navigationIcon,
-                            actions = actions,
+                            actions = {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(UiSpacing.inlineGap),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    actions()
+                                }
+                            },
                             contentModifier = Modifier.glassSearchBarTransition(searchExpanded, backdrop != null) { 1f },
                             bottomContent = {
                                 if (searchLabel != null) {

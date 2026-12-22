@@ -41,6 +41,7 @@ import com.quenan.duji.R
 import com.quenan.duji.data.day.DayRepeat
 import com.quenan.duji.data.people.PersonDraft
 import com.quenan.duji.ui.theme.UiSpacing
+import com.quenan.duji.ui.theme.StatusColors
 import java.util.UUID
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Icon
@@ -55,6 +56,8 @@ import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -153,6 +156,7 @@ internal fun AddPersonSheet(
             backdrop = backdrop,
             listState = listState,
             renderInRootScaffold = false,
+            enableWindowDim = !overlayVisible,
             onDismiss = onDismiss,
             onDismissFinished = {
                 sheetScene.onDismissFinished()
@@ -339,10 +343,14 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
                         backgroundColor = Color.Transparent,
                     ) {
                         Icon(
-                            imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
+                            painter = rememberSymbolPainter(
+                                MiuixIcons.Symbol.Close1,
+                                weight = SymbolWeights.Max,
+                                defaultSize = 24.dp,
+                            ),
                             contentDescription = stringResource(R.string.person_remove_item),
-                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                            modifier = Modifier.size(28.dp),
+                            tint = StatusColors.danger(),
+                            modifier = Modifier.size(24.dp),
                         )
                     }
                 }
@@ -361,10 +369,14 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
 @Composable
 private fun PersonAddIcon() {
     Icon(
-        imageVector = MiuixIcons.Symbol.Add.toImageVector(),
+        painter = rememberSymbolPainter(
+            MiuixIcons.Symbol.Add,
+            weight = SymbolWeights.Max,
+            defaultSize = 24.dp,
+        ),
         contentDescription = null,
         tint = MiuixTheme.colorScheme.primary,
-        modifier = Modifier.size(28.dp),
+        modifier = Modifier.size(24.dp),
     )
 }
 
@@ -376,6 +388,7 @@ private fun PersonFormSheet(
     onDismiss: () -> Unit,
     listState: LazyListState = rememberLazyListState(),
     renderInRootScaffold: Boolean = true,
+    enableWindowDim: Boolean = true,
     onDismissFinished: () -> Unit = {},
     endAction: @Composable (() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
@@ -387,6 +400,7 @@ private fun PersonFormSheet(
         title = title,
         backdrop = backdrop,
         renderInRootScaffold = renderInRootScaffold,
+        enableWindowDim = enableWindowDim,
         onDismissRequest = onDismiss,
         onDismissFinished = onDismissFinished,
         progressiveBlur = true,
