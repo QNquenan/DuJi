@@ -37,7 +37,7 @@ internal fun PersonCardContent(item: PersonListItem) {
     val person = item.person
     val colors = MiuixTheme.colorScheme
     val accent = StatusColors.eventColor(person.color)
-    val ink = lerp(accent, colors.onSurface, 0.42f)
+    val ink = if (accent.alpha == 0f) colors.onSurface else lerp(accent, colors.onSurface, 0.42f)
     val wash = remember(accent) {
         Brush.horizontalGradient(0f to accent.copy(alpha = 0.09f), 0.6f to accent.copy(alpha = 0f))
     }
