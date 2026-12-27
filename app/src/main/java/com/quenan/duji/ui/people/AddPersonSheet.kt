@@ -512,7 +512,12 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
     item(key = "person_list_title/${field.name}", contentType = "person_list_title") {
         SmallTitle(
             text = stringResource(field.title),
-            insideMargin = PaddingValues(start = 0.dp, top = 8.dp, end = 28.dp, bottom = 8.dp),
+            insideMargin = PaddingValues(
+                start = UiSpacing.cardContent,
+                top = 8.dp,
+                end = 28.dp,
+                bottom = 8.dp,
+            ),
         )
     }
     dayCardGroup("person_list_${field.name}", buildList {
@@ -529,6 +534,7 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
                     IconButton(
                         onClick = { draft.entries.remove(entry) },
                         backgroundColor = Color.Transparent,
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             painter = rememberSymbolPainter(
@@ -556,16 +562,18 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
 
 @Composable
 private fun PersonAddIcon() {
-    Icon(
-        painter = rememberSymbolPainter(
-            MiuixIcons.Symbol.Add,
-            weight = SymbolWeights.Max,
-            defaultSize = 24.dp,
-        ),
-        contentDescription = null,
-        tint = MiuixTheme.colorScheme.primary,
-        modifier = Modifier.size(24.dp),
-    )
+    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+        Icon(
+            painter = rememberSymbolPainter(
+                MiuixIcons.Symbol.Add,
+                weight = SymbolWeights.Max,
+                defaultSize = 24.dp,
+            ),
+            contentDescription = null,
+            tint = MiuixTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp),
+        )
+    }
 }
 
 @Composable
