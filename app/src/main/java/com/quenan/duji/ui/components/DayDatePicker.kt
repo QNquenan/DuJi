@@ -234,7 +234,7 @@ private fun DatePickerDialog(
 }
 
 @Composable
-internal fun SolarDayDatePicker(
+private fun SolarDayDatePicker(
     epoch: Long,
     hideYear: Boolean,
     onSelect: (Long) -> Unit,
@@ -361,7 +361,7 @@ private fun LunarDayDatePicker(
 }
 
 @Composable
-private fun DayDateNumberPicker(
+internal fun DayDateNumberPicker(
     value: Int,
     onValueChange: (Int) -> Unit,
     range: IntRange,

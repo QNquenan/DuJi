@@ -1,6 +1,7 @@
 package com.quenan.duji.ui
 
 import android.text.format.DateFormat
+import androidx.collection.LongSet
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,8 +20,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -32,9 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -61,57 +62,68 @@ import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val firstMonth = YearMonth.from(DayCalendar.minimum)
-private fun monthIndex(date: LocalDate) = firstMonth.until(YearMonth.from(date), ChronoUnit.MONTHS).toInt()
-private val monthCount = monthIndex(DayCalendar.maximum) + 1
+private fun monthIndex(month: YearMonth) = firstMonth.until(month, ChronoUnit.MONTHS).toInt()
+private val monthCount = monthIndex(YearMonth.from(DayCalendar.maximum)) + 1
 
 @Stable
 internal class CheckInCalendarState(
     val pager: PagerState,
-    selection: MutableState<LocalDate?>,
-    picker: MutableState<LocalDate?>,
+    picker: MutableState<YearMonth?>,
 ) {
     val month: YearMonth get() = firstMonth.plusMonths(pager.currentPage.toLong())
-    var selectedDate by selection
-    var pickerDate by picker
+    var pickerMonth by picker
 }
 
 @Composable
 internal fun rememberCheckInCalendar(today: LocalDate): CheckInCalendarState {
-    val current = monthIndex(DayCalendar.clamp(today))
+    val current = monthIndex(YearMonth.from(DayCalendar.clamp(today)))
     val pager = rememberPagerState(initialPage = current) { monthCount }
     var previous by rememberSaveable { mutableIntStateOf(current) }
-    LaunchedEffect(current) {
+    SideEffect(current) {
         if (current != previous && pager.currentPage == previous) pager.requestScrollToPage(current)
         previous = current
     }
-    val selection = rememberSaveable { mutableStateOf<LocalDate?>(null) }
-    val picker = rememberSaveable { mutableStateOf<LocalDate?>(null) }
-    return remember(pager) { CheckInCalendarState(pager, selection, picker) }
+    val picker = rememberSaveable { mutableStateOf<YearMonth?>(null) }
+    return remember(pager, picker) { CheckInCalendarState(pager, picker) }
 }
 
 @Composable
-internal fun CheckInDateDialog(calendar: CheckInCalendarState, backdrop: Backdrop?) {
-    val initialDate = calendar.pickerDate ?: return
-    var date by rememberSaveable { mutableStateOf(initialDate.toEpochDay()) }
+internal fun CheckInMonthDialog(calendar: CheckInCalendarState, backdrop: Backdrop?) {
+    val initialMonth = calendar.pickerMonth ?: return
+    var month by rememberSaveable { mutableStateOf(initialMonth) }
     var show by remember { mutableStateOf(true) }
+    val resources = LocalContext.current.resources
     GlassDialog(
         show = show,
         backdrop = backdrop,
-        title = stringResource(R.string.check_in_select_date),
+        title = stringResource(R.string.check_in_select_month),
         onDismissRequest = { show = false },
-        onDismissFinished = { calendar.pickerDate = null },
+        onDismissFinished = { calendar.pickerMonth = null },
     ) {
         Column(
             Modifier.fillMaxWidth().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.65f).dp)
                 .verticalScroll(rememberScrollState()),
         ) {
-            SolarDayDatePicker(epoch = date, hideYear = false, onSelect = { date = it })
+            Row(Modifier.fillMaxWidth()) {
+                DayDateNumberPicker(
+                    value = month.year,
+                    onValueChange = { month = month.withYear(it) },
+                    range = DayCalendar.minimum.year..DayCalendar.maximum.year,
+                    label = { resources.getString(R.string.picker_year, it) },
+                    modifier = Modifier.weight(1f),
+                )
+                DayDateNumberPicker(
+                    value = month.monthValue,
+                    onValueChange = { month = month.withMonth(it) },
+                    range = 1..12,
+                    label = { resources.getString(R.string.picker_month, it) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
             DayDialogActions(
                 onCancel = { show = false },
                 onConfirm = {
-                    val selected = LocalDate.ofEpochDay(date)
-                    calendar.selectedDate = selected
-                    calendar.pager.requestScrollToPage(monthIndex(selected))
+                    calendar.pager.requestScrollToPage(monthIndex(month))
                     show = false
                 },
             )
@@ -119,7 +131,12 @@ internal fun CheckInDateDialog(calendar: CheckInCalendarState, backdrop: Backdro
     }
 }
 
-internal fun LazyListScope.checkInCalendar(calendar: CheckInCalendarState, today: LocalDate, days: Set<Long>) {
+internal fun LazyListScope.checkInCalendar(
+    calendar: CheckInCalendarState,
+    today: LocalDate,
+    days: LongSet,
+    transition: Modifier,
+) {
     groupedCardItems(listOf(
         DayCardItem("check_in_month") {
             val month = calendar.month
@@ -130,11 +147,8 @@ internal fun LazyListScope.checkInCalendar(calendar: CheckInCalendarState, today
             Row(
                 modifier = Modifier.fillMaxWidth().clickable(
                     role = Role.Button,
-                    onClickLabel = stringResource(R.string.check_in_select_date),
-                ) {
-                    calendar.pickerDate = calendar.selectedDate?.takeIf { YearMonth.from(it) == month }
-                        ?: today.takeIf { YearMonth.from(it) == month } ?: month.atDay(1)
-                }.padding(UiSpacing.cardContent),
+                    onClickLabel = stringResource(R.string.check_in_select_month),
+                ) { calendar.pickerMonth = month }.padding(UiSpacing.cardContent),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -166,13 +180,13 @@ internal fun LazyListScope.checkInCalendar(calendar: CheckInCalendarState, today
         DayCardItem("check_in_dates") {
             HorizontalPager(
                 state = calendar.pager,
-                modifier = Modifier.fillMaxWidth().padding(bottom = UiSpacing.cardContent),
+                modifier = Modifier.fillMaxWidth().padding(bottom = UiSpacing.cardContent).then(transition),
+                key = { it },
                 overscrollEffect = null,
             ) { page ->
                 CalendarMonth(
                     month = firstMonth.plusMonths(page.toLong()),
                     today = today,
-                    selectedDate = calendar.selectedDate,
                     days = days,
                 )
             }
@@ -181,7 +195,7 @@ internal fun LazyListScope.checkInCalendar(calendar: CheckInCalendarState, today
 }
 
 @Composable
-private fun CalendarMonth(month: YearMonth, today: LocalDate, selectedDate: LocalDate?, days: Set<Long>) {
+private fun CalendarMonth(month: YearMonth, today: LocalDate, days: LongSet) {
     val offset = month.atDay(1).dayOfWeek.value - 1
     val length = month.lengthOfMonth()
     val weeks = (offset + length + 6) / 7
@@ -197,7 +211,7 @@ private fun CalendarMonth(month: YearMonth, today: LocalDate, selectedDate: Loca
                     if (day in 1..length) {
                         val date = month.atDay(day)
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            CalendarDay(date, today, checked = date.toEpochDay() in days, isSelected = date == selectedDate)
+                            CalendarDay(date, today, checked = date.toEpochDay() in days)
                         }
                     } else {
                         Spacer(Modifier.weight(1f))
@@ -209,14 +223,10 @@ private fun CalendarMonth(month: YearMonth, today: LocalDate, selectedDate: Loca
 }
 
 @Composable
-private fun CalendarDay(date: LocalDate, today: LocalDate, checked: Boolean, isSelected: Boolean) {
+private fun CalendarDay(date: LocalDate, today: LocalDate, checked: Boolean) {
     val isToday = date == today
     val colors = MiuixTheme.colorScheme
     val decoration = when {
-        isSelected && checked -> Modifier.squircleBorder(1.dp, colors.primary, UiSpacing.checkInDayCorner)
-            .padding(UiSpacing.compactGap).squircleBackground(colors.primary, UiSpacing.checkInDayCorner)
-        isSelected -> Modifier.squircleBackground(colors.primary.copy(alpha = 0.12f), UiSpacing.checkInDayCorner)
-            .squircleBorder(1.dp, colors.primary, UiSpacing.checkInDayCorner)
         checked -> Modifier.squircleBackground(colors.primary, UiSpacing.checkInDayCorner)
         isToday -> Modifier.squircleBorder(1.dp, colors.primary, UiSpacing.checkInDayCorner)
         else -> Modifier
@@ -230,7 +240,6 @@ private fun CalendarDay(date: LocalDate, today: LocalDate, checked: Boolean, isS
     Box(
         modifier = Modifier.defaultMinSize(UiSpacing.checkInDaySize, UiSpacing.checkInDaySize)
             .then(decoration).semantics(mergeDescendants = true) {
-                if (isSelected) selected = true
                 if (status != null) stateDescription = status
             },
         contentAlignment = Alignment.Center,
@@ -238,10 +247,10 @@ private fun CalendarDay(date: LocalDate, today: LocalDate, checked: Boolean, isS
         Text(
             text = date.dayOfMonth.toString(),
             style = MiuixTheme.textStyles.body1,
-            fontWeight = if (checked || isToday || isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            fontWeight = if (checked || isToday) FontWeight.SemiBold else FontWeight.Normal,
             color = when {
                 checked -> colors.onPrimary
-                isToday || isSelected -> colors.primary
+                isToday -> colors.primary
                 date > today -> colors.onSurfaceVariantSummary
                 else -> colors.onSurfaceContainer
             },

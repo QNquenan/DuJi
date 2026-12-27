@@ -56,12 +56,13 @@
     <string name="delete_check_in">删除打卡项</string>
     <string name="delete_check_in_confirmation">确定删除“%1$s”和它的所有打卡记录吗？删除后无法恢复。</string>
     <string name="check_in_name">打卡项名称</string>
-    <string name="check_in_select_date">选择日期</string>
+    <string name="check_in_select_month">选择年月</string>
     <string name="check_in_this_month">本月打卡</string>
     <string name="check_in_selected_month">该月打卡</string>
     <string name="check_in_total">累计打卡</string>
     <string name="check_in_streak">连续打卡</string>
     <string name="check_in_longest_streak">最长连续打卡</string>
+    <string name="check_in_past_year">近一年打卡</string>
     <string name="check_in_today">今日打卡</string>
     <plurals name="check_in_days">
         <item quantity="other">%1$d 天</item>

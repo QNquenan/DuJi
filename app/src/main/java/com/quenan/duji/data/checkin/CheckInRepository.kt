@@ -1,34 +1,45 @@
 package com.quenan.duji.data.checkin
 
+import androidx.collection.LongSet
+import androidx.collection.MutableLongSet
+import androidx.collection.emptyLongSet
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.flow.map
 
 internal data class CheckInHistory(
-    val days: Set<Long> = emptySet(),
+    val days: LongSet = emptyLongSet(),
     val currentStreak: Int = 0,
     val longestStreak: Int = 0,
+    val pastYearCount: Int = 0,
 ) {
     fun countIn(month: YearMonth): Int =
         (month.atDay(1).toEpochDay()..month.atEndOfMonth().toEpochDay()).count { it in days }
 }
+
+internal fun checkInYearStart(today: LocalDate): LocalDate = today.minusYears(1).plusDays(1)
 
 internal class CheckInRepository(private val dao: CheckInDao) {
     fun observeItems() = dao.observeItems()
 
     fun observeHistory(id: Long, today: LocalDate) = dao.observeDays(id).map { days ->
         val todayEpoch = today.toEpochDay()
+        val yearStart = checkInYearStart(today).toEpochDay()
+        val recorded = MutableLongSet(days.size)
         var previous = Long.MIN_VALUE
         var streak = 0
         var current = 0
         var longest = 0
+        var pastYearCount = 0
         for (day in days) {
+            recorded.add(day)
+            if (day in yearStart..todayEpoch) pastYearCount++
             streak = if (day == previous + 1) streak + 1 else 1
             if (day == todayEpoch || day == todayEpoch - 1) current = streak
             longest = maxOf(longest, streak)
             previous = day
         }
-        CheckInHistory(days.toSet(), current, longest)
+        CheckInHistory(recorded, current, longest, pastYearCount)
     }
 
     suspend fun create(name: String): Long {
