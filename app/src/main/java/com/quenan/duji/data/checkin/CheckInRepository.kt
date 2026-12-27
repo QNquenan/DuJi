@@ -4,15 +4,32 @@ import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.flow.map
 
-internal data class CheckInMonth(val days: Set<Long> = emptySet(), val totalDays: Int = 0)
+internal data class CheckInHistory(
+    val days: Set<Long> = emptySet(),
+    val currentStreak: Int = 0,
+    val longestStreak: Int = 0,
+) {
+    fun countIn(month: YearMonth): Int =
+        (month.atDay(1).toEpochDay()..month.atEndOfMonth().toEpochDay()).count { it in days }
+}
 
 internal class CheckInRepository(private val dao: CheckInDao) {
     fun observeItems() = dao.observeItems()
 
-    fun observeMonth(id: Long, month: YearMonth) =
-        dao.observeMonth(id, month.atDay(1).toEpochDay(), month.atEndOfMonth().toEpochDay()).map { rows ->
-            CheckInMonth(rows.mapNotNullTo(mutableSetOf()) { it.epochDay }, rows.first().totalDays)
+    fun observeHistory(id: Long, today: LocalDate) = dao.observeDays(id).map { days ->
+        val todayEpoch = today.toEpochDay()
+        var previous = Long.MIN_VALUE
+        var streak = 0
+        var current = 0
+        var longest = 0
+        for (day in days) {
+            streak = if (day == previous + 1) streak + 1 else 1
+            if (day == todayEpoch || day == todayEpoch - 1) current = streak
+            longest = maxOf(longest, streak)
+            previous = day
         }
+        CheckInHistory(days.toSet(), current, longest)
+    }
 
     suspend fun create(name: String): Long {
         require(name.isNotBlank())

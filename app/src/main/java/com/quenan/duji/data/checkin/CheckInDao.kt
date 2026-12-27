@@ -24,20 +24,13 @@ internal data class CheckInItem(@PrimaryKey(autoGenerate = true) val id: Long = 
 )
 internal data class CheckInRecord(val itemId: Long, val epochDay: Long)
 
-internal data class CheckInMonthRow(val totalDays: Int, val epochDay: Long?)
-
 @Dao
 internal interface CheckInDao {
     @Query("SELECT * FROM duji_check_in_items ORDER BY id")
     fun observeItems(): Flow<List<CheckInItem>>
 
-    @Query("""
-        SELECT totals.totalDays, days.epochDay
-        FROM (SELECT COUNT(*) AS totalDays FROM duji_check_in_days WHERE itemId = :itemId) AS totals
-        LEFT JOIN duji_check_in_days AS days
-            ON days.itemId = :itemId AND days.epochDay BETWEEN :firstDay AND :lastDay
-    """)
-    fun observeMonth(itemId: Long, firstDay: Long, lastDay: Long): Flow<List<CheckInMonthRow>>
+    @Query("SELECT epochDay FROM duji_check_in_days WHERE itemId = :itemId ORDER BY epochDay")
+    fun observeDays(itemId: Long): Flow<List<Long>>
 
     @Insert
     suspend fun insert(item: CheckInItem): Long

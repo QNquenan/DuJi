@@ -234,7 +234,7 @@ private fun DatePickerDialog(
 }
 
 @Composable
-private fun SolarDayDatePicker(
+internal fun SolarDayDatePicker(
     epoch: Long,
     hideYear: Boolean,
     onSelect: (Long) -> Unit,

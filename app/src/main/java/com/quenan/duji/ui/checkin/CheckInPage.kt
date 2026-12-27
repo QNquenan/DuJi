@@ -24,20 +24,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.UiSpacing
+import java.time.YearMonth
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.TabRow
-import top.yukonga.miuix.kmp.basic.TabRowDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.VerticalDivider
+import top.yukonga.miuix.kmp.glass.GlassScrollableTabRow
+import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -52,6 +53,7 @@ internal fun CheckInPage(
     val state by viewModel.state.collectAsStateWhenMainPageIdle(workState)
     val page = state
     val selected = page?.selected
+    val calendar = if (selected != null) rememberCheckInCalendar(page.today) else null
     val anchor = rememberGlassPopupAnchor()
     var expanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -64,7 +66,7 @@ internal fun CheckInPage(
         navigationIcon = {
             TopBarIconButton(MiuixIcons.Symbol.Settings, stringResource(R.string.settings), onOpenSettings)
         },
-        actions = { DayMoreButton(anchor) { expanded = true } },
+        actions = { if (selected != null) DayMoreButton(anchor) { expanded = true } },
         topLayer = { backdrop ->
             DayDropdownMenu(
                 show = expanded,
@@ -96,9 +98,9 @@ internal fun CheckInPage(
                 ))),
             )
             CheckInDialog(viewModel, backdrop)
+            if (calendar != null) CheckInDateDialog(calendar, backdrop)
         },
     ) {
-        item { Spacer(Modifier.height(UiSpacing.cardGap)) }
         if (page == null || page.failed) {
             item {
                 Box(Modifier.fillMaxWidth().fillParentMaxHeight(0.6f), contentAlignment = Alignment.Center) {
@@ -108,48 +110,86 @@ internal fun CheckInPage(
             }
             return@PageScaffold
         }
-        if (selected != null) {
-            item(key = "check_in_tabs") {
-                TabRow(
+        if (selected == null || calendar == null) {
+            emptyState(
+                title = R.string.check_in_empty,
+                description = R.string.check_in_empty_description,
+                icon = MiuixIcons.Symbol.Ok,
+                actionLabel = R.string.add_check_in,
+                onAction = { viewModel.openDialog(CheckInAction.CREATE) },
+            )
+            return@PageScaffold
+        }
+        item { Spacer(Modifier.height(UiSpacing.cardGap)) }
+        item(key = "check_in_tabs") {
+            val tabBackdrop = rememberBlurBackdrop()
+            Box(Modifier.fillMaxWidth().padding(bottom = UiSpacing.cardGap)) {
+                Box(Modifier.matchParentSize().pageBackdrop(tabBackdrop))
+                GlassScrollableTabRow(
                     tabs = remember(page.items) { page.items.map { it.name } },
-                    selectedTabIndex = page.selectedIndex,
-                    onTabSelected = { viewModel.select(page.items[it].id) },
-                    modifier = Modifier.padding(horizontal = UiSpacing.pageHorizontal).padding(bottom = UiSpacing.cardGap),
-                    maxWidth = UiSpacing.checkInTabMaxWidth,
-                    colors = TabRowDefaults.tabRowColors(selectedContentColor = MiuixTheme.colorScheme.primary),
+                    selectedIndex = page.selectedIndex,
+                    onSelect = { viewModel.select(page.items[it].id) },
+                    backdrop = tabBackdrop,
+                    contentPadding = PaddingValues(horizontal = UiSpacing.pageHorizontal),
+                    colors = GlassTabRowDefaults.primaryColors(
+                        selectedContainerColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.85f),
+                    ),
                 )
             }
         }
-        checkInCalendar(page.today, page.month.days)
-        item(key = "check_in_stats") {
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
-                    .padding(bottom = UiSpacing.cardGap),
-                insideMargin = PaddingValues(UiSpacing.cardContent),
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    CheckInCount(stringResource(R.string.check_in_this_month), page.month.days.size, Modifier.weight(1f))
-                    VerticalDivider(Modifier.height(UiSpacing.checkInDaySize))
-                    CheckInCount(stringResource(R.string.check_in_total), page.month.totalDays, Modifier.weight(1f))
-                }
-            }
-        }
+        val history = page.history
+        checkInCalendar(calendar, page.today, history.days)
+        groupedCardItems(listOf(
+            DayCardItem("check_in_stats") {
+                val month = calendar.month
+                CheckInCountRow(
+                    firstLabel = stringResource(
+                        if (month == YearMonth.from(page.today)) R.string.check_in_this_month
+                        else R.string.check_in_selected_month,
+                    ),
+                    firstCount = history.countIn(month),
+                    secondLabel = stringResource(R.string.check_in_total),
+                    secondCount = history.days.size,
+                    modifier = Modifier.padding(top = UiSpacing.cardContent),
+                )
+            },
+            DayCardItem("check_in_streaks") {
+                CheckInCountRow(
+                    firstLabel = stringResource(R.string.check_in_streak),
+                    firstCount = history.currentStreak,
+                    secondLabel = stringResource(R.string.check_in_longest_streak),
+                    secondCount = history.longestStreak,
+                    modifier = Modifier.padding(vertical = UiSpacing.cardContent),
+                )
+            },
+        ))
         item(key = "check_in_button") {
             TextButton(
-                text = stringResource(when {
-                    selected == null -> R.string.add_check_in
-                    page.checkedToday -> R.string.check_in_done
-                    else -> R.string.check_in
-                }),
-                onClick = {
-                    if (selected == null) viewModel.openDialog(CheckInAction.CREATE)
-                    else viewModel.checkIn(selected.id)
-                },
+                text = stringResource(if (page.checkedToday) R.string.check_in_done else R.string.check_in_today),
+                onClick = { viewModel.checkIn(selected.id) },
                 enabled = !page.checkedToday,
                 colors = ButtonDefaults.textButtonColorsPrimary(),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal),
             )
         }
+    }
+}
+
+@Composable
+private fun CheckInCountRow(
+    firstLabel: String,
+    firstCount: Int,
+    secondLabel: String,
+    secondCount: Int,
+    modifier: Modifier,
+) {
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = UiSpacing.cardContent),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CheckInCount(firstLabel, firstCount, Modifier.weight(1f))
+        VerticalDivider(Modifier.height(UiSpacing.checkInDaySize))
+        CheckInCount(secondLabel, secondCount, Modifier.weight(1f))
     }
 }
 

@@ -79,6 +79,7 @@ internal fun CheckInDialog(viewModel: CheckInViewModel, backdrop: Backdrop?) {
                     state = name,
                     modifier = Modifier.fillMaxWidth(),
                     label = stringResource(R.string.check_in_name),
+                    useLabelAsPlaceholder = true,
                     readOnly = busy,
                     lineLimits = TextFieldLineLimits.SingleLine,
                 )

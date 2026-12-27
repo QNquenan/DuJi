@@ -4,12 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quenan.duji.R
+import com.quenan.duji.data.checkin.CheckInHistory
 import com.quenan.duji.data.checkin.CheckInItem
-import com.quenan.duji.data.checkin.CheckInMonth
 import com.quenan.duji.data.checkin.CheckInRepository
 import com.quenan.duji.data.day.DayTimeSource
 import java.time.LocalDate
-import java.time.YearMonth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,11 +30,11 @@ internal data class CheckInState(
     val items: List<CheckInItem>,
     val selectedIndex: Int,
     val today: LocalDate,
-    val month: CheckInMonth = CheckInMonth(),
+    val history: CheckInHistory = CheckInHistory(),
     val failed: Boolean = false,
 ) {
     val selected get() = items.getOrNull(selectedIndex)
-    val checkedToday get() = today.toEpochDay() in month.days
+    val checkedToday get() = today.toEpochDay() in history.days
 }
 
 internal enum class CheckInAction { CREATE, EDIT, DELETE }
@@ -68,7 +67,7 @@ internal class CheckInViewModel(
         }.flatMapLatest { page ->
             val item = page.selected
             if (item == null) flowOf(page)
-            else repository.observeMonth(item.id, YearMonth.from(page.today)).map { page.copy(month = it) }
+            else repository.observeHistory(item.id, page.today).map { page.copy(history = it) }
         }.catch {
             emit(CheckInState(emptyList(), 0, LocalDate.now(), failed = true))
         }
