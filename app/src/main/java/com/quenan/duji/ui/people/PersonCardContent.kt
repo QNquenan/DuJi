@@ -6,16 +6,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -38,24 +36,16 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun PersonCardContent(item: PersonListItem) {
     val person = item.person
     val colors = MiuixTheme.colorScheme
-    val palette = StatusColors.eventPresets
-    val accent = palette[Math.floorMod(person.id, palette.size.toLong()).toInt()]
+    val accent = StatusColors.eventColor(person.color)
     val ink = lerp(accent, colors.onSurface, 0.42f)
     val wash = remember(accent) {
         Brush.horizontalGradient(0f to accent.copy(alpha = 0.09f), 0.6f to accent.copy(alpha = 0f))
     }
-    val configuration = LocalConfiguration.current
-    val compact = configuration.screenWidthDp < 360 || configuration.fontScale > 1.2f
-    val gender = when (person.gender) {
-        0 -> stringResource(R.string.person_gender_male)
-        1 -> stringResource(R.string.person_gender_female)
-        else -> ""
-    }
     val subtitle = listOf(
-        if (compact) person.relationship else "",
-        gender,
-        person.phone.ifBlank { person.appellation },
+        person.relationship,
+        person.appellation,
     ).filter(String::isNotBlank).joinToString("  ·  ")
+    val avatarBackground = accent.copy(alpha = 0.22f).compositeOver(colors.surface)
     BasicComponent(
         modifier = Modifier.background(wash),
         insideMargin = PaddingValues(UiSpacing.cardContent),
@@ -64,7 +54,7 @@ internal fun PersonCardContent(item: PersonListItem) {
                 text = item.monogram,
                 modifier = Modifier.padding(end = UiSpacing.compactGap).size(52.dp)
                     .clearAndSetSemantics {}
-                    .squircleBackground(accent.copy(alpha = 0.2f), 18.dp)
+                    .squircleBackground(avatarBackground, 18.dp)
                     .wrapContentSize(),
                 style = MiuixTheme.textStyles.title2,
                 fontWeight = FontWeight.SemiBold,
@@ -85,19 +75,6 @@ internal fun PersonCardContent(item: PersonListItem) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (!compact && person.relationship.isNotBlank()) {
-                Text(
-                    text = person.relationship,
-                    modifier = Modifier.padding(start = UiSpacing.inlineGap).widthIn(max = 76.dp)
-                        .squircleBackground(accent.copy(alpha = 0.13f), 12.dp)
-                        .padding(horizontal = UiSpacing.inlineGap, vertical = 2.dp),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
         if (subtitle.isNotEmpty()) {
             Text(

@@ -207,9 +207,9 @@ internal fun DayEventCard(
     val gradient = remember(eventColor) {
         eventColor.takeIf { it.alpha > 0f }?.let { color ->
             Brush.horizontalGradient(
-                0f to color.copy(alpha = 0f),
-                0.35f to color.copy(alpha = 0f),
-                1f to color.copy(alpha = color.alpha * 0.24f),
+                0f to color.copy(alpha = color.alpha * 0.24f),
+                0.65f to color.copy(alpha = 0f),
+                1f to color.copy(alpha = 0f),
             )
         }
     }

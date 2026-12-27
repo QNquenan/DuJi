@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -55,6 +56,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.symbol.SymbolWeights
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
@@ -111,6 +113,7 @@ internal fun AddPersonSheet(
 ) {
     val name = rememberTextFieldState(initialDraft?.name.orEmpty())
     var gender by rememberSaveable { mutableIntStateOf(initialDraft?.gender ?: 2) }
+    var color by rememberSaveable { mutableStateOf(initialDraft?.color) }
     var fields by rememberSaveable { mutableStateOf(initialPersonFields(initialDraft)) }
     val inputs = mapOf(
         PersonField.Phone to rememberTextFieldState(initialDraft?.phone.orEmpty()),
@@ -175,6 +178,7 @@ internal fun AddPersonSheet(
                             onConfirm(PersonDraft(
                                 name = trimmedName,
                                 gender = gender,
+                                color = color,
                                 phone = inputs.getValue(PersonField.Phone).text.toString(),
                                 address = inputs.getValue(PersonField.Address).text.toString(),
                                 appellation = inputs.getValue(PersonField.Appellation).text.toString(),
@@ -214,6 +218,20 @@ internal fun AddPersonSheet(
                         selectedIndex = gender,
                         onSelectedIndexChange = { gender = it },
                         backdrop = sheetBackdrop,
+                    )
+                },
+                DayCardItem("color") {
+                    val previewColor = StatusColors.eventColor(color)
+                    DayValueRow(
+                        title = stringResource(R.string.theme_color),
+                        value = null,
+                        onClick = { openOverlay("color") },
+                        preview = {
+                            Box(
+                                Modifier.padding(end = 8.dp).size(width = 36.dp, height = 22.dp)
+                                    .squircleBackground(previewColor, 6.dp),
+                            )
+                        },
                     )
                 },
             ))
@@ -298,6 +316,18 @@ internal fun AddPersonSheet(
                 birthday = date
                 lunar = isLunar
                 hideYear = hidden
+            },
+        )
+        "color" -> DayColorPicker(
+            show = show && overlayVisible,
+            backdrop = sheetBackdrop,
+            initialColor = color,
+            title = stringResource(R.string.theme_color),
+            onDismiss = { overlayVisible = false },
+            onDismissFinished = { overlay = null },
+            onConfirm = {
+                color = it
+                overlayVisible = false
             },
         )
     }

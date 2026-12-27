@@ -29,7 +29,7 @@
 
 ## 人物档案与生日关联
 
-[Person](../app/src/main/java/com/quenan/duji/data/people/PersonModels.kt) 保存姓名、性别、联系方式、称呼、关系、生日、备注和偏好。姓名必填，爱吃的食物、忌口和爱好各自去除空项后按换行符存储。生日保存公历 epochDay、是否使用农历和是否隐藏年份。
+[Person](../app/src/main/java/com/quenan/duji/data/people/PersonModels.kt) 保存姓名、性别、主题色、联系方式、称呼、关系、生日、备注和偏好。主题色为空时跟随当前主题色，也可以保存透明色或固定颜色。姓名必填，爱吃的食物、忌口和爱好各自去除空项后按换行符存储。生日保存公历 epochDay、是否使用农历和是否隐藏年份。
 
 [PersonDao.observeAll](../app/src/main/java/com/quenan/duji/data/people/PersonDao.kt) 返回全部档案。[PeopleViewModel](../app/src/main/java/com/quenan/duji/ui/people/PeopleViewModel.kt) 在 `Dispatchers.Default` 计算头像首字和生日倒计时，详情页复用同一倒计时函数。人物页在内存中按姓名筛选和排序，方向由 `rememberSaveable` 保存，不写入 DataStore。
 
@@ -66,7 +66,7 @@
 
 - [DayList](../app/src/main/java/com/quenan/duji/ui/day/DayList.kt) 和搜索结果共用列表、双列块日历两种布局，均按日历天数计算。置顶与未置顶各自分组，两组都有数据时才显示分隔线。
 - 列表与搜索结果复用单行卡片，上下内边距各 10dp。天数预留五位数字宽度，单位「天」与数字间隔 4dp。开启「起始日 +1」时，显示天数加一。
-- 事件颜色 `color` 为 `null` 时跟随主题色，透明 ARGB（0）表示不要颜色，其余值为固定颜色。自定义颜色即使与当前主题色相同也仍按固定颜色保存。单行卡片有事件色时显示从右向左淡出的渐变。
+- 事件颜色 `color` 为 `null` 时跟随主题色，透明 ARGB（0）表示不要颜色，其余值为固定颜色。自定义颜色即使与当前主题色相同也仍按固定颜色保存。单行卡片有事件色时显示从左向右、从卡片开头开始淡出的渐变。
 - 名称背景色 `nameBackgroundColor` 独立保存。空值或透明色不显示底纹，选择主题色时保存当时的颜色值。
 - 点击日子按 ID 打开详情，长按可编辑或删除。详情更多菜单提供编辑、外观、视图和删除。编辑复用新增表单，未修改日期或周期时保留原计算锚点。
 - [详情卡片](../app/src/main/java/com/quenan/duji/ui/day/DayDetailCard.kt) 与块日历共用布局。详情卡片最大边长 320dp，居中后上移 24dp，顶端显示事件名称和状态，中间显示时长，底部显示日期与星期。

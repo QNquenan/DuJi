@@ -70,6 +70,7 @@ internal class PersonRepository(private val database: DujiDatabase, private val 
         return Person(
             name = normalized.name,
             gender = normalized.gender,
+            color = normalized.color,
             phone = normalized.phone.trim(),
             address = normalized.address.trim(),
             appellation = normalized.appellation.trim(),

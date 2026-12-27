@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 internal data class PersonDraft(
     val name: String,
     val gender: Int,
+    val color: Int?,
     val phone: String,
     val address: String,
     val appellation: String,
@@ -30,6 +31,7 @@ internal data class Person(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val gender: Int,
+    val color: Int?,
     val phone: String,
     val address: String,
     val appellation: String,
@@ -49,6 +51,7 @@ internal data class Person(
 internal fun Person.toDraft(): PersonDraft = PersonDraft(
     name = name,
     gender = gender,
+    color = color,
     phone = phone,
     address = address,
     appellation = appellation,
