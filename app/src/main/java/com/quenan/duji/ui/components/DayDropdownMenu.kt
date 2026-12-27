@@ -44,6 +44,7 @@ internal data class DayMenuItem(
     val summary: String? = null,
     val children: List<DayMenuItem> = emptyList(),
     val destructive: Boolean = false,
+    val enabled: Boolean = true,
 )
 
 internal data class DayMenuGroup(val items: List<DayMenuItem>)
@@ -185,6 +186,7 @@ private fun DayMenuRow(
         icon = remember(item.icon) { item.icon?.toImageVector() },
         summary = item.summary,
         selected = item.selected,
+        enabled = item.enabled,
         showArrow = item.children.isNotEmpty(),
         arrowRotation = arrowRotation,
         modifier = modifier,

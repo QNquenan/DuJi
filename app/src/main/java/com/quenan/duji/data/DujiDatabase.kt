@@ -9,24 +9,30 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.quenan.duji.data.checkin.CheckInDao
+import com.quenan.duji.data.checkin.CheckInItem
+import com.quenan.duji.data.checkin.CheckInRecord
 import com.quenan.duji.data.day.DayDao
 import com.quenan.duji.data.day.DayEvent
 import com.quenan.duji.data.people.Person
 import com.quenan.duji.data.people.PersonDao
 
 @Database(
-    entities = [DayEvent::class, Person::class], version = 16, exportSchema = true,
+    entities = [DayEvent::class, Person::class, CheckInItem::class, CheckInRecord::class],
+    version = 17, exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 5, to = 6), AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9, spec = DujiDatabase.RemoveCardOpacity::class),
         AutoMigration(from = 9, to = 10),
         AutoMigration(from = 10, to = 11, spec = DujiDatabase.SplitCardTint::class),
         AutoMigration(from = 11, to = 12),
+        AutoMigration(from = 16, to = 17),
     ],
 )
 internal abstract class DujiDatabase : RoomDatabase() {
     abstract fun dayDao(): DayDao
     abstract fun personDao(): PersonDao
+    abstract fun checkInDao(): CheckInDao
 
     @DeleteColumn(tableName = "day_events", columnName = "appearance_opacity")
     class RemoveCardOpacity : AutoMigrationSpec

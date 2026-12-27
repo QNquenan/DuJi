@@ -1,10 +1,10 @@
 # 本地存储
 
-日子与人物档案共用一个 Room 数据库，设置写入 Preferences DataStore，背景图片保存在应用私有目录。当前没有通知调度、云同步或应用内完整备份。
+日子、人物档案和打卡共用一个 Room 数据库，设置写入 Preferences DataStore，背景图片保存在应用私有目录。当前没有通知调度、云同步或应用内完整备份。
 
 ## 入口与设置
 
-`DujiApplication.container` 按需创建存储依赖。[AppContainer](../app/src/main/java/com/quenan/duji/data/AppContainer.kt) 将同一个数据库提供给日子与人物仓库，`MainActivity` 将容器传给 `DujiApp`。页面通过 ViewModel 订阅数据和提交修改。
+`DujiApplication.container` 按需创建存储依赖。[AppContainer](../app/src/main/java/com/quenan/duji/data/AppContainer.kt) 将同一个数据库提供给日子、人物和打卡仓库，`MainActivity` 将容器传给 `DujiApp`。页面通过 ViewModel 订阅数据和提交修改。
 
 [SettingsRepository](../app/src/main/java/com/quenan/duji/data/settings/SettingsRepository.kt) 维护名为 `settings` 的 DataStore。根部 `SettingsViewModel` 提供共享设置，`DayViewModel` 直接订阅日子的排序和视图。
 
@@ -88,11 +88,16 @@
 
 [PrivateFileStore](../app/src/main/java/com/quenan/duji/data/files/PrivateFileStore.kt) 提供通用 Uri 导入和相对路径解析、删除，路径限制在附件目录内。
 
-## 尚未实现的模块
+## 打卡
 
-打卡和番茄钟目前只有主页空状态，以下为后续存储设想。
+[CheckInDao](../app/src/main/java/com/quenan/duji/data/checkin/CheckInDao.kt) 将打卡项保存在 `duji_check_in_items`，记录保存在 `duji_check_in_days`。记录的联合主键为项目 ID 和设备本地日期 `epochDay`，每项每天最多记一次。改名保留记录，确认删除时通过外键级联删除该项的记录。
 
-- 打卡项目与记录分表，按项目和日期索引。
+[CheckInViewModel](../app/src/main/java/com/quenan/duji/ui/checkin/CheckInViewModel.kt) 按 ID 恢复选中的标签，项目切换或设备日期变化后重新订阅当月数据。查询只返回当月打卡日期和 SQL 统计的累计天数，本月没有打卡时仍保留累计天数。
+
+## 番茄钟存储设想
+
+番茄钟目前只有主页空状态。
+
 - 番茄钟会话按开始时间索引，在状态变化时写盘。同次开机的计时使用 `elapsedRealtime`，真实发生时间单独保存。
 - 历史列表复用每页 50 条、预取 10 条的配置，统计通过 SQL 聚合，避免加载所有历史。
 

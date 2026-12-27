@@ -72,6 +72,7 @@ internal fun MainPage(
     viewModel: DayViewModel,
     onOpenDay: (Long) -> Unit,
     peopleViewModel: PeopleViewModel,
+    checkInViewModel: CheckInViewModel,
     onOpenPerson: (Long) -> Unit,
 ) {
     val tabs = MainTab.entries
@@ -151,6 +152,12 @@ internal fun MainPage(
                         modifier = Modifier.fillMaxWidth().trackMainNavigationInput(workState),
                         contentAlignment = Alignment.Center,
                     ) {
+                        val addAction = when (tabs[navigation.selectedPage]) {
+                            MainTab.ThoseDays -> R.string.add_day to onAddDay
+                            MainTab.People -> R.string.add_person to { peopleViewModel.openAction(PersonItemAction.CREATE) }
+                            MainTab.CheckIn -> R.string.add_check_in to { checkInViewModel.openDialog(CheckInAction.CREATE) }
+                            MainTab.Pomodoro -> null
+                        }
                         GlassNavigationBar(
                             items = navigationItems,
                             selectedIndex = navigation.selectedPage,
@@ -160,26 +167,17 @@ internal fun MainPage(
                             },
                             backdrop = backdrop,
                             modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp),
-                            trailingAction = if (navigation.selectedPage == MainTab.ThoseDays.ordinal ||
-                                navigation.selectedPage == MainTab.People.ordinal) {
+                            trailingAction = if (addAction != null) {
                                 {
                                     GlassFloatingActionButton(
-                                        onClick = {
-                                            if (navigation.selectedPage == MainTab.People.ordinal) {
-                                                peopleViewModel.openAction(PersonItemAction.CREATE)
-                                            }
-                                            else onAddDay()
-                                        },
+                                        onClick = addAction.second,
                                         backdrop = backdrop,
                                         size = 54.dp,
                                         fill = MiuixTheme.colorScheme.primary.copy(alpha = 0.85f),
                                     ) {
                                         Icon(
                                             imageVector = MiuixIcons.Symbol.Add.toImageVector(),
-                                            contentDescription = stringResource(
-                                                if (navigation.selectedPage == MainTab.People.ordinal) R.string.add_person
-                                                else R.string.add_day,
-                                            ),
+                                            contentDescription = stringResource(addAction.first),
                                             tint = MiuixTheme.colorScheme.onPrimary,
                                             modifier = Modifier.size(28.dp),
                                         )
@@ -247,6 +245,13 @@ internal fun MainPage(
                         viewModel = peopleViewModel,
                         onOpenPerson = onOpenPerson,
                         onPersonAction = peopleViewModel::openAction,
+                    )
+                } else if (page == MainTab.CheckIn.ordinal) {
+                    CheckInPage(
+                        viewModel = checkInViewModel,
+                        workState = workState,
+                        bottomBarPadding = contentPadding,
+                        onOpenSettings = onOpenSettings,
                     )
                 } else {
                     PageScaffold(

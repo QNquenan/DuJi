@@ -50,6 +50,22 @@
     <string name="person_remove_item">移除此项</string>
     <string name="person_list_item">第 %1$d 项</string>
     <string name="check_in">打卡</string>
+    <string name="add_check_in">添加打卡项</string>
+    <string name="edit_check_in">修改打卡项</string>
+    <string name="modify_check_in">修改</string>
+    <string name="delete_check_in">删除打卡项</string>
+    <string name="delete_check_in_confirmation">确定删除“%1$s”和它的所有打卡记录吗？删除后无法恢复。</string>
+    <string name="check_in_name">打卡项名称</string>
+    <string name="check_in_this_month">本月打卡</string>
+    <string name="check_in_total">累计打卡</string>
+    <plurals name="check_in_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <string name="check_in_marked">已打卡</string>
+    <string name="check_in_done">今日已打卡</string>
+    <string name="check_in_success">打卡成功</string>
+    <string name="check_in_failed">打卡失败，请重试</string>
+    <string name="check_in_read_failed">读取打卡记录失败，点击重试</string>
     <string name="pomodoro">番茄钟</string>
     <string name="settings">设置</string>
     <string name="back">返回</string>

@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -61,12 +62,19 @@ internal fun DujiApp(container: AppContainer) {
                     }
                 }
                 val peopleViewModel: PeopleViewModel = viewModel(factory = peopleFactory)
+                val checkInFactory = remember(container) {
+                    viewModelFactory {
+                        initializer { CheckInViewModel(container.checkIns, container.dayTime, createSavedStateHandle()) }
+                    }
+                }
+                val checkInViewModel: CheckInViewModel = viewModel(factory = checkInFactory)
                 NavigationPage {
                     MainPage(
                         onOpenSettings = { push(route, AppRoute.Settings) },
                         viewModel = dayViewModel,
                         onOpenDay = { id -> push(route, AppRoute.DayDetail(id)) },
                         peopleViewModel = peopleViewModel,
+                        checkInViewModel = checkInViewModel,
                         onOpenPerson = { id -> push(route, AppRoute.PersonDetail(id)) },
                     )
                 }

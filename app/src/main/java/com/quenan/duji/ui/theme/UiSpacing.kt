@@ -23,6 +23,9 @@ internal object UiSpacing {
     val dayDetailMaxWidth = 320.dp
     val dayDetailCorner = 32.dp
     val dayCalendarCorner = 16.dp
+    val checkInDaySize = 34.dp
+    val checkInDayCorner = 12.dp
+    val checkInTabMaxWidth = 160.dp
     val dayShortcutCorner = 20.dp
     val dayShortcutItemCorner = 14.dp
     val dayShortcutItemWidth = 58.dp
