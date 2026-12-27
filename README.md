@@ -1,0 +1,47 @@
+# 嘟记 · Duji
+
+嘟记是一款用 Kotlin、Jetpack Compose 和 Miuix 编写的 Android 应用。日子和人物档案保存在本机，人物生日可以关联到「那些日子」。
+
+## 功能与源码入口
+
+| 功能 | 当前实现 | 从这里读起 |
+| --- | --- | --- |
+| 那些日子 | 列表与双列块日历、搜索、排序、置顶、增删改、公历与农历重复日期 | [ThoseDaysPage](app/src/main/java/com/quenan/duji/ui/day/ThoseDaysPage.kt) · [DayViewModel](app/src/main/java/com/quenan/duji/ui/day/DayViewModel.kt) |
+| 日子详情 | 年、月、周、日视图，精确到秒的计时，壁纸与卡片外观编辑 | [DayDetailPage](app/src/main/java/com/quenan/duji/ui/day/DayDetailPage.kt) · [外观编辑](app/src/main/java/com/quenan/duji/ui/day/appearance/) |
+| 人物档案 | 搜索、姓名排序、增删改、联系方式与偏好、生日倒计时及关联 | [PeoplePage](app/src/main/java/com/quenan/duji/ui/people/PeoplePage.kt) · [PersonDetailPage](app/src/main/java/com/quenan/duji/ui/people/PersonDetailPage.kt) |
+| 设置 | 搜索并定位个性化选项，切换深浅模式、莫奈取色、主题色、默认主页和预测性返回 | [SettingsPage](app/src/main/java/com/quenan/duji/ui/settings/SettingsPage.kt) · [PersonalizationPage](app/src/main/java/com/quenan/duji/ui/settings/PersonalizationPage.kt) |
+| 打卡、番茄钟 | 主页已有标签和空状态，尚无记录或计时逻辑 | [MainPage](app/src/main/java/com/quenan/duji/ui/app/MainPage.kt) |
+
+日子表单会保存提醒时间和提前天数，目前没有系统通知调度、云同步或应用内完整备份。
+
+## 启动与导航
+
+1. [DujiApplication](app/src/main/java/com/quenan/duji/DujiApplication.kt) 持有应用级 [AppContainer](app/src/main/java/com/quenan/duji/data/AppContainer.kt)，按需创建数据库、各业务仓库、日期来源和文件存储。
+2. [MainActivity](app/src/main/java/com/quenan/duji/MainActivity.kt) 是唯一的 Activity。它将容器传给 [DujiApp](app/src/main/java/com/quenan/duji/ui/app/DujiApp.kt)，由根部共享设置和主题，按导航条目创建业务 ViewModel 与弹层宿主。
+3. 主页的四个标签用 `HorizontalPager` 切换。Miuix `NavDisplay` 管理主页、日子详情、人物详情、设置和个性化页面。[AppNavigation](app/src/main/java/com/quenan/duji/ui/app/AppNavigation.kt) 保存和恢复路由、记录 ID 及设置搜索目标。
+4. [AppBackNavigation](app/src/main/java/com/quenan/duji/ui/app/AppBackNavigation.kt) 统一接入 `NavigationEvent`。页面和弹层共用预测性返回开关，关闭后仍处理返回完成事件。
+
+## 跟踪一次日子保存
+
+[AddDaySheet](app/src/main/java/com/quenan/duji/ui/day/AddDaySheet.kt) 将表单整理为 `DayDraft`，交给 `DayViewModel.create`。[DayRepository](app/src/main/java/com/quenan/duji/data/day/DayRepository.kt) 校验字段、计算下次发生日期，再通过 [DayDao](app/src/main/java/com/quenan/duji/data/day/DayDao.kt) 写入 Room。写入成功后，主页关闭抽屉，在动画结束后显示系统 Toast。
+
+列表通过 Paging 观察 `day_events` 的变化。[MainPageWorkState](app/src/main/java/com/quenan/duji/ui/app/MainPageWorkState.kt) 在切换标签或页面转场期间推迟日子列表的界面更新，空闲后先让 [DayListPresentation](app/src/main/java/com/quenan/duji/ui/day/DayListPresentation.kt) 展示新快照，再恢复表单预加载。
+
+## 常见改动从哪里入手
+
+- **日期计算**　[DayCalendar](app/src/main/java/com/quenan/duji/calendar/DayCalendar.kt) 处理农历转换和可选日期，[DayOccurrences](app/src/main/java/com/quenan/duji/data/day/DayOccurrences.kt) 计算下次发生日期。修改每年重复规则也会影响人物生日倒计时。
+- **搜索与排序**　[DayRepository](app/src/main/java/com/quenan/duji/data/day/DayRepository.kt) 在数据库中查询并分页。人物页通过 [PeopleViewModel](app/src/main/java/com/quenan/duji/ui/people/PeopleViewModel.kt) 订阅全部档案，再由页面筛选和排序。
+- **生日关联**　[PersonRepository.saveBirthday](app/src/main/java/com/quenan/duji/data/people/PersonRepository.kt) 在保存人物的同一事务中创建或更新日子。解除关联和删除人物都会保留已有日子。详见[本地存储](docs/storage.md)。
+- **通用界面**　[PageScaffold](app/src/main/java/com/quenan/duji/ui/app/PageScaffold.kt) 负责顶栏、内容区和搜索层。[共享组件](app/src/main/java/com/quenan/duji/ui/components/) 包含日期选择器、分组卡片、菜单和抽屉采样宿主。[主题目录](app/src/main/java/com/quenan/duji/ui/theme/) 集中管理配色和间距。
+
+## 开发与验证
+
+[Gradle 工程](settings.gradle.kts) 只包含 `:app`。[example/android](example/android/) 是 Miuix 用法参考，[pixel_android_icon](pixel_android_icon/) 存放图标素材。应用实际使用的资源位于 [app/src/main/res](app/src/main/res/)，默认文案为英文，中文文案在 `values-zh`。
+
+[应用构建配置](app/build.gradle.kts) 使用 Java / Kotlin JVM 21，最低 API 33，目标 API 37，编译 SDK 37.2。依赖版本见[版本目录](gradle/libs.versions.toml)。在仓库根目录用 PowerShell 执行 Kotlin 编译检查。
+
+```powershell
+.\gradlew.bat :app:compileDebugKotlin
+```
+
+开发前阅读 [AGENTS.md](AGENTS.md)，修改 UI 前阅读 [UI 规范](docs/ui.md)，变更数据库结构时查阅 [Room 迁移记录](app/schemas/README.md)。按仓库约定，自动化助手不运行测试，打包和真机验收由用户执行。
