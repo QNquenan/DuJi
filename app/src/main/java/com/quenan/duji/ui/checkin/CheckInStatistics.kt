@@ -44,7 +44,7 @@ internal fun LazyListScope.checkInStatistics(
     calendar: CheckInCalendarState,
     today: LocalDate,
     history: CheckInHistory,
-    transition: Modifier,
+    reveal: DaySheetRevealState?,
 ) {
     val row = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
         .padding(bottom = UiSpacing.cardGap)
@@ -52,23 +52,23 @@ internal fun LazyListScope.checkInStatistics(
     item(key = "check_in_stats", contentType = "check_in_stats") {
         val month = calendar.month
         val label = if (month == currentMonth) R.string.check_in_this_month else R.string.check_in_selected_month
-        Row(row) {
-            CheckInMetric(MiuixIcons.Symbol.Date, label, history.countIn(month), transition)
+        Row(row.dayRowReveal(reveal, index = 2)) {
+            CheckInMetric(MiuixIcons.Symbol.Date, label, history.countIn(month))
             Spacer(Modifier.width(UiSpacing.cardGap))
-            CheckInMetric(MiuixIcons.Symbol.DigitalStatistics, R.string.check_in_total, history.days.size, transition)
+            CheckInMetric(MiuixIcons.Symbol.DigitalStatistics, R.string.check_in_total, history.days.size)
         }
     }
     item(key = "check_in_streaks", contentType = "check_in_stats") {
-        Row(row) {
-            CheckInMetric(MiuixIcons.Symbol.Activity, R.string.check_in_streak, history.currentStreak, transition)
+        Row(row.dayRowReveal(reveal, index = 3)) {
+            CheckInMetric(MiuixIcons.Symbol.Activity, R.string.check_in_streak, history.currentStreak)
             Spacer(Modifier.width(UiSpacing.cardGap))
-            CheckInMetric(MiuixIcons.Symbol.Starred, R.string.check_in_longest_streak, history.longestStreak, transition)
+            CheckInMetric(MiuixIcons.Symbol.Starred, R.string.check_in_longest_streak, history.longestStreak)
         }
     }
 }
 
 @Composable
-private fun RowScope.CheckInMetric(icon: VariableSymbol, @StringRes label: Int, days: Int, transition: Modifier) {
+private fun RowScope.CheckInMetric(icon: VariableSymbol, @StringRes label: Int, days: Int) {
     val colors = MiuixTheme.colorScheme
     val styles = MiuixTheme.textStyles
     Card(
@@ -105,7 +105,7 @@ private fun RowScope.CheckInMetric(icon: VariableSymbol, @StringRes label: Int, 
                     if (unitStart >= 0) addStyle(unitStyle, unitStart, value.length)
                 }
             },
-            modifier = Modifier.padding(top = UiSpacing.inlineGap).then(transition),
+            modifier = Modifier.padding(top = UiSpacing.inlineGap),
             style = styles.title1.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,

@@ -31,7 +31,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.squircle.addSquircleRect
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-internal fun LazyListScope.checkInHeatmap(today: LocalDate, history: CheckInHistory, transition: Modifier) {
+internal fun LazyListScope.checkInHeatmap(today: LocalDate, history: CheckInHistory, reveal: DaySheetRevealState?) {
     val start = checkInYearStart(today)
     val inset = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.cardContent)
     groupedCardItems(listOf(
@@ -50,12 +50,15 @@ internal fun LazyListScope.checkInHeatmap(today: LocalDate, history: CheckInHist
                     text = pluralStringResource(R.plurals.check_in_days, history.pastYearCount, history.pastYearCount),
                     style = MiuixTheme.textStyles.subtitle,
                     color = MiuixTheme.colorScheme.primary,
-                    modifier = transition,
+                    modifier = Modifier.dayRowReveal(reveal, index = 4),
                 )
             }
         },
         DayCardItem("check_in_heatmap_grid") {
-            CheckInHeatmapGrid(start, today, history.days, inset.padding(top = UiSpacing.itemGap).then(transition))
+            CheckInHeatmapGrid(
+                start, today, history.days,
+                inset.padding(top = UiSpacing.itemGap).dayRowReveal(reveal, index = 4),
+            )
         },
         DayCardItem("check_in_heatmap_months") {
             val locale = LocalConfiguration.current.locales[0]

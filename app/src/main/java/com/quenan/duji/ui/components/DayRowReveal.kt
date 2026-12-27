@@ -17,6 +17,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -48,36 +49,88 @@ private const val CardRevealDurationMillis = RevealStartMillis + (CardGroupCount
 private const val BlurSteps = 24
 
 @Stable
-internal class DaySheetRevealState(val cardMotion: Boolean, val blurEffects: List<BlurEffect?>) {
+internal class DaySheetRevealState(
+    val cardMotion: Boolean,
+    val blurEffects: List<BlurEffect?>,
+    initiallyActive: Boolean = true,
+) {
     val progress = Animatable(0f)
-    var active by mutableStateOf(true)
+    var active by mutableStateOf(initiallyActive)
+        private set
+
+    suspend fun play(startMillis: Int = 0) {
+        val duration = if (cardMotion) CardRevealDurationMillis else 480
+        progress.snapTo(startMillis.toFloat() / duration)
+        active = true
+        progress.animateTo(1f, tween(duration - startMillis, easing = LinearEasing))
+        active = false
+    }
 }
 
 internal val LocalDaySheetReveal = staticCompositionLocalOf<DaySheetRevealState?> { null }
 private val LocalDaySheetPreparationRows = compositionLocalOf { Int.MAX_VALUE }
 
 @Composable
-internal fun rememberDaySheetReveal(show: Boolean, cardMotion: Boolean = false): DaySheetRevealState {
+private fun rememberRevealEffects(): List<BlurEffect?> {
     val density = LocalDensity.current
-    val state = remember(density, cardMotion) {
+    return remember(density) {
         val blurRadius = with(density) { 12.dp.toPx() }
-        val effects = if (cardMotion) List(BlurSteps + 1) { step ->
+        List(BlurSteps + 1) { step ->
             if (step == 0) null else {
                 val radius = blurRadius * step / BlurSteps
                 BlurEffect(radius, radius, TileMode.Decal)
             }
-        } else emptyList()
-        DaySheetRevealState(cardMotion, effects)
+        }
     }
+}
+
+@Composable
+internal fun rememberDaySheetReveal(show: Boolean, cardMotion: Boolean = false): DaySheetRevealState {
+    val effects = if (cardMotion) rememberRevealEffects() else emptyList()
+    val state = remember(cardMotion, effects) { DaySheetRevealState(cardMotion, effects) }
     LaunchedEffect(show, state) {
-        if (!show) return@LaunchedEffect
-        state.active = true
-        state.progress.snapTo(0f)
-        val duration = if (cardMotion) CardRevealDurationMillis else 480
-        state.progress.animateTo(1f, tween(duration, easing = LinearEasing))
-        state.active = false
+        if (show) state.play()
     }
     return state
+}
+
+@Composable
+internal fun rememberCardSwitchReveal(itemId: Long): DaySheetRevealState {
+    val effects = rememberRevealEffects()
+    val previousId = remember { mutableLongStateOf(itemId) }
+    val state = remember(itemId, effects, previousId) {
+        DaySheetRevealState(cardMotion = true, blurEffects = effects, initiallyActive = previousId.longValue != itemId)
+    }
+    LaunchedEffect(state) {
+        if (state.active) {
+            previousId.longValue = itemId
+            state.play(startMillis = RevealStartMillis)
+        }
+    }
+    return state
+}
+
+@Composable
+internal fun Modifier.dayRowReveal(reveal: DaySheetRevealState?, index: Int): Modifier {
+    if (reveal?.active != true) return this
+    return graphicsLayer {
+        if (reveal.cardMotion) {
+            val elapsed = reveal.progress.value * CardRevealDurationMillis
+            val fraction = ((elapsed - RevealStartMillis - index.coerceIn(0, CardGroupCount - 1) * RevealStepMillis) /
+                RevealEnterMillis).coerceIn(0f, 1f)
+            val progress = FastOutSlowInEasing.transform(fraction)
+            alpha = progress
+            translationY = (1f - progress) * 8.dp.toPx()
+            scaleX = 0.97f + 0.03f * progress
+            scaleY = scaleX
+            renderEffect = if (progress > 0f && progress < 1f) {
+                reveal.blurEffects[((1f - progress) * BlurSteps).roundToInt()]
+            } else null
+        } else {
+            compositingStrategy = CompositingStrategy.ModulateAlpha
+            alpha = ((reveal.progress.value * 480f - index.coerceAtMost(LastRevealIndex) * 24f) / 180f).coerceIn(0f, 1f)
+        }
+    }
 }
 
 @Composable
@@ -90,29 +143,7 @@ internal fun DayRowReveal(
         Spacer(Modifier.fillMaxWidth().height(60.dp))
         return
     }
-    val reveal = LocalDaySheetReveal.current
-    Box(
-        modifier = Modifier.fillMaxWidth().then(
-            if (reveal?.active == true) Modifier.graphicsLayer {
-                if (reveal.cardMotion) {
-                    val elapsed = reveal.progress.value * CardRevealDurationMillis
-                    val fraction = ((elapsed - RevealStartMillis - index.coerceIn(0, CardGroupCount - 1) * RevealStepMillis) /
-                        RevealEnterMillis).coerceIn(0f, 1f)
-                    val progress = FastOutSlowInEasing.transform(fraction)
-                    alpha = progress
-                    translationY = (1f - progress) * 8.dp.toPx()
-                    scaleX = 0.97f + 0.03f * progress
-                    scaleY = scaleX
-                    renderEffect = if (progress > 0f && progress < 1f) {
-                        reveal.blurEffects[((1f - progress) * BlurSteps).roundToInt()]
-                    } else null
-                } else {
-                    compositingStrategy = CompositingStrategy.ModulateAlpha
-                    alpha = ((reveal.progress.value * 480f - index.coerceAtMost(LastRevealIndex) * 24f) / 180f).coerceIn(0f, 1f)
-                }
-            } else Modifier,
-        ),
-    ) {
+    Box(Modifier.fillMaxWidth().dayRowReveal(LocalDaySheetReveal.current, index)) {
         content()
     }
 }

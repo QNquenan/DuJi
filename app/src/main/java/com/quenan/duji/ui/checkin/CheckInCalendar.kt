@@ -135,7 +135,7 @@ internal fun LazyListScope.checkInCalendar(
     calendar: CheckInCalendarState,
     today: LocalDate,
     days: LongSet,
-    transition: Modifier,
+    reveal: DaySheetRevealState?,
 ) {
     groupedCardItems(listOf(
         DayCardItem("check_in_month") {
@@ -180,7 +180,7 @@ internal fun LazyListScope.checkInCalendar(
         DayCardItem("check_in_dates") {
             HorizontalPager(
                 state = calendar.pager,
-                modifier = Modifier.fillMaxWidth().padding(bottom = UiSpacing.cardContent).then(transition),
+                modifier = Modifier.fillMaxWidth().padding(bottom = UiSpacing.cardContent).dayRowReveal(reveal, index = 0),
                 key = { it },
                 overscrollEffect = null,
             ) { page ->

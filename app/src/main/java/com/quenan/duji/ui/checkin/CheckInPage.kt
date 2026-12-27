@@ -1,6 +1,5 @@
 package com.quenan.duji.ui
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -11,14 +10,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -29,7 +25,6 @@ import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.glass.GlassMotion
 import top.yukonga.miuix.kmp.glass.GlassScrollableTabRow
 import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
@@ -53,7 +48,7 @@ internal fun CheckInPage(
     val page = state
     val selected = page?.selected
     val calendar = if (selected != null) rememberCheckInCalendar(page.today) else null
-    val transition = if (selected != null) rememberItemTransition(selected.id) else Modifier
+    val reveal = if (selected != null) rememberCardSwitchReveal(selected.id) else null
     val anchor = rememberGlassPopupAnchor()
     var expanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -137,7 +132,7 @@ internal fun CheckInPage(
                 )
             }
         }
-        checkInCalendar(calendar, page.today, page.history.days, transition)
+        checkInCalendar(calendar, page.today, page.history.days, reveal)
         item(key = "check_in_button", contentType = "check_in_button") {
             TextButton(
                 text = stringResource(if (page.checkedToday) R.string.check_in_done else R.string.check_in_today),
@@ -145,30 +140,10 @@ internal fun CheckInPage(
                 enabled = !page.checkedToday,
                 colors = ButtonDefaults.textButtonColorsPrimary(),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
-                    .padding(bottom = UiSpacing.cardGap).then(transition),
+                    .padding(bottom = UiSpacing.cardGap).dayRowReveal(reveal, index = 1),
             )
         }
-        checkInStatistics(calendar, page.today, page.history, transition)
-        checkInHeatmap(page.today, page.history, transition)
-    }
-}
-
-@Composable
-private fun rememberItemTransition(itemId: Long): Modifier {
-    val progress = remember { Animatable(1f) }
-    var previousId by remember { mutableLongStateOf(itemId) }
-    LaunchedEffect(itemId) {
-        if (itemId == previousId) return@LaunchedEffect
-        previousId = itemId
-        progress.snapTo(0f)
-        progress.animateTo(1f, GlassMotion.navContentFloat())
-    }
-    return remember(progress) {
-        Modifier.graphicsLayer {
-            val remaining = 1f - progress.value
-            compositingStrategy = CompositingStrategy.ModulateAlpha
-            alpha = 1f - 0.6f * remaining
-            translationY = UiSpacing.compactGap.toPx() * remaining
-        }
+        checkInStatistics(calendar, page.today, page.history, reveal)
+        checkInHeatmap(page.today, page.history, reveal)
     }
 }
