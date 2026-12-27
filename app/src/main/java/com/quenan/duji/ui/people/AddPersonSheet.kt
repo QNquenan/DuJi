@@ -513,7 +513,7 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
         SmallTitle(
             text = stringResource(field.title),
             insideMargin = PaddingValues(
-                start = UiSpacing.cardContent,
+                start = 0.dp,
                 top = 8.dp,
                 end = 28.dp,
                 bottom = 8.dp,
@@ -523,7 +523,10 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
     dayCardGroup("person_list_${field.name}", buildList {
         draft.entries.forEachIndexed { index, entry ->
             add(DayCardItem(entry.id) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.padding(end = UiSpacing.cardContent),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Box(Modifier.weight(1f)) {
                         DayInputRow(
                             title = stringResource(R.string.person_list_item, index + 1),
@@ -534,7 +537,7 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
                     IconButton(
                         onClick = { draft.entries.remove(entry) },
                         backgroundColor = Color.Transparent,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(24.dp),
                     ) {
                         Icon(
                             painter = rememberSymbolPainter(
@@ -562,7 +565,7 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
 
 @Composable
 private fun PersonAddIcon() {
-    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
         Icon(
             painter = rememberSymbolPainter(
                 MiuixIcons.Symbol.Add,
