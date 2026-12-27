@@ -61,6 +61,7 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
+import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Close1
@@ -513,7 +514,7 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
         SmallTitle(
             text = stringResource(field.title),
             insideMargin = PaddingValues(
-                start = 0.dp,
+                start = GlassCardDefaults.CornerRadius,
                 top = 8.dp,
                 end = 28.dp,
                 bottom = 8.dp,
