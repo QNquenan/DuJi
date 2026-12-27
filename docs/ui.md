@@ -5,7 +5,13 @@ Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/co
 
 - 改动ui之前可以进入 [示例app原代码](example/android) 下查看用法后再动工
 
-- 所有组件用 miuix（其内部已 squircle 渲染圆角）。全量图标使用 `MiuixIcons.Glass.*`（原生 `28.dp`，避免无故压小导致描边过细；返回按钮统一走 `BackNavigationIcon`（`GlassIconButton` + `MiuixIcons.Glass.ChevronBackward`），顶栏操作按钮走 `TopBarIconButton`（`GlassIconButton` + `28.dp` `MiuixIcons.Glass.*`）；底栏与侧边栏图标 `MiuixIcons.Glass.HomeFill` / `ControlCenter` / `Cloud` / `SettingsFill`；Badge `squircleBackground(color, 3.dp)` + 9.sp Bold Monospace。顶栏弹出菜单使用 `GlassIconButton`（`.glassPopupAnchor(anchor)` + 图标上的 `.glassPopupAnchorContent(anchor)`）配合 `TopLayer { GlassIconDropdownMenu(...) }`；分段标签使用 `GlassSegmentedTabRow`；对话框/底栏弹窗优先使用 `GlassDialog` / `GlassBottomSheet` / `GlassDropdownPreference`（配合 `PageBackdropBox` 提供的 `LocalPageBackdrop`），`GlassDialog` 内输入框统一用 `GlassTextField`。
+- **图标**统一使用 `MiuixIcons.Symbol.*`，从 `top.yukonga.miuix.kmp.icon.symbol` 导入具体图标。组件间传递 `VariableSymbol`，需要 `ImageVector` 时调用 `toImageVector()`。
+
+- **顶栏返回按钮**统一用 `BackNavigationIcon`（`MiuixIcons.Symbol.ChevronBackward`），顶栏操作按钮用 `TopBarIconButton`。两者都使用 `GlassIconButton`，图标保持 `28.dp`，避免缩小后描边过细。
+
+- **主页底栏**的「那些日子」「人物档案」「打卡」「番茄钟」依次使用 `MiuixIcons.Symbol.Years`、`MiuixIcons.Symbol.ContactsBook`、`MiuixIcons.Symbol.Ok`、`MiuixIcons.Symbol.Timer`。
+
+- 所有组件用 Miuix（其内部已用 squircle 渲染圆角）。Badge 使用 `squircleBackground(color, 3.dp)` + 9.sp Bold Monospace。顶栏弹出菜单使用 `GlassIconButton`（`.glassPopupAnchor(anchor)` + 图标上的 `.glassPopupAnchorContent(anchor)`）配合 `TopLayer { GlassIconDropdownMenu(...) }`。分段标签使用 `GlassSegmentedTabRow`。对话框和底栏弹窗优先使用 `GlassDialog` / `GlassBottomSheet` / `GlassDropdownPreference`（配合 `PageBackdropBox` 提供的 `LocalPageBackdrop`），`GlassDialog` 内输入框统一用 `GlassTextField`。
 
 - **二级下拉菜单**：优先使用 Miuix `GlassIconDropdownMenu`；如果需要补充 Miuix 默认级联菜单没有的标题图标，必须保持 `GlassTransformPopup` + `GlassSecondaryPopup` 的原位展开、玻璃采样和返回动画，不能改成独立跳转式弹层。二级面板保留带父项图标的标题行，并在标题与选项之间使用 `GlassPopupDefaults` 的横向分隔线，二级具体选项不显示图标。一级父项的 `summary` 必须实时显示二级菜单当前选中项，避免标题和实际选项脱节；打开二级菜单时要保留父项摘要、选中状态与返回箭头。
 
