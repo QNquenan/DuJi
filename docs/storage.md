@@ -35,7 +35,7 @@
 
 人物倒计时直接根据档案里的生日计算，关闭「关联那些日子」后仍可显示。[PersonRepository](../app/src/main/java/com/quenan/duji/data/people/PersonRepository.kt) 在同一个 Room 事务中保存人物和关联的日子。`people.linkedBirthdayId` 记录日子 ID，没有外键或级联删除。
 
-头像导入使用系统照片选择器，导入时在后台缩放到最长边 512px 并压缩为 WebP。`PersonAvatarStore` 使用按位图内存占用计算的 LRU 缓存，列表卡片只从缓存或私有文件加载缩略图。编辑时替换头像会清理旧文件，删除人物也会清理头像文件。
+头像导入使用系统照片选择器，选图后可在裁切弹层中拖动和缩放位置，再在后台缩放到最长边 512px 并压缩为 WebP。`PersonAvatarStore` 使用按位图内存占用计算的 LRU 缓存，列表卡片只从缓存或私有文件加载缩略图。编辑时替换或删除头像会清理旧文件，删除人物也会清理头像文件。
 
 | 操作 | 保存结果 |
 | --- | --- |

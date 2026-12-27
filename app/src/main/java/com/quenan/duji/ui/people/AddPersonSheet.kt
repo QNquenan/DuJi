@@ -65,7 +65,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
-import top.yukonga.miuix.kmp.icon.symbol.Camera1
+import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.squircle.squircleBackground
@@ -132,6 +132,7 @@ internal fun AddPersonSheet(
     var color by rememberSaveable { mutableStateOf(initialDraft?.color) }
     var avatarPath by rememberSaveable { mutableStateOf(initialDraft?.avatarPath) }
     var avatarLoading by remember { mutableStateOf(false) }
+    var avatarCropBitmap by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var fields by rememberSaveable { mutableStateOf(initialPersonFields(initialDraft)) }
     val inputs = mapOf(
         PersonField.Phone to rememberTextFieldState(initialDraft?.phone.orEmpty()),
@@ -167,12 +168,9 @@ internal fun AddPersonSheet(
         avatarLoading = true
         scope.launch {
             try {
-                val newPath = avatarStore.importImage(uri)
-                val previousPath = avatarPath
-                avatarPath = newPath
-                if (previousPath != null && previousPath != initialAvatarPath) {
-                    runCatching { avatarStore.delete(previousPath) }
-                }
+                avatarCropBitmap = avatarStore.decode(uri)
+                overlay = "avatar_crop"
+                overlayVisible = true
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
@@ -272,17 +270,38 @@ internal fun AddPersonSheet(
                                 background = MiuixTheme.colorScheme.primary.copy(alpha = 0.14f),
                                 textColor = MiuixTheme.colorScheme.primary,
                             )
-                            Box(
-                                Modifier.align(Alignment.BottomEnd).padding(10.dp).size(32.dp)
-                                    .squircleBackground(MiuixTheme.colorScheme.surfaceContainer, 12.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = MiuixIcons.Symbol.Camera1.toImageVector(),
-                                    contentDescription = avatarLabel,
-                                    tint = MiuixTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(20.dp),
-                                )
+                            if (avatarPath == null) {
+                                Box(
+                                    Modifier.align(Alignment.Center).size(40.dp)
+                                        .squircleBackground(MiuixTheme.colorScheme.surfaceContainer, 14.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = MiuixIcons.Symbol.Add.toImageVector(),
+                                        contentDescription = avatarLabel,
+                                        tint = MiuixTheme.colorScheme.primary,
+                                        modifier = Modifier.size(24.dp),
+                                    )
+                                }
+                            } else {
+                                IconButton(
+                                    onClick = {
+                                        val previousPath = avatarPath
+                                        avatarPath = null
+                                        if (previousPath != null && previousPath != initialAvatarPath) {
+                                            scope.launch { runCatching { avatarStore.delete(previousPath) } }
+                                        }
+                                    },
+                                    backgroundColor = StatusColors.danger(),
+                                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(32.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
+                                        contentDescription = stringResource(R.string.person_remove_avatar),
+                                        tint = MiuixTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.size(19.dp),
+                                    )
+                                }
                             }
                             if (avatarLoading) {
                                 Box(
@@ -431,6 +450,41 @@ internal fun AddPersonSheet(
                 overlayVisible = false
             },
         )
+        "avatar_crop" -> avatarCropBitmap?.let { bitmap ->
+            PersonAvatarCropSheet(
+                show = show && overlayVisible,
+                backdrop = sheetBackdrop,
+                bitmap = bitmap,
+                saving = avatarLoading,
+                onDismiss = { if (!avatarLoading) overlayVisible = false },
+                onDismissFinished = {
+                    avatarCropBitmap = null
+                    overlay = null
+                },
+                onConfirm = { cropped ->
+                    if (!avatarLoading) {
+                        avatarLoading = true
+                        scope.launch {
+                            try {
+                                val newPath = avatarStore.save(cropped)
+                                val previousPath = avatarPath
+                                avatarPath = newPath
+                                if (previousPath != null && previousPath != initialAvatarPath) {
+                                    runCatching { avatarStore.delete(previousPath) }
+                                }
+                                overlayVisible = false
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (_: Exception) {
+                                context.showToast(avatarImportFailed)
+                            } finally {
+                                avatarLoading = false
+                            }
+                        }
+                    }
+                },
+            )
+        }
     }
 }
 

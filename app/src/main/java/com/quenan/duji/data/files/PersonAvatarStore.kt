@@ -23,9 +23,11 @@ internal class PersonAvatarStore(context: Context, private val files: PrivateFil
     }
     private val decodeLock = Mutex()
 
-    suspend fun importImage(uri: Uri): String = withContext(Dispatchers.IO) {
-        save(decode(ImageDecoder.createSource(appContext.contentResolver, uri)))
+    suspend fun decode(uri: Uri): Bitmap = withContext(Dispatchers.IO) {
+        decode(ImageDecoder.createSource(appContext.contentResolver, uri))
     }
+
+    suspend fun importImage(uri: Uri): String = save(decode(uri))
 
     suspend fun load(path: String): Bitmap? = cache.get(path) ?: decodeLock.withLock {
         cache.get(path) ?: withContext(Dispatchers.IO) {
@@ -40,7 +42,7 @@ internal class PersonAvatarStore(context: Context, private val files: PrivateFil
         cache.remove(path)
     }
 
-    private suspend fun save(bitmap: Bitmap): String = withContext(Dispatchers.IO) {
+    suspend fun save(bitmap: Bitmap): String = withContext(Dispatchers.IO) {
         val directory = File(appContext.filesDir, "attachments")
         if (!directory.isDirectory && !directory.mkdirs()) throw IOException("Cannot create avatar directory")
         val file = File(directory, "${UUID.randomUUID()}.webp")

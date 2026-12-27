@@ -23,6 +23,8 @@
     <string name="people_search_empty_description">Try another name.</string>
     <string name="person_name">Name</string>
     <string name="person_add_avatar">Add avatar</string>
+    <string name="person_remove_avatar">Remove avatar</string>
+    <string name="person_avatar_crop">Adjust avatar</string>
     <string name="person_avatar_import_failed">Could not load this image. Please try another one.</string>
     <string name="person_gender">Gender</string>
     <string name="person_gender_male">Male</string>
