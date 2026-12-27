@@ -1,6 +1,6 @@
 # Room schema
 
-[DujiDatabase](../src/main/java/com/quenan/duji/data/DujiDatabase.kt) 当前为 [V15](com.quenan.duji.data.DujiDatabase/15.json)，包含 `day_events` 和 `people`。手动迁移在 `create()` 中注册，自动迁移在 `@Database` 中声明。没有配置破坏性重建。
+[DujiDatabase](../src/main/java/com/quenan/duji/data/DujiDatabase.kt) 当前为 [V16](com.quenan.duji.data.DujiDatabase/16.json)，包含 `day_events` 和 `people`。手动迁移在 `create()` 中注册，自动迁移在 `@Database` 中声明。没有配置破坏性重建。
 
 | 版本变化 | 迁移方式 | 主要变化 |
 | --- | --- | --- |
@@ -15,6 +15,7 @@
 | V12 → V13 | 手动 | 新建 `people` 表及姓名、创建时间索引 |
 | V13 → V14 | 手动 | 为 `people` 添加可空的 `linkedBirthdayId`，关联逻辑见[本地存储](../../docs/storage.md) |
 | V14 → V15 | 手动 | 为 `people` 添加可空的主题色 `color` |
+| V15 → V16 | 手动 | 为 `people` 添加可空的头像路径 `avatarPath` |
 
 **旧版兼容性**　[1.json](com.quenan.duji.data.DujiDatabase/1.json) 只记录本仓库的 `day_events` 结构。旧应用曾用同一版本号保存 `days`、打卡和物品表。V1 → V2 保留旧表，但没有将 `days` 的记录转换到新版列表。
 

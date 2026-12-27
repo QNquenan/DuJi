@@ -29,11 +29,13 @@
 
 ## 人物档案与生日关联
 
-[Person](../app/src/main/java/com/quenan/duji/data/people/PersonModels.kt) 保存姓名、性别、主题色、联系方式、称呼、关系、生日、备注和偏好。主题色为空时跟随当前主题色，也可以保存透明色或固定颜色。姓名必填，爱吃的食物、忌口和爱好各自去除空项后按换行符存储。生日保存公历 epochDay、是否使用农历和是否隐藏年份。
+[Person](../app/src/main/java/com/quenan/duji/data/people/PersonModels.kt) 保存姓名、性别、主题色、头像路径、联系方式、称呼、关系、生日、备注和偏好。主题色为空时跟随当前主题色，也可以保存透明色或固定颜色。头像文件保存在应用私有附件目录，`avatarPath` 为空时使用姓名首字。姓名必填，爱吃的食物、忌口和爱好各自去除空项后按换行符存储。生日保存公历 epochDay、是否使用农历和是否隐藏年份。
 
 [PersonDao.observeAll](../app/src/main/java/com/quenan/duji/data/people/PersonDao.kt) 返回全部档案。[PeopleViewModel](../app/src/main/java/com/quenan/duji/ui/people/PeopleViewModel.kt) 在 `Dispatchers.Default` 计算头像首字和生日倒计时，详情页复用同一倒计时函数。人物页在内存中按姓名筛选和排序，方向由 `rememberSaveable` 保存，不写入 DataStore。
 
 人物倒计时直接根据档案里的生日计算，关闭「关联那些日子」后仍可显示。[PersonRepository](../app/src/main/java/com/quenan/duji/data/people/PersonRepository.kt) 在同一个 Room 事务中保存人物和关联的日子。`people.linkedBirthdayId` 记录日子 ID，没有外键或级联删除。
+
+头像导入使用系统照片选择器，导入时在后台缩放到最长边 512px 并压缩为 WebP。`PersonAvatarStore` 使用按位图内存占用计算的 LRU 缓存，列表卡片只从缓存或私有文件加载缩略图。编辑时替换头像会清理旧文件，删除人物也会清理头像文件。
 
 | 操作 | 保存结果 |
 | --- | --- |

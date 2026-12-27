@@ -52,6 +52,7 @@ internal fun PersonActionOverlays(viewModel: PersonActionViewModel, backdrop: Ba
                 show = show,
                 backdrop = backdrop,
                 saveState = state.saveState,
+                avatarStore = viewModel.avatarStore,
                 onDismiss = dismiss,
                 onConfirm = { if (show) viewModel.save(it) },
                 onDismissFinished = finish,

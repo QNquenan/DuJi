@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import com.quenan.duji.R
+import com.quenan.duji.data.files.PersonAvatarStore
 import com.quenan.duji.data.people.Person
 import com.quenan.duji.ui.theme.UiSpacing
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -90,7 +91,7 @@ internal fun PeoplePage(
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val sortAnchor = rememberGlassPopupAnchor()
     val sortLabel = stringResource(R.string.sort_people)
-    PersonItemMenuHost(onOpenPerson, onPersonAction) { onLongPress ->
+    PersonItemMenuHost(onOpenPerson, onPersonAction, viewModel.avatarStore) { onLongPress ->
         PageScaffold(
             title = stringResource(R.string.people),
             bottomBarPadding = bottomBarPadding,
@@ -108,7 +109,7 @@ internal fun PeoplePage(
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
                     contentPadding = padding,
                 ) {
-                    peopleListItems(profiles, query, ascending, onOpenPerson, onLongPress)
+                    peopleListItems(profiles, query, ascending, viewModel.avatarStore, onOpenPerson, onLongPress)
                     item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }
                 }
             },
@@ -166,13 +167,14 @@ internal fun PeoplePage(
                 )
             },
         ) {
-            peopleListItems(profiles, "", ascending, onOpenPerson, onLongPress)
+            peopleListItems(profiles, "", ascending, viewModel.avatarStore, onOpenPerson, onLongPress)
         }
     }
 }
 
 private fun LazyListScope.peopleListItems(
-    profiles: List<PersonListItem>, query: String, ascending: Boolean, onOpenPerson: (Long) -> Unit,
+    profiles: List<PersonListItem>, query: String, ascending: Boolean, avatarStore: PersonAvatarStore,
+    onOpenPerson: (Long) -> Unit,
     onLongPress: (PersonListItem, Rect) -> Unit,
 ) {
     val comparator = compareBy<PersonListItem, String>(String.CASE_INSENSITIVE_ORDER) { it.person.name }
@@ -193,6 +195,7 @@ private fun LazyListScope.peopleListItems(
         var bounds = Rect.Zero
         PersonCard(
             item = item,
+            avatarStore = avatarStore,
             onClick = { onOpenPerson(item.person.id) },
             onLongPress = { onLongPress(item, bounds) },
             modifier = Modifier.onGloballyPositioned { bounds = it.boundsInWindow() },
@@ -203,6 +206,7 @@ private fun LazyListScope.peopleListItems(
 @Composable
 private fun PersonCard(
     item: PersonListItem,
+    avatarStore: PersonAvatarStore,
     onClick: (() -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -217,7 +221,7 @@ private fun PersonCard(
         onClick = onClick,
         onLongPress = onLongPress,
     ) {
-        PersonCardContent(item)
+        PersonCardContent(item, avatarStore)
     }
 }
 
@@ -229,6 +233,7 @@ private val LocalPersonMenuId = compositionLocalOf<Long?> { null }
 private fun PersonItemMenuHost(
     onOpenPerson: (Long) -> Unit,
     onPersonAction: (PersonItemAction, Person) -> Unit,
+    avatarStore: PersonAvatarStore,
     content: @Composable (onLongPress: (PersonListItem, Rect) -> Unit) -> Unit,
 ) {
     var target by remember { mutableStateOf<PersonMenuTarget?>(null) }
@@ -292,6 +297,7 @@ private fun PersonItemMenuHost(
             }
             PersonCard(
                 item = selected.item,
+                avatarStore = avatarStore,
                 onClick = {
                     if (show) {
                         pendingAction = { onOpenPerson(selected.item.person.id) }

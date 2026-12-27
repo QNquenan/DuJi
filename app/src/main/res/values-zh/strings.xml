@@ -22,6 +22,8 @@
     <string name="people_search_empty">没有找到匹配的人物</string>
     <string name="people_search_empty_description">试试其他姓名。</string>
     <string name="person_name">姓名</string>
+    <string name="person_add_avatar">添加头像</string>
+    <string name="person_avatar_import_failed">无法加载这张图片，请重试。</string>
     <string name="person_gender">性别</string>
     <string name="person_gender_male">男</string>
     <string name="person_gender_female">女</string>

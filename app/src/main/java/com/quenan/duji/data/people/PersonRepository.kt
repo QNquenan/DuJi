@@ -5,12 +5,17 @@ import com.quenan.duji.data.DujiDatabase
 import com.quenan.duji.data.day.DayDraft
 import com.quenan.duji.data.day.DayRepeat
 import com.quenan.duji.data.day.DayRepository
+import com.quenan.duji.data.files.PersonAvatarStore
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
-internal class PersonRepository(private val database: DujiDatabase, private val days: DayRepository) {
+internal class PersonRepository(
+    private val database: DujiDatabase,
+    private val days: DayRepository,
+    private val avatars: PersonAvatarStore,
+) {
     private val dao = database.personDao()
 
     fun observeAll(): Flow<List<Person>> = dao.observeAll()
@@ -31,11 +36,19 @@ internal class PersonRepository(private val database: DujiDatabase, private val 
                 linkedBirthdayId = saveBirthday(previous.linkedBirthdayId, draft),
             )
             check(dao.update(replacement) == 1)
+            if (previous.avatarPath != replacement.avatarPath) {
+                previous.avatarPath?.let { runCatching { avatars.delete(it) } }
+            }
             true
         }
     }
 
-    suspend fun delete(id: Long): Boolean = dao.delete(id) == 1
+    suspend fun delete(id: Long): Boolean {
+        val person = dao.get(id) ?: return false
+        if (dao.delete(id) != 1) return false
+        person.avatarPath?.let { runCatching { avatars.delete(it) } }
+        return true
+    }
 
     private suspend fun saveBirthday(id: Long?, draft: PersonDraft): Long? {
         val date = draft.birthdayEpochDay ?: return null
@@ -71,6 +84,7 @@ internal class PersonRepository(private val database: DujiDatabase, private val 
             name = normalized.name,
             gender = normalized.gender,
             color = normalized.color,
+            avatarPath = normalized.avatarPath,
             phone = normalized.phone.trim(),
             address = normalized.address.trim(),
             appellation = normalized.appellation.trim(),

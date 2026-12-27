@@ -1,9 +1,15 @@
 package com.quenan.duji.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -23,6 +29,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
@@ -40,11 +48,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayRepeat
+import com.quenan.duji.data.files.PersonAvatarStore
 import com.quenan.duji.data.people.PersonDraft
 import com.quenan.duji.ui.theme.UiSpacing
 import com.quenan.duji.ui.theme.StatusColors
 import java.util.UUID
 import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -54,6 +65,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
+import top.yukonga.miuix.kmp.icon.symbol.Camera1
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.squircle.squircleBackground
@@ -62,7 +74,10 @@ import top.yukonga.miuix.kmp.symbol.SymbolWeights
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 private enum class PersonField(val title: Int, val keyboard: KeyboardType = KeyboardType.Text) {
     Phone(R.string.person_phone, KeyboardType.Phone),
@@ -106,6 +121,7 @@ internal fun AddPersonSheet(
     show: Boolean,
     backdrop: Backdrop?,
     saveState: PersonSaveState,
+    avatarStore: PersonAvatarStore,
     onDismiss: () -> Unit,
     onConfirm: (PersonDraft) -> Unit,
     onDismissFinished: () -> Unit,
@@ -114,6 +130,8 @@ internal fun AddPersonSheet(
     val name = rememberTextFieldState(initialDraft?.name.orEmpty())
     var gender by rememberSaveable { mutableIntStateOf(initialDraft?.gender ?: 2) }
     var color by rememberSaveable { mutableStateOf(initialDraft?.color) }
+    var avatarPath by rememberSaveable { mutableStateOf(initialDraft?.avatarPath) }
+    var avatarLoading by remember { mutableStateOf(false) }
     var fields by rememberSaveable { mutableStateOf(initialPersonFields(initialDraft)) }
     val inputs = mapOf(
         PersonField.Phone to rememberTextFieldState(initialDraft?.phone.orEmpty()),
@@ -138,8 +156,33 @@ internal fun AddPersonSheet(
     val sheetBackdrop = sheetScene.backdrop
     val listState = rememberLazyListState()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val nameRequired = stringResource(R.string.person_name_required)
     val saveFailed = stringResource(R.string.person_save_failed)
+    val avatarImportFailed = stringResource(R.string.person_avatar_import_failed)
+    val avatarLabel = stringResource(R.string.person_add_avatar)
+    val initialAvatarPath = initialDraft?.avatarPath
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        avatarLoading = true
+        scope.launch {
+            try {
+                val newPath = avatarStore.importImage(uri)
+                val previousPath = avatarPath
+                avatarPath = newPath
+                if (previousPath != null && previousPath != initialAvatarPath) {
+                    runCatching { avatarStore.delete(previousPath) }
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                context.showToast(avatarImportFailed)
+            } finally {
+                avatarLoading = false
+            }
+        }
+    }
+    val dismiss = { if (!avatarLoading) onDismiss() }
     LaunchedEffect(saveState, show) {
         if (show && saveState == PersonSaveState.ERROR) context.showToast(saveFailed)
     }
@@ -160,8 +203,11 @@ internal fun AddPersonSheet(
             listState = listState,
             renderInRootScaffold = false,
             enableWindowDim = !overlayVisible,
-            onDismiss = onDismiss,
+            onDismiss = dismiss,
             onDismissFinished = {
+                if (saveState != PersonSaveState.SAVED && avatarPath != initialAvatarPath) {
+                    avatarPath?.let { path -> scope.launch { runCatching { avatarStore.delete(path) } } }
+                }
                 sheetScene.onDismissFinished()
                 onDismissFinished()
             },
@@ -169,7 +215,7 @@ internal fun AddPersonSheet(
                 DaySheetActionButton(
                     symbol = MiuixIcons.Symbol.Ok,
                     contentDescription = stringResource(if (saveState == PersonSaveState.SAVING) R.string.saving_person else R.string.confirm),
-                    enabled = show && saveState != PersonSaveState.SAVING && saveState != PersonSaveState.SAVED,
+                    enabled = show && !avatarLoading && saveState != PersonSaveState.SAVING && saveState != PersonSaveState.SAVED,
                     onClick = {
                         val trimmedName = name.text.toString().trim()
                         if (trimmedName.isEmpty()) {
@@ -179,6 +225,7 @@ internal fun AddPersonSheet(
                                 name = trimmedName,
                                 gender = gender,
                                 color = color,
+                                avatarPath = avatarPath,
                                 phone = inputs.getValue(PersonField.Phone).text.toString(),
                                 address = inputs.getValue(PersonField.Address).text.toString(),
                                 appellation = inputs.getValue(PersonField.Appellation).text.toString(),
@@ -198,6 +245,60 @@ internal fun AddPersonSheet(
                 )
             },
         ) {
+            item(key = "person_avatar") {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = UiSpacing.cardGap),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Card(
+                        modifier = Modifier.size(132.dp),
+                        insideMargin = PaddingValues(0.dp),
+                        pressFeedbackType = PressFeedbackType.Sink,
+                        onClick = {
+                            if (!avatarLoading && saveState != PersonSaveState.SAVING &&
+                                saveState != PersonSaveState.SAVED
+                            ) {
+                                avatarPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            }
+                        },
+                    ) {
+                        Box(Modifier.fillMaxSize()) {
+                            PersonAvatar(
+                                path = avatarPath,
+                                avatarStore = avatarStore,
+                                monogram = personMonogram(name.text.toString()),
+                                modifier = Modifier.fillMaxSize(),
+                                cornerRadius = 20.dp,
+                                background = MiuixTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                textColor = MiuixTheme.colorScheme.primary,
+                            )
+                            Box(
+                                Modifier.align(Alignment.BottomEnd).padding(10.dp).size(32.dp)
+                                    .squircleBackground(MiuixTheme.colorScheme.surfaceContainer, 12.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = MiuixIcons.Symbol.Camera1.toImageVector(),
+                                    contentDescription = avatarLabel,
+                                    tint = MiuixTheme.colorScheme.onSurface,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                            if (avatarLoading) {
+                                Box(
+                                    Modifier.fillMaxSize()
+                                        .squircleBackground(
+                                            MiuixTheme.colorScheme.surface.copy(alpha = 0.72f), 20.dp,
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    CircularProgressIndicator()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             dayCardGroup("person_basics", listOf(
                 DayCardItem("name") {
                     DayInputRow(
@@ -355,7 +456,10 @@ private fun personListDraft(values: List<String>?): PersonListDraft = PersonList
 
 private fun LazyListScope.personListField(field: PersonField, draft: PersonListDraft) {
     item(key = "person_list_title/${field.name}", contentType = "person_list_title") {
-        SmallTitle(stringResource(field.title))
+        SmallTitle(
+            text = stringResource(field.title),
+            insideMargin = PaddingValues(start = 0.dp, top = 8.dp, end = 28.dp, bottom = 8.dp),
+        )
     }
     dayCardGroup("person_list_${field.name}", buildList {
         draft.entries.forEachIndexed { index, entry ->

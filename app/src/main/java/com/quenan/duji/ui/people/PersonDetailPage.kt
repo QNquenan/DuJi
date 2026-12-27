@@ -1,19 +1,19 @@
 package com.quenan.duji.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quenan.duji.R
+import com.quenan.duji.data.files.PersonAvatarStore
 import com.quenan.duji.data.people.Person
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
@@ -102,13 +103,17 @@ internal fun PersonDetailPage(
                 )
             }
         } else {
-            personDetailContent(person, detail.daysUntilBirthday)
+            personDetailContent(person, detail.daysUntilBirthday, viewModel.avatarStore)
         }
     }
 }
 
-private fun LazyListScope.personDetailContent(person: Person, daysUntilBirthday: Long?) {
-    item(key = "identity") { PersonDetailHeader(person) }
+private fun LazyListScope.personDetailContent(
+    person: Person,
+    daysUntilBirthday: Long?,
+    avatarStore: PersonAvatarStore,
+) {
+    item(key = "identity") { PersonDetailHeader(person, avatarStore) }
     if (daysUntilBirthday != null) {
         item(key = "birthday") { PersonBirthdayCard(person, daysUntilBirthday) }
     }
@@ -146,7 +151,7 @@ private fun LazyListScope.personDetailContent(person: Person, daysUntilBirthday:
 }
 
 @Composable
-private fun PersonDetailHeader(person: Person) {
+private fun PersonDetailHeader(person: Person, avatarStore: PersonAvatarStore) {
     val colors = MiuixTheme.colorScheme
     val gender = when (person.gender) {
         0 -> stringResource(R.string.person_gender_male)
@@ -164,19 +169,21 @@ private fun PersonDetailHeader(person: Person) {
             .padding(top = UiSpacing.cardGap, bottom = UiSpacing.section),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = initials,
-            modifier = Modifier.size(96.dp).clearAndSetSemantics {}
+        Box(
+            Modifier.size(96.dp).clearAndSetSemantics {}
                 .squircleBackground(colors.surfaceContainer, 34.dp)
-                .padding(UiSpacing.compactGap)
-                .squircleBackground(colors.primary.copy(alpha = 0.15f), 30.dp)
-                .wrapContentSize(),
-            style = MiuixTheme.textStyles.title1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 32.sp),
-            maxLines = 1,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.primary,
-        )
+                .padding(UiSpacing.compactGap),
+        ) {
+            PersonAvatar(
+                path = person.avatarPath,
+                avatarStore = avatarStore,
+                monogram = initials,
+                modifier = Modifier.fillMaxSize(),
+                cornerRadius = 30.dp,
+                background = colors.primary.copy(alpha = 0.15f),
+                textColor = colors.primary,
+            )
+        }
         Text(
             text = person.name,
             modifier = Modifier.padding(top = UiSpacing.itemGap).semantics { heading() },

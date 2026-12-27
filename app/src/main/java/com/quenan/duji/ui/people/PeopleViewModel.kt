@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.quenan.duji.calendar.DayCalendar
 import com.quenan.duji.data.day.DayOccurrences
 import com.quenan.duji.data.day.DayTimeSource
+import com.quenan.duji.data.files.PersonAvatarStore
 import com.quenan.duji.data.people.Person
 import com.quenan.duji.data.people.PersonDraft
 import com.quenan.duji.data.people.PersonRepository
@@ -46,7 +47,8 @@ internal fun Person.daysUntilBirthday(today: LocalDate): Long? {
 internal class PeopleViewModel(
     private val people: PersonRepository,
     timeSource: DayTimeSource,
-) : PersonActionViewModel(people) {
+    avatarStore: PersonAvatarStore,
+) : PersonActionViewModel(people, avatarStore) {
     val profiles = combine(people.observeAll(), timeSource.observe()) { profiles, environment ->
         val characters = BreakIterator.getCharacterInstance()
         profiles.map { person ->
@@ -59,7 +61,10 @@ internal class PeopleViewModel(
     fun observeProfile(id: Long): Flow<Person?> = people.observe(id)
 }
 
-internal abstract class PersonActionViewModel(private val people: PersonRepository) : ViewModel() {
+internal abstract class PersonActionViewModel(
+    private val people: PersonRepository,
+    internal val avatarStore: PersonAvatarStore,
+) : ViewModel() {
     private val _itemAction = MutableStateFlow(PersonActionState())
     val itemAction = _itemAction.asStateFlow()
 

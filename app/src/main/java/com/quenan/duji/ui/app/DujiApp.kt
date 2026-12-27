@@ -57,7 +57,7 @@ internal fun DujiApp(container: AppContainer) {
                 val dayViewModel: DayViewModel = viewModel(factory = factory)
                 val peopleFactory = remember(container) {
                     viewModelFactory {
-                        initializer { PeopleViewModel(container.people, container.dayTime) }
+                        initializer { PeopleViewModel(container.people, container.dayTime, container.personAvatars) }
                     }
                 }
                 val peopleViewModel: PeopleViewModel = viewModel(factory = peopleFactory)
@@ -114,7 +114,9 @@ internal fun DujiApp(container: AppContainer) {
             entry<AppRoute.PersonDetail>(contentKey = { it.savedKey }) { route ->
                 val factory = remember(container, route.id) {
                     viewModelFactory {
-                        initializer { PersonDetailViewModel(route.id, container.people, container.dayTime) }
+                        initializer {
+                            PersonDetailViewModel(route.id, container.people, container.dayTime, container.personAvatars)
+                        }
                     }
                 }
                 val detailViewModel: PersonDetailViewModel = viewModel(factory = factory)
