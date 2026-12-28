@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
@@ -217,7 +218,7 @@ private fun PomodoroContent(
             selectedIndex = timer.mode.ordinal,
             onSelect = { onSelect(PomodoroMode.entries[it]) },
             backdrop = backdrop,
-            modifier = Modifier.width(UiSpacing.pomodoroTabsWidth),
+            modifier = Modifier.offset(y = -UiSpacing.inlineGap).width(UiSpacing.pomodoroTabsWidth),
             selectedContentColor = MiuixTheme.colorScheme.primary,
             contentColor = MiuixTheme.colorScheme.onSurfaceSecondary,
         )
