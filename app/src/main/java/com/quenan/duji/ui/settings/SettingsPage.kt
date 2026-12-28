@@ -1,6 +1,7 @@
 package com.quenan.duji.ui
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -74,14 +75,36 @@ internal fun SettingsPage(onBack: () -> Unit, onPersonalization: (Personalizatio
         },
     ) {
         item { Spacer(Modifier.height(UiSpacing.cardGap)) }
-        settingsCard("personalization") {
-            ArrowPreference(
-                title = stringResource(R.string.personalization),
-                startAction = { SettingsItemIcon(R.drawable.kubai_mono_wand, StatusColors.settingsPersonalization) },
-                onClick = { onPersonalization(null) },
-            )
-        }
+        groupedCardItems(listOf(
+            settingsItem("notifications", R.string.notifications, R.drawable.kubai_mono_bell, StatusColors.settingsNotifications),
+            settingsItem("widgets", R.string.widgets, R.drawable.kubai_mono_layout_dashboard, StatusColors.settingsWidgets),
+        ))
+        groupedCardItems(listOf(
+            settingsItem("personalization", R.string.personalization, R.drawable.kubai_mono_wand, StatusColors.settingsPersonalization) {
+                onPersonalization(null)
+            },
+            settingsItem("import_export", R.string.import_export, R.drawable.kubai_mono_arrow_left_right, StatusColors.settingsImportExport),
+        ))
+        groupedCardItems(listOf(
+            settingsItem("updates", R.string.updates, R.drawable.kubai_mono_circle_arrow_up, StatusColors.settingsUpdates),
+            settingsItem("about_app", R.string.about_app, R.drawable.kubai_mono_info, StatusColors.settingsAboutApp),
+        ))
     }
+}
+
+private fun settingsItem(
+    key: String,
+    @StringRes title: Int,
+    @DrawableRes icon: Int,
+    background: Color,
+    onClick: (() -> Unit)? = null,
+) = DayCardItem(key) {
+    ArrowPreference(
+        title = stringResource(title),
+        startAction = { SettingsItemIcon(icon, background) },
+        enabled = onClick != null,
+        onClick = onClick,
+    )
 }
 
 @Composable

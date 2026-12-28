@@ -31,7 +31,12 @@ internal object StatusColors {
     val appearanceScrim = Color.Black.copy(alpha = 0.4f)
 
     val settingsIcon = Color.White
+    val settingsNotifications = Color(0xFFF3525A)
+    val settingsWidgets = Color(0xFF18AE92)
     val settingsPersonalization = Color(0xFF8961ED)
+    val settingsImportExport = Color(0xFFF59132)
+    val settingsUpdates = Color(0xFF3985F5)
+    val settingsAboutApp = Color(0xFF75849D)
 
     @Composable
     fun eventTitleShadow(color: Color): Color =

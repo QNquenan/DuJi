@@ -264,7 +264,12 @@
     <string name="background_blur_radius">模糊程度</string>
     <string name="background_blur_required">需要开启壁纸模糊</string>
     <string name="search_settings">搜索设置</string>
+    <string name="notifications">通知</string>
+    <string name="widgets">小部件</string>
     <string name="personalization">个性化</string>
+    <string name="import_export">导入导出</string>
+    <string name="updates">更新</string>
+    <string name="about_app">关于应用</string>
     <string name="appearance_mode">明暗切换</string>
     <string name="appearance_mode_summary">切换浅色模式与深色模式</string>
     <string name="light_mode">浅色模式</string>

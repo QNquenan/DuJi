@@ -292,7 +292,12 @@
         <item>较小</item><item>默认</item><item>较大</item><item>最大</item>
     </string-array>
     <string name="search_settings">Search settings</string>
+    <string name="notifications">Notifications</string>
+    <string name="widgets">Widgets</string>
     <string name="personalization">Personalization</string>
+    <string name="import_export">Import and export</string>
+    <string name="updates">Updates</string>
+    <string name="about_app">About the app</string>
     <string name="appearance_mode">Appearance</string>
     <string name="appearance_mode_summary">Switch between light and dark mode</string>
     <string name="light_mode">Light</string>
