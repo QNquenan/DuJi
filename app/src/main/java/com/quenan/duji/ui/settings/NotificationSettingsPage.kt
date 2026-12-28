@@ -7,7 +7,6 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,7 +41,6 @@ import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
@@ -146,11 +144,8 @@ internal fun NotificationSettingsPage(viewModel: SettingsViewModel, onBack: () -
         },
     ) {
         item { Spacer(Modifier.height(UiSpacing.cardGap)) }
-        item(key = NotificationItem.MASTER.name) {
-            GlassCard(
-                modifier = Modifier.padding(horizontal = UiSpacing.pageHorizontal).padding(bottom = UiSpacing.cardGap),
-                insideMargin = PaddingValues(),
-            ) {
+        groupedCardItems(listOf(
+            DayCardItem(NotificationItem.MASTER.name) {
                 SwitchPreference(
                     title = stringResource(R.string.allow_notifications),
                     checked = enabled,
@@ -163,8 +158,8 @@ internal fun NotificationSettingsPage(viewModel: SettingsViewModel, onBack: () -
                         }
                     },
                 )
-            }
-        }
+            },
+        ))
         groupedCardItems(listOf(
             DayCardItem(NotificationItem.LIVE.name) {
                 val status = access
