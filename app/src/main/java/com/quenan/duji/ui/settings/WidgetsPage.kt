@@ -1,6 +1,7 @@
 package com.quenan.duji.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -9,54 +10,62 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.LayerOutsets
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.glass.GlassCardDefaults
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.glass.GlassDialogButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.squircle.squircleBackground
-import top.yukonga.miuix.kmp.squircle.squircleBorder
-import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
@@ -64,14 +73,19 @@ import top.yukonga.miuix.kmp.utils.springAnimateToPage
 private const val MaxFlipBlurDp = 8
 private val FlipOutsets = LayerOutsets(all = (MaxFlipBlurDp * 3).dp)
 
-internal enum class WidgetPreview(@StringRes val title: Int, val columns: Int, val rows: Int) {
-    Calendar(R.string.widget_calendar, 2, 2),
-    MiniCalendar(R.string.widget_mini_calendar, 1, 1),
-    DayList(R.string.widget_day_list, 4, 2),
-    CheckIn(R.string.widget_check_in, 2, 2),
-    CheckInDetail(R.string.widget_check_in, 4, 2),
-    Pomodoro(R.string.pomodoro, 4, 2),
-    Profile(R.string.people, 2, 1);
+internal enum class WidgetPreview(
+    @StringRes val title: Int,
+    @StringRes val description: Int,
+    columns: Int,
+    val rows: Int,
+) {
+    Calendar(R.string.widget_calendar, R.string.widget_calendar_description, 2, 2),
+    MiniCalendar(R.string.widget_mini_calendar, R.string.widget_mini_calendar_description, 1, 1),
+    DayList(R.string.widget_day_list, R.string.widget_day_list_description, 4, 2),
+    CheckIn(R.string.widget_check_in, R.string.widget_check_in_description, 2, 2),
+    CheckInDetail(R.string.widget_check_in, R.string.widget_check_in_detail_description, 4, 2),
+    Pomodoro(R.string.pomodoro, R.string.widget_pomodoro_description, 4, 2),
+    Profile(R.string.people, R.string.widget_profile_description, 2, 1);
 
     val dimensions = "$columns × $rows"
     val width = span(columns)
@@ -80,31 +94,33 @@ internal enum class WidgetPreview(@StringRes val title: Int, val columns: Int, v
     private fun span(cells: Int) = UiSpacing.widgetCell * cells + UiSpacing.widgetCellGap * (cells - 1)
 }
 
-private val overviewRows = listOf(
-    listOf(WidgetPreview.Calendar, WidgetPreview.MiniCalendar, WidgetPreview.DayList),
-    listOf(WidgetPreview.CheckIn, WidgetPreview.CheckInDetail),
-    listOf(WidgetPreview.Pomodoro, WidgetPreview.Profile),
-)
-
 @Composable
 internal fun WidgetsPage(onBack: () -> Unit) {
     val pager = rememberPagerState { WidgetPreview.entries.size }
-    val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    val selectPreview: (Int) -> Unit = { index ->
-        scope.launch {
-            if (listState.canScrollBackward) {
-                pager.requestScrollToPage(index)
-                listState.animateScrollToItem(0)
-            } else {
-                pager.springAnimateToPage(index)
-            }
-        }
-    }
+    var showGuide by rememberSaveable { mutableStateOf(false) }
     PageScaffold(
         title = stringResource(R.string.widgets),
         navigationIcon = { BackNavigationIcon(onBack) },
-        listState = listState,
+        bottomBar = {
+            Box(
+                modifier = Modifier.fillMaxWidth().background(MiuixTheme.colorScheme.surface)
+                    .horizontalCutoutPadding().navigationBarsPadding()
+                    .padding(horizontal = UiSpacing.pageHorizontal)
+                    .padding(top = UiSpacing.inlineGap, bottom = UiSpacing.cardContent),
+                contentAlignment = Alignment.Center,
+            ) {
+                TextButton(
+                    text = stringResource(R.string.widget_how_to_add),
+                    onClick = { showGuide = true },
+                    modifier = Modifier.widthIn(max = WidgetPreview.DayList.width).fillMaxWidth(),
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                    textStyle = MiuixTheme.textStyles.button.copy(textAlign = TextAlign.Center),
+                )
+            }
+        },
+        topLayer = { backdrop ->
+            WidgetGuideDialog(showGuide, backdrop, onDismiss = { showGuide = false })
+        },
     ) {
         item { Spacer(Modifier.height(UiSpacing.cardGap)) }
         item(key = "widget_gallery") {
@@ -113,85 +129,91 @@ internal fun WidgetsPage(onBack: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 WidgetGallery(pager)
-                val preview = WidgetPreview.entries[pager.currentPage]
-                Text(
-                    text = stringResource(preview.title),
-                    style = MiuixTheme.textStyles.title3,
-                    fontWeight = FontWeight.SemiBold,
+                WidgetPageText(
+                    pager = pager,
+                    style = MiuixTheme.textStyles.title3.copy(fontWeight = FontWeight.SemiBold),
+                    color = MiuixTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(top = UiSpacing.inlineGap),
-                )
+                ) { it.title }
                 Text(
-                    text = preview.dimensions,
+                    text = WidgetPreview.entries[pager.currentPage].dimensions,
                     style = MiuixTheme.textStyles.body2,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier.padding(top = UiSpacing.compactGap),
                 )
                 WidgetPageIndicator(pager)
-            }
-        }
-        overviewRows.forEach { row ->
-            item(key = "widget_row_${row.first().name}", contentType = "widget_row") {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
-                        .padding(bottom = UiSpacing.cardGap),
-                ) {
-                    row.forEachIndexed { index, preview ->
-                        if (index > 0) Spacer(Modifier.width(UiSpacing.cardGap))
-                        WidgetThumbnail(
-                            preview = preview,
-                            selected = pager.currentPage == preview.ordinal,
-                            onClick = { selectPreview(preview.ordinal) },
-                            modifier = Modifier.weight(if (preview.columns == 4) 1.6f else 1f),
-                        )
-                    }
-                }
+                WidgetPageText(
+                    pager = pager,
+                    style = MiuixTheme.textStyles.body1.copy(lineBreak = LineBreak.Heading),
+                    color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                    modifier = Modifier.padding(top = UiSpacing.inlineGap),
+                ) { it.description }
             }
         }
     }
 }
 
 @Composable
-private fun WidgetThumbnail(preview: WidgetPreview, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val colors = MiuixTheme.colorScheme
-    val corner = GlassCardDefaults.CornerRadius
-    val background = if (selected) colors.primary.copy(alpha = 0.09f).compositeOver(colors.surfaceContainer)
-        else colors.surfaceContainer
-    val title = stringResource(preview.title)
-    Box(
-        modifier.squircleBackground(background, corner)
-            .then(if (selected) Modifier.squircleBorder(UiSpacing.widgetSelectionBorder, colors.primary, corner) else Modifier),
+private fun WidgetPageText(
+    pager: PagerState,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier,
+    resource: (WidgetPreview) -> Int,
+) {
+    Layout(
+        modifier = modifier.widthIn(max = WidgetPreview.DayList.width).fillMaxWidth()
+            .padding(horizontal = UiSpacing.cardContent),
+        content = {
+            WidgetPreview.entries.forEach { preview ->
+                Text(text = stringResource(resource(preview)), style = style, color = color, textAlign = TextAlign.Center)
+            }
+        },
+    ) { measurables, constraints ->
+        // 按当前宽度和字号为最长的文案留位，翻页时只放置当前项，避免列表滚动位置变化。
+        val texts = measurables.map { it.measure(constraints) }
+        layout(constraints.maxWidth, texts.maxOf { it.height }) {
+            texts[pager.currentPage].placeRelative(0, 0)
+        }
+    }
+}
+
+@Composable
+private fun WidgetGuideDialog(show: Boolean, backdrop: Backdrop?, onDismiss: () -> Unit) {
+    GlassDialog(
+        show = show,
+        backdrop = backdrop,
+        title = stringResource(R.string.widget_add_title),
+        onDismissRequest = onDismiss,
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(UiSpacing.inlineGap).clearAndSetSemantics {},
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            BoxWithConstraints(
-                Modifier.fillMaxWidth().height(UiSpacing.widgetThumbnailHeight),
-                contentAlignment = Alignment.Center,
-            ) {
-                val scale = minOf(maxWidth / preview.width, maxHeight / preview.height, 0.7f)
-                val density = LocalDensity.current.density
-                val thumbnailDensity = remember(density, scale) { Density(density * scale, fontScale = 1f) }
-                CompositionLocalProvider(LocalDensity provides thumbnailDensity) {
-                    WidgetSample(preview)
+        Column(Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                val steps = listOf(
+                    stringResource(R.string.widget_add_open),
+                    stringResource(R.string.widget_add_find, stringResource(R.string.app_name)),
+                    stringResource(R.string.widget_add_place),
+                )
+                steps.forEachIndexed { index, step ->
+                    Row(Modifier.fillMaxWidth().padding(top = if (index == 0) 0.dp else UiSpacing.itemGap)) {
+                        Text(
+                            text = "${index + 1}.",
+                            style = MiuixTheme.textStyles.body1,
+                            color = MiuixTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(end = UiSpacing.inlineGap),
+                        )
+                        Text(text = step, style = MiuixTheme.textStyles.body1)
+                    }
                 }
             }
-            Text(
-                text = title,
-                color = if (selected) colors.primary else colors.onSurface,
-                modifier = Modifier.padding(top = UiSpacing.inlineGap),
-                fontWeight = FontWeight.SemiBold,
-                autoSize = TextAutoSize.StepBased(10.sp, 14.sp, 1.sp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(text = preview.dimensions, fontSize = 11.sp, color = colors.onSurfaceVariantSummary, maxLines = 1)
+            GlassDialogButton(
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth().padding(top = UiSpacing.cardContent),
+                role = GlassDialogButtonRole.Primary,
+            ) {
+                Text(stringResource(R.string.widget_add_got_it))
+            }
         }
-        Spacer(
-            Modifier.matchParentSize().squircleSurface(Color.Transparent, corner)
-                .semantics { contentDescription = "$title ${preview.dimensions}" }
-                .selectable(selected = selected, role = Role.Tab, onClick = onClick),
-        )
     }
 }
 

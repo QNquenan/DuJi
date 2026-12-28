@@ -79,6 +79,7 @@ internal fun PageScaffold(
     topBarContentColor: Color? = null,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     bottomBarPadding: PaddingValues? = null,
+    bottomBar: (@Composable () -> Unit)? = null,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     searchLabel: String? = null,
@@ -106,6 +107,7 @@ internal fun PageScaffold(
             modifier = Modifier.fillMaxSize().graphicsLayer { alpha = barAlpha.value }
                 .then(if (searchExpanded) Modifier.clearAndSetSemantics {} else Modifier),
             contentWindowInsets = WindowInsets(0),
+            bottomBar = { bottomBar?.invoke() },
             topBar = {
                 BlurredBar(backdrop) {
                     val bar: @Composable () -> Unit = {
@@ -137,11 +139,11 @@ internal fun PageScaffold(
                     ) { bar() }
                 }
             },
-        ) { topBarPadding ->
-            val contentPadding = remember(topBarPadding, bottomBarPadding) {
+        ) { scaffoldPadding ->
+            val contentPadding = remember(scaffoldPadding, bottomBarPadding) {
                 object : PaddingValues {
                     override fun calculateLeftPadding(layoutDirection: LayoutDirection) = 0.dp
-                    override fun calculateTopPadding() = topBarPadding.calculateTopPadding()
+                    override fun calculateTopPadding() = scaffoldPadding.calculateTopPadding()
                     override fun calculateRightPadding(layoutDirection: LayoutDirection) = 0.dp
                     override fun calculateBottomPadding() = bottomBarPadding?.calculateBottomPadding() ?: 0.dp
                 }
@@ -161,7 +163,10 @@ internal fun PageScaffold(
                     verticalArrangement = verticalArrangement,
                 ) {
                     content()
-                    item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }
+                    item {
+                        val barHeight = if (bottomBar == null) 0.dp else scaffoldPadding.calculateBottomPadding()
+                        Spacer(Modifier.height(UiSpacing.section + barHeight).navigationBarsPadding())
+                    }
                 }
             }
         }

@@ -27,8 +27,6 @@ internal object UiSpacing {
     val widgetSmallCorner = 20.dp
     val widgetPageStep = 26.dp
     val widgetPageDot = 6.dp
-    val widgetThumbnailHeight = 60.dp
-    val widgetSelectionBorder = 2.dp
     val dayItemVertical = 10.dp
     val dayNameBackgroundCorner = 2.dp
     val dayNameBackgroundHeight = 8.dp
