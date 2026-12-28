@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -25,27 +28,35 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.LayerOutsets
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.squircle.squircleBackground
+import top.yukonga.miuix.kmp.squircle.squircleBorder
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
@@ -69,12 +80,31 @@ internal enum class WidgetPreview(@StringRes val title: Int, val columns: Int, v
     private fun span(cells: Int) = UiSpacing.widgetCell * cells + UiSpacing.widgetCellGap * (cells - 1)
 }
 
+private val overviewRows = listOf(
+    listOf(WidgetPreview.Calendar, WidgetPreview.MiniCalendar, WidgetPreview.DayList),
+    listOf(WidgetPreview.CheckIn, WidgetPreview.CheckInDetail),
+    listOf(WidgetPreview.Pomodoro, WidgetPreview.Profile),
+)
+
 @Composable
 internal fun WidgetsPage(onBack: () -> Unit) {
     val pager = rememberPagerState { WidgetPreview.entries.size }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val selectPreview: (Int) -> Unit = { index ->
+        scope.launch {
+            if (listState.canScrollBackward) {
+                pager.requestScrollToPage(index)
+                listState.animateScrollToItem(0)
+            } else {
+                pager.springAnimateToPage(index)
+            }
+        }
+    }
     PageScaffold(
         title = stringResource(R.string.widgets),
         navigationIcon = { BackNavigationIcon(onBack) },
+        listState = listState,
     ) {
         item { Spacer(Modifier.height(UiSpacing.cardGap)) }
         item(key = "widget_gallery") {
@@ -99,6 +129,69 @@ internal fun WidgetsPage(onBack: () -> Unit) {
                 WidgetPageIndicator(pager)
             }
         }
+        overviewRows.forEach { row ->
+            item(key = "widget_row_${row.first().name}", contentType = "widget_row") {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
+                        .padding(bottom = UiSpacing.cardGap),
+                ) {
+                    row.forEachIndexed { index, preview ->
+                        if (index > 0) Spacer(Modifier.width(UiSpacing.cardGap))
+                        WidgetThumbnail(
+                            preview = preview,
+                            selected = pager.currentPage == preview.ordinal,
+                            onClick = { selectPreview(preview.ordinal) },
+                            modifier = Modifier.weight(if (preview.columns == 4) 1.6f else 1f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidgetThumbnail(preview: WidgetPreview, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val colors = MiuixTheme.colorScheme
+    val corner = GlassCardDefaults.CornerRadius
+    val background = if (selected) colors.primary.copy(alpha = 0.09f).compositeOver(colors.surfaceContainer)
+        else colors.surfaceContainer
+    val title = stringResource(preview.title)
+    Box(
+        modifier.squircleBackground(background, corner)
+            .then(if (selected) Modifier.squircleBorder(UiSpacing.widgetSelectionBorder, colors.primary, corner) else Modifier),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(UiSpacing.inlineGap).clearAndSetSemantics {},
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            BoxWithConstraints(
+                Modifier.fillMaxWidth().height(UiSpacing.widgetThumbnailHeight),
+                contentAlignment = Alignment.Center,
+            ) {
+                val scale = minOf(maxWidth / preview.width, maxHeight / preview.height, 0.7f)
+                val density = LocalDensity.current.density
+                val thumbnailDensity = remember(density, scale) { Density(density * scale, fontScale = 1f) }
+                CompositionLocalProvider(LocalDensity provides thumbnailDensity) {
+                    WidgetSample(preview)
+                }
+            }
+            Text(
+                text = title,
+                color = if (selected) colors.primary else colors.onSurface,
+                modifier = Modifier.padding(top = UiSpacing.inlineGap),
+                fontWeight = FontWeight.SemiBold,
+                autoSize = TextAutoSize.StepBased(10.sp, 14.sp, 1.sp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(text = preview.dimensions, fontSize = 11.sp, color = colors.onSurfaceVariantSummary, maxLines = 1)
+        }
+        Spacer(
+            Modifier.matchParentSize().squircleSurface(Color.Transparent, corner)
+                .semantics { contentDescription = "$title ${preview.dimensions}" }
+                .selectable(selected = selected, role = Role.Tab, onClick = onClick),
+        )
     }
 }
 
