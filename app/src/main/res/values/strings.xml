@@ -293,6 +293,36 @@
     </string-array>
     <string name="search_settings">Search settings</string>
     <string name="notifications">Notifications</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="live_notifications">Live Updates</string>
+    <string name="live_notifications_unsupported">This system does not support Live Updates.</string>
+    <string name="live_notifications_unavailable">Live Updates are unavailable. Check access below.</string>
+    <string name="live_notifications_channel_off">The Pomodoro notification channel is off.</string>
+    <string name="notification_test">Notification test</string>
+    <string name="send_test_notification">Send a test notification</string>
+    <string name="notification_test_body">Duji can send notifications on this device.</string>
+    <string name="notification_sent">Sent</string>
+    <string name="check_in_reminder">Check-in reminder</string>
+    <string name="notification_permission">System notifications</string>
+    <string name="promoted_notifications">Live Update access</string>
+    <string name="exact_alarm">Exact alarms</string>
+    <string name="check_in_may_delay">Without access, check-in reminders may arrive late.</string>
+    <string name="battery_optimization">Battery optimization</string>
+    <string name="battery_unrestricted">Unrestricted</string>
+    <string name="battery_optimized">Optimized</string>
+    <string name="auto_start">Auto-start</string>
+    <string name="check_manually">Check manually</string>
+    <string name="notification_allowed">Allowed</string>
+    <string name="notification_not_allowed">Not allowed</string>
+    <string name="notification_blocked">Off</string>
+    <string name="notification_channel">%1$s channel</string>
+    <string name="notification_reason">Allow notifications to see the Pomodoro countdown and receive check-in reminders.</string>
+    <string name="notification_open_settings">Allow Duji to send notifications in system settings.</string>
+    <string name="notification_settings_unavailable">Open App info to check notification settings manually.</string>
+    <plurals name="pending_check_ins">
+        <item quantity="one">You have %1$d check-in left today.</item>
+        <item quantity="other">You have %1$d check-ins left today.</item>
+    </plurals>
     <string name="widgets">Widgets</string>
     <string name="personalization">Personalization</string>
     <string name="import_export">Import and export</string>

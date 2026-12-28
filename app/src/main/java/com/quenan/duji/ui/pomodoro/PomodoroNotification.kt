@@ -9,20 +9,14 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.SystemClock
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.graphics.drawable.IconCompat
 import com.quenan.duji.MainActivity
 import com.quenan.duji.R
+import com.quenan.duji.notification.TIMER_CHANNEL
+import com.quenan.duji.notification.channelEnabled
+import com.quenan.duji.notification.notificationIcon
+import com.quenan.duji.notification.promotedAllowed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -30,10 +24,7 @@ import top.yukonga.miuix.kmp.icon.symbol.HomeButton
 import top.yukonga.miuix.kmp.icon.symbol.Pause
 import top.yukonga.miuix.kmp.icon.symbol.Play
 import top.yukonga.miuix.kmp.icon.symbol.Timer
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.symbol.VariableSymbolPainter
 
-private const val CHANNEL_ID = "pomodoro_timer"
 private const val RUNNING_ID = 1
 private const val PAUSED_ID = 2
 private const val MODE = "pomodoro.mode"
@@ -53,11 +44,10 @@ internal class PomodoroNotification(private val context: Context) {
     fun hasPermission() =
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    private fun channelEnabled() = manager.areNotificationsEnabled() &&
-        manager.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
+    private fun channelEnabled() = manager.areNotificationsEnabled() && manager.channelEnabled(TIMER_CHANNEL)
 
     private fun current() = manager.activeNotifications.firstOrNull {
-        (it.id == RUNNING_ID || it.id == PAUSED_ID) && it.notification.channelId == CHANNEL_ID
+        (it.id == RUNNING_ID || it.id == PAUSED_ID) && it.notification.channelId == TIMER_CHANNEL
     }?.notification
 
     suspend fun restore(): PomodoroTimer? = withContext(notificationDispatcher) {
@@ -80,13 +70,14 @@ internal class PomodoroNotification(private val context: Context) {
         rounds: Int,
         revision: String,
         updateOnly: Boolean,
+        live: Boolean,
     ) = withContext(notificationDispatcher) {
         if (!hasPermission() || !channelEnabled()) return@withContext false
         if (timer.running && timer.deadline <= SystemClock.elapsedRealtime()) {
             cancel()
             return@withContext false
         }
-        val promoted = timer.running && manager.canPostPromotedNotifications()
+        val promoted = live && timer.running && manager.promotedAllowed()
         val roundLabel = if (timer.paused) R.string.pomodoro_paused else R.string.pomodoro_round
         val text = context.getString(
             R.string.pomodoro_notification,
@@ -102,10 +93,10 @@ internal class PomodoroNotification(private val context: Context) {
             ) return@withContext true
         }
         val channel = NotificationChannel(
-            CHANNEL_ID, context.getString(R.string.pomodoro), NotificationManager.IMPORTANCE_LOW,
+            TIMER_CHANNEL, context.getString(R.string.pomodoro), NotificationManager.IMPORTANCE_LOW,
         ).apply { setShowBadge(false) }
         manager.createNotificationChannel(channel)
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, TIMER_CHANNEL)
             .setSmallIcon(icon)
             .setContentIntent(openTimerIntent())
             .setContentTitle(title(timer))
@@ -176,16 +167,4 @@ internal class PomodoroNotification(private val context: Context) {
         }
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
     }
-}
-
-private fun notificationIcon(context: Context, symbol: VariableSymbol): IconCompat {
-    val density = Density(context)
-    val pixels = (24 * density.density).toInt()
-    val bitmap = ImageBitmap(pixels, pixels)
-    val size = Size(pixels.toFloat(), pixels.toFloat())
-    val painter = VariableSymbolPainter(symbol, size.width)
-    CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), size) {
-        with(painter) { draw(size, colorFilter = ColorFilter.tint(Color.White)) }
-    }
-    return IconCompat.createWithBitmap(bitmap.asAndroidBitmap())
 }

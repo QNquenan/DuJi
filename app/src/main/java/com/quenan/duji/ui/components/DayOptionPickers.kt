@@ -220,7 +220,7 @@ internal fun DayEmojiPicker(
 @Composable
 internal fun DayTimePicker(
     show: Boolean,
-    backdrop: Backdrop,
+    backdrop: Backdrop?,
     initialMinutes: Int,
     onDismiss: () -> Unit,
     onDismissFinished: () -> Unit,

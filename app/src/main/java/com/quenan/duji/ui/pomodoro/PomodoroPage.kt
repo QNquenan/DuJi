@@ -43,7 +43,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -73,6 +72,7 @@ internal fun PomodoroPage(
     onSettingsChange: (PomodoroSettings) -> Unit,
 ) {
     val savedSettings = LocalAppSettings.current.pomodoro
+    val showTimerNotification = LocalAppSettings.current.notifications.enabled
     var settings by remember(savedSettings) { mutableStateOf(savedSettings) }
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
@@ -189,7 +189,7 @@ internal fun PomodoroPage(
                 },
                 onToggle = {
                     controller.update(timer, timer.toggle(duration), settings.focusRounds)
-                    if (!timer.running) requestNotifications()
+                    if (!timer.running && showTimerNotification) requestNotifications()
                 },
                 onReset = { if (timer.active) resetTarget = timer.mode },
             )
@@ -206,9 +206,6 @@ private fun rememberPomodoroNotifications(
     var asked by rememberSaveable { mutableStateOf(false) }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) controller.refresh(rounds)
-    }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        controller.refresh(rounds)
     }
     return {
         val permission = Manifest.permission.POST_NOTIFICATIONS

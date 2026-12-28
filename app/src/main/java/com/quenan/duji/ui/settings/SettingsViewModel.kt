@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.quenan.duji.data.settings.SettingsRepository
 import com.quenan.duji.data.settings.ThemeMode
 import com.quenan.duji.data.settings.HomePage
+import com.quenan.duji.data.settings.NotificationSettings
 import com.quenan.duji.data.settings.PomodoroSettings
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,4 +20,7 @@ internal class SettingsViewModel(private val repository: SettingsRepository) : V
     fun setDefaultHomePage(page: HomePage) { viewModelScope.launch { repository.setDefaultHomePage(page) } }
     fun setPredictiveBackEnabled(enabled: Boolean) { viewModelScope.launch { repository.setPredictiveBackEnabled(enabled) } }
     fun setPomodoroSettings(settings: PomodoroSettings) { viewModelScope.launch { repository.setPomodoroSettings(settings) } }
+    fun updateNotifications(change: (NotificationSettings) -> NotificationSettings) {
+        viewModelScope.launch { repository.updateNotifications(change) }
+    }
 }

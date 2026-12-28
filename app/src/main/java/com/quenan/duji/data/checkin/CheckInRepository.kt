@@ -22,6 +22,8 @@ internal fun checkInYearStart(today: LocalDate): LocalDate = today.minusYears(1)
 internal class CheckInRepository(private val dao: CheckInDao) {
     fun observeItems() = dao.observeItems()
 
+    suspend fun pendingCount(today: LocalDate) = dao.pendingCount(today.toEpochDay())
+
     fun observeHistory(id: Long, today: LocalDate) = dao.observeDays(id).map { days ->
         val todayEpoch = today.toEpochDay()
         val yearStart = checkInYearStart(today).toEpochDay()

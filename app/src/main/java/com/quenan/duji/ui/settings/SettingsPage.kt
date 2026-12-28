@@ -59,7 +59,11 @@ private fun SettingsItemIcon(@DrawableRes icon: Int, background: Color) {
 }
 
 @Composable
-internal fun SettingsPage(onBack: () -> Unit, onPersonalization: (PersonalizationItem?) -> Unit) {
+internal fun SettingsPage(
+    onBack: () -> Unit,
+    onNotifications: () -> Unit,
+    onPersonalization: (PersonalizationItem?) -> Unit,
+) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     PageScaffold(
         title = stringResource(R.string.settings),
@@ -68,7 +72,10 @@ internal fun SettingsPage(onBack: () -> Unit, onPersonalization: (Personalizatio
         searchExpanded = expanded,
         onSearchExpandedChange = { expanded = it },
         searchContent = { query, padding, state, behavior ->
-            SettingsSearchResults(query, padding, state, behavior) {
+            SettingsSearchResults(query, padding, state, behavior, onNotifications = {
+                expanded = false
+                onNotifications()
+            }) {
                 expanded = false
                 onPersonalization(it)
             }
@@ -76,7 +83,10 @@ internal fun SettingsPage(onBack: () -> Unit, onPersonalization: (Personalizatio
     ) {
         item { Spacer(Modifier.height(UiSpacing.cardGap)) }
         groupedCardItems(listOf(
-            settingsItem("notifications", R.string.notifications, R.drawable.kubai_mono_bell, StatusColors.settingsNotifications),
+            settingsItem(
+                "notifications", R.string.notifications, R.drawable.kubai_mono_bell,
+                StatusColors.settingsNotifications, onNotifications,
+            ),
             settingsItem("widgets", R.string.widgets, R.drawable.kubai_mono_layout_dashboard, StatusColors.settingsWidgets),
         ))
         groupedCardItems(listOf(
@@ -113,14 +123,18 @@ private fun SettingsSearchResults(
     padding: PaddingValues,
     state: LazyListState,
     behavior: ScrollBehavior,
+    onNotifications: () -> Unit,
     onSelect: (PersonalizationItem?) -> Unit,
 ) {
     val entries = PersonalizationItem.entries.map {
         Triple(it, stringResource(it.title), stringResource(it.summary))
     }
     val personalization = stringResource(R.string.personalization)
-    val matches = remember(query, entries) {
-        val terms = query.trim().split(Regex("\\s+")).filter(String::isNotBlank)
+    val notifications = stringResource(R.string.notifications)
+    val notificationTerms = NotificationItem.entries.map { stringResource(it.title) }.joinToString(" ")
+    val terms = remember(query) { query.trim().split(Regex("\\s+")).filter(String::isNotBlank) }
+    val showNotifications = terms.all { "$notifications $notificationTerms".contains(it, ignoreCase = true) }
+    val matches = remember(terms, entries, personalization) {
         entries.filter { (_, title, summary) -> terms.all { term ->
             "$personalization $title $summary".contains(term, ignoreCase = true)
         } }
@@ -132,6 +146,11 @@ private fun SettingsSearchResults(
         contentPadding = padding,
     ) {
         item { Spacer(Modifier.height(UiSpacing.cardGap)) }
+        if (showNotifications) {
+            settingsCard("notifications") {
+                ArrowPreference(title = notifications, onClick = onNotifications)
+            }
+        }
         if (query.isBlank()) {
             settingsCard("personalization") {
                 ArrowPreference(title = personalization, onClick = { onSelect(null) })
@@ -142,7 +161,7 @@ private fun SettingsSearchResults(
                 ArrowPreference(title = title, summary = personalization, onClick = { onSelect(item) })
             }
         }
-        if (matches.isEmpty()) {
+        if (matches.isEmpty() && !showNotifications) {
             emptyState(R.string.settings_no_results, R.string.settings_no_results_summary, MiuixIcons.Symbol.Search)
         }
         item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }

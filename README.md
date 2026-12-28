@@ -10,16 +10,17 @@
 | 日子详情 | 年、月、周、日视图，精确到秒的计时，壁纸与卡片外观编辑 | [DayDetailPage](app/src/main/java/com/quenan/duji/ui/day/DayDetailPage.kt) · [外观编辑](app/src/main/java/com/quenan/duji/ui/day/appearance/) |
 | 人物档案 | 搜索、姓名排序、置顶、增删改、联系方式与偏好、生日倒计时及关联 | [PeoplePage](app/src/main/java/com/quenan/duji/ui/people/PeoplePage.kt) · [PersonDetailPage](app/src/main/java/com/quenan/duji/ui/people/PersonDetailPage.kt) |
 | 设置 | 搜索并定位个性化选项，切换深浅模式、莫奈取色、主题色、默认主页和预测性返回 | [SettingsPage](app/src/main/java/com/quenan/duji/ui/settings/SettingsPage.kt) · [PersonalizationPage](app/src/main/java/com/quenan/duji/ui/settings/PersonalizationPage.kt) |
+| 通知 | 管理番茄钟实时通知、每日打卡提醒，发送测试通知并检查系统权限 | [NotificationSettingsPage](app/src/main/java/com/quenan/duji/ui/settings/NotificationSettingsPage.kt) · [CheckInReminders](app/src/main/java/com/quenan/duji/notification/CheckInReminders.kt) |
 | 打卡 | 按标签切换打卡项，记录今日打卡，查看当月日历、本月和累计天数，支持置顶、组内拖动排序、添加、改名和删除 | [CheckInPage](app/src/main/java/com/quenan/duji/ui/checkin/CheckInPage.kt) · [CheckInViewModel](app/src/main/java/com/quenan/duji/ui/checkin/CheckInViewModel.kt) |
 | 番茄钟 | 专注、短休息和长休息，支持暂停、继续、重置、分模式调整时长和计时亮屏 | [PomodoroPage](app/src/main/java/com/quenan/duji/ui/pomodoro/PomodoroPage.kt) · [PomodoroTimer](app/src/main/java/com/quenan/duji/ui/pomodoro/PomodoroTimer.kt) |
 
-日子表单会保存提醒时间和提前天数，目前没有系统通知调度、云同步或应用内完整备份。
+日子表单会保存提醒时间和提前天数，日子和关联生日暂未调度系统通知。当前没有云同步或应用内完整备份。
 
 ## 启动与导航
 
 1. [DujiApplication](app/src/main/java/com/quenan/duji/DujiApplication.kt) 持有应用级 [AppContainer](app/src/main/java/com/quenan/duji/data/AppContainer.kt)，按需创建数据库、各业务仓库、日期来源和文件存储。
 2. [MainActivity](app/src/main/java/com/quenan/duji/MainActivity.kt) 是唯一的 Activity。它将容器传给 [DujiApp](app/src/main/java/com/quenan/duji/ui/app/DujiApp.kt)，由根部共享设置和主题，按导航条目创建业务 ViewModel 与弹层宿主。
-3. 主页的四个标签用 `HorizontalPager` 切换。Miuix `NavDisplay` 管理主页、日子详情、人物详情、设置和个性化页面。[AppNavigation](app/src/main/java/com/quenan/duji/ui/app/AppNavigation.kt) 保存和恢复路由、记录 ID 及设置搜索目标。
+3. 主页的四个标签用 `HorizontalPager` 切换。Miuix `NavDisplay` 管理主页、日子详情、人物详情、设置、通知和个性化页面。[AppNavigation](app/src/main/java/com/quenan/duji/ui/app/AppNavigation.kt) 保存和恢复路由、记录 ID 及设置搜索目标。
 4. [AppBackNavigation](app/src/main/java/com/quenan/duji/ui/app/AppBackNavigation.kt) 统一接入 `NavigationEvent`。页面和弹层共用预测性返回开关，关闭后仍处理返回完成事件。
 
 ## 跟踪一次日子保存

@@ -38,6 +38,14 @@ internal interface CheckInDao {
     @Query("SELECT * FROM duji_check_in_items ORDER BY pinned DESC, sortOrder IS NULL, sortOrder, id")
     fun observeItems(): Flow<List<CheckInItem>>
 
+    @Query("""
+        SELECT COUNT(*) FROM duji_check_in_items AS item
+        WHERE NOT EXISTS (
+            SELECT 1 FROM duji_check_in_days WHERE itemId = item.id AND epochDay = :epochDay
+        )
+    """)
+    suspend fun pendingCount(epochDay: Long): Int
+
     @Query("UPDATE duji_check_in_items SET pinned = :pinned WHERE id = :id")
     suspend fun setPinned(id: Long, pinned: Boolean): Int
 

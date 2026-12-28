@@ -150,7 +150,13 @@ internal class PomodoroController(
             if (previous?.active == true) notification.cancel()
             return
         }
-        val shown = notification.show(next, rounds, revision, updateOnly = posted == revision)
+        val preferences = settings.settings.first().notifications
+        val shown = if (preferences.enabled) {
+            notification.show(next, rounds, revision, updateOnly = posted == revision, live = preferences.live)
+        } else {
+            notification.cancel()
+            false
+        }
         val published = if (shown) revision else ""
         if (published != posted) {
             posted = published

@@ -8,20 +8,26 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.ui.DujiApp
 
 class MainActivity : ComponentActivity() {
-    private var openPomodoro by mutableStateOf(false)
+    private var requestedPage by mutableStateOf<HomePage?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        openPomodoro = savedInstanceState?.getBoolean(OPEN_POMODORO) ?: (intent.action == OPEN_POMODORO)
+        requestedPage = if (savedInstanceState == null) {
+            intent.notificationPage()
+        } else {
+            val page = savedInstanceState.getString(REQUESTED_PAGE)
+            HomePage.entries.firstOrNull { it.name == page }
+        }
         enableEdgeToEdge()
         setContent {
             DujiApp(
                 container = (application as DujiApplication).container,
-                openPomodoro = openPomodoro,
-                onPomodoroOpened = { openPomodoro = false },
+                requestedPage = requestedPage,
+                onPageOpened = { requestedPage = null },
             )
         }
     }
@@ -29,15 +35,23 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.action == OPEN_POMODORO) openPomodoro = true
+        intent.notificationPage()?.let { requestedPage = it }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putBoolean(OPEN_POMODORO, openPomodoro)
+        outState.putString(REQUESTED_PAGE, requestedPage?.name)
         super.onSaveInstanceState(outState)
     }
 
+    private fun Intent.notificationPage() = when (action) {
+        OPEN_POMODORO -> HomePage.POMODORO
+        OPEN_CHECK_IN -> HomePage.CHECK_IN
+        else -> null
+    }
+
     internal companion object {
+        private const val REQUESTED_PAGE = "requested_page"
         const val OPEN_POMODORO = "com.quenan.duji.OPEN_POMODORO"
+        const val OPEN_CHECK_IN = "com.quenan.duji.OPEN_CHECK_IN"
     }
 }

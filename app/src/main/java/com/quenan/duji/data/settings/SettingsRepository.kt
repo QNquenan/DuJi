@@ -24,6 +24,15 @@ internal enum class ThemeMode { SYSTEM, LIGHT, DARK }
 internal enum class DayViewMode { LIST, CALENDAR }
 internal enum class HomePage { THOSE_DAYS, PEOPLE, CHECK_IN, POMODORO }
 
+internal data class NotificationSettings(
+    val enabled: Boolean = true,
+    val live: Boolean = true,
+    val checkIn: Boolean = false,
+    val checkInMinutes: Int = 20 * 60,
+) {
+    val remindCheckIn get() = enabled && checkIn
+}
+
 internal data class PomodoroSettings(
     val focusMinutes: Int = 25,
     val shortBreakMinutes: Int = 5,
@@ -46,6 +55,7 @@ internal data class AppSettings(
     val defaultHomePage: HomePage = HomePage.THOSE_DAYS,
     val predictiveBackEnabled: Boolean = true,
     val pomodoro: PomodoroSettings = PomodoroSettings(),
+    val notifications: NotificationSettings = NotificationSettings(),
 )
 
 internal class SettingsRepository(context: Context) {
@@ -74,6 +84,7 @@ internal class SettingsRepository(context: Context) {
             defaultHomePage = HomePage.entries.firstOrNull { it.name == preferences[DefaultHomePageKey] }
                 ?: HomePage.THOSE_DAYS,
             predictiveBackEnabled = preferences[PredictiveBackEnabledKey] ?: true,
+            notifications = preferences.notificationSettings(),
             pomodoro = PomodoroSettings(
                 focusMinutes = minutes(FocusMinutesKey, defaults.focusMinutes),
                 shortBreakMinutes = minutes(ShortBreakMinutesKey, defaults.shortBreakMinutes),
@@ -119,6 +130,26 @@ internal class SettingsRepository(context: Context) {
         store.edit { it[PredictiveBackEnabledKey] = enabled }
     }
 
+    private fun Preferences.notificationSettings(): NotificationSettings {
+        val defaults = NotificationSettings()
+        return NotificationSettings(
+            enabled = this[NotificationsKey] ?: defaults.enabled,
+            live = this[LiveNotificationsKey] ?: defaults.live,
+            checkIn = this[CheckInReminderKey] ?: defaults.checkIn,
+            checkInMinutes = this[CheckInMinutesKey]?.takeIf { it in 0..1439 } ?: defaults.checkInMinutes,
+        )
+    }
+
+    suspend fun updateNotifications(change: (NotificationSettings) -> NotificationSettings) {
+        store.edit {
+            val next = change(it.notificationSettings())
+            it[NotificationsKey] = next.enabled
+            it[LiveNotificationsKey] = next.live
+            it[CheckInReminderKey] = next.checkIn
+            it[CheckInMinutesKey] = next.checkInMinutes
+        }
+    }
+
     suspend fun setPomodoroSettings(settings: PomodoroSettings) {
         store.edit {
             it[FocusMinutesKey] = settings.focusMinutes
@@ -143,5 +174,9 @@ internal class SettingsRepository(context: Context) {
         val LongBreakMinutesKey = intPreferencesKey("pomodoro_long_break_minutes")
         val FocusRoundsKey = intPreferencesKey("pomodoro_focus_rounds")
         val KeepScreenOnKey = booleanPreferencesKey("pomodoro_keep_screen_on")
+        val NotificationsKey = booleanPreferencesKey("notifications_enabled")
+        val LiveNotificationsKey = booleanPreferencesKey("notifications_live")
+        val CheckInReminderKey = booleanPreferencesKey("check_in_reminder")
+        val CheckInMinutesKey = intPreferencesKey("check_in_reminder_minutes")
     }
 }

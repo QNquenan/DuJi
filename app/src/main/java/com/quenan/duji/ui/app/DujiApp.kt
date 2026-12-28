@@ -11,11 +11,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.quenan.duji.DujiApplication
 import com.quenan.duji.R
 import com.quenan.duji.data.AppContainer
+import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
@@ -24,20 +27,29 @@ import top.yukonga.miuix.kmp.nav.core.NavKey
 import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
 
 @Composable
-internal fun DujiApp(container: AppContainer, openPomodoro: Boolean, onPomodoroOpened: () -> Unit) {
+internal fun DujiApp(container: AppContainer, requestedPage: HomePage?, onPageOpened: () -> Unit) {
     val settingsFactory = remember(container) {
         viewModelFactory { initializer { SettingsViewModel(container.settings) } }
     }
     val settingsViewModel: SettingsViewModel = viewModel(factory = settingsFactory)
     val backStack = rememberAppBackStack()
-    LaunchedEffect(openPomodoro) {
-        if (openPomodoro) {
+    LaunchedEffect(requestedPage) {
+        if (requestedPage != null) {
             while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
         }
     }
     val systemBarAppearances = remember { mutableStateMapOf<NavKey, Boolean>() }
     DujiTheme(settingsViewModel, systemBarAppearance = systemBarAppearances[backStack.lastOrNull()]) {
         val context = LocalContext.current
+        val settings = LocalAppSettings.current
+        val notifications = settings.notifications
+        LaunchedEffect(notifications.enabled, notifications.checkIn, notifications.checkInMinutes) {
+            container.reminders.refresh()
+        }
+        LifecycleResumeEffect(notifications.enabled, notifications.live) {
+            (context.applicationContext as DujiApplication).pomodoro.refresh(settings.pomodoro.focusRounds)
+            onPauseOrDispose { }
+        }
         val deletedMessage = stringResource(R.string.event_deleted)
         fun pop(route: AppRoute): Boolean {
             if (backStack.size <= 1 || backStack.lastOrNull() != route) return false
@@ -78,8 +90,8 @@ internal fun DujiApp(container: AppContainer, openPomodoro: Boolean, onPomodoroO
                     MainPage(
                         onOpenSettings = { push(route, AppRoute.Settings) },
                         onOpenFocusStats = { push(route, AppRoute.FocusStats) },
-                        openPomodoro = openPomodoro,
-                        onPomodoroOpened = onPomodoroOpened,
+                        requestedPage = requestedPage,
+                        onPageOpened = onPageOpened,
                         onPomodoroSettingsChange = settingsViewModel::setPomodoroSettings,
                         viewModel = dayViewModel,
                         onOpenDay = { id -> push(route, AppRoute.DayDetail(id)) },
@@ -93,8 +105,14 @@ internal fun DujiApp(container: AppContainer, openPomodoro: Boolean, onPomodoroO
                 NavigationPage {
                     SettingsPage(
                         onBack = { pop(route) },
+                        onNotifications = { push(route, AppRoute.Notifications) },
                         onPersonalization = { target -> push(route, AppRoute.Personalization(target)) },
                     )
+                }
+            }
+            entry<AppRoute.Notifications>(contentKey = { it.savedKey }) { route ->
+                NavigationPage {
+                    NotificationSettingsPage(settingsViewModel, onBack = { pop(route) })
                 }
             }
             entry<AppRoute.FocusStats>(contentKey = { it.savedKey }) { route ->
