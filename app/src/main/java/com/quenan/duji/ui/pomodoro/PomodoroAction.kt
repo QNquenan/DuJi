@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quenan.duji.R
+import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -65,7 +66,7 @@ internal fun PomodoroAction(timer: PomodoroTimer, onToggle: () -> Unit, onReset:
         Box(
             Modifier.align(AbsoluteAlignment.CenterRight).size(height)
                 .graphicsLayer { translationX = -size.width / 2f * (1f - split) }
-                .squircleBackground(colors.color, height / 2),
+                .squircleBackground(StatusColors.danger(), height / 2),
         ) {
             CapturedAnimatedVisibility(
                 visible = timer.active && stopVisible,
@@ -76,7 +77,7 @@ internal fun PomodoroAction(timer: PomodoroTimer, onToggle: () -> Unit, onReset:
                     Icon(
                         imageVector = remember { MiuixIcons.Symbol.HomeButton.toImageVector() },
                         contentDescription = stringResource(R.string.pomodoro_reset),
-                        tint = colors.contentColor,
+                        tint = MiuixTheme.colorScheme.onError,
                         modifier = Modifier.size(24.dp),
                     )
                 }
