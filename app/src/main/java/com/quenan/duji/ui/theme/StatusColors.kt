@@ -7,11 +7,6 @@ import androidx.compose.ui.graphics.luminance
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal object StatusColors {
-    val pomodoroFocus = Color(0xFFD93C32)
-    val pomodoroShortBreak = Color(0xFF00816E)
-    val pomodoroLongBreak = Color(0xFF4864C9)
-    val pomodoroOnAccent = Color.White
-
     @Composable
     fun danger(): Color = MiuixTheme.colorScheme.error
 

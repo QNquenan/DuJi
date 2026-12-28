@@ -77,7 +77,6 @@
     <string name="check_in_failed">Could not check in. Please try again.</string>
     <string name="check_in_read_failed">Could not load check-ins. Tap to retry.</string>
     <string name="pomodoro">Pomodoro</string>
-    <string name="pomodoro_tools">Timer tools</string>
     <string name="pomodoro_focus">Focus</string>
     <string name="pomodoro_short_break">Short</string>
     <string name="pomodoro_long_break">Long</string>

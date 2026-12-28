@@ -1,5 +1,6 @@
 package com.quenan.duji.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
@@ -34,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.quenan.duji.R
-import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.PI
 import kotlin.math.cos
@@ -43,12 +44,19 @@ import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.squircle.squircleBackground
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun PomodoroDial(timer: PomodoroTimer, duration: Long, remaining: LongState, diameter: Dp) {
+internal fun PomodoroDial(
+    timer: PomodoroTimer,
+    duration: Long,
+    remaining: LongState,
+    diameter: Dp,
+    onDurationClick: () -> Unit,
+) {
     val colors = MiuixTheme.colorScheme
-    val accent = timer.mode.accent
+    val accent = colors.primary
     val ring = minOf(UiSpacing.pomodoroRingWidth, diameter * 0.03f)
     val progress = { remaining.longValue.toFloat() / duration }
     Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
@@ -60,7 +68,7 @@ internal fun PomodoroDial(timer: PomodoroTimer, duration: Long, remaining: LongS
                 foregroundColor = accent,
                 backgroundColor = accent.copy(alpha = 0.14f),
             ),
-            modifier = Modifier.clearAndSetSemantics {}.dialMarks(ring, colors.onSurface, progress),
+            modifier = Modifier.clearAndSetSemantics {}.dialMarks(ring, colors.onSurface, colors.onPrimary, progress),
         )
         Text(
             text = if (timer.paused) stringResource(R.string.pomodoro_paused)
@@ -72,7 +80,7 @@ internal fun PomodoroDial(timer: PomodoroTimer, duration: Long, remaining: LongS
             textAlign = TextAlign.Center,
             modifier = Modifier.offset(y = -diameter * 0.2f).fillMaxWidth(0.54f).heightIn(max = diameter * 0.12f),
         )
-        PomodoroDigits(remaining, diameter)
+        PomodoroDigits(remaining, diameter, if (timer.active) null else onDurationClick)
         Row(
             modifier = Modifier.offset(y = diameter * 0.2f),
             horizontalArrangement = Arrangement.spacedBy(UiSpacing.inlineGap),
@@ -88,14 +96,18 @@ internal fun PomodoroDial(timer: PomodoroTimer, duration: Long, remaining: LongS
 }
 
 @Composable
-private fun PomodoroDigits(remaining: LongState, diameter: Dp) {
+private fun PomodoroDigits(remaining: LongState, diameter: Dp, onClick: (() -> Unit)?) {
     val totalSeconds = (remaining.longValue + 999) / 1_000
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     val description = stringResource(R.string.pomodoro_remaining, minutes, seconds)
+    val edit = if (onClick == null) Modifier else Modifier
+        .squircleSurface(Color.Transparent, UiSpacing.cardContent)
+        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.pomodoro_duration), onClick = onClick)
     Text(
         text = "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}",
         modifier = Modifier.fillMaxWidth(0.74f).heightIn(max = diameter * 0.34f)
+            .then(edit)
             .clearAndSetSemantics { contentDescription = description },
         color = MiuixTheme.colorScheme.onSurface,
         style = TextStyle(fontFeatureSettings = "tnum", letterSpacing = (-0.04).em),
@@ -106,7 +118,7 @@ private fun PomodoroDigits(remaining: LongState, diameter: Dp) {
     )
 }
 
-private fun Modifier.dialMarks(ring: Dp, ink: Color, progress: () -> Float) = drawWithCache {
+private fun Modifier.dialMarks(ring: Dp, ink: Color, marker: Color, progress: () -> Float) = drawWithCache {
     val major = Path()
     val minor = Path()
     val stroke = ring.toPx()
@@ -128,7 +140,7 @@ private fun Modifier.dialMarks(ring: Dp, ink: Color, progress: () -> Float) = dr
         drawPath(major, ink, alpha = 0.32f, style = thick)
         drawContent()
         rotate(360f * progress()) {
-            drawCircle(StatusColors.pomodoroOnAccent, stroke * 0.25f, Offset(center.x, stroke / 2f))
+            drawCircle(marker, stroke * 0.25f, Offset(center.x, stroke / 2f))
         }
     }
 }

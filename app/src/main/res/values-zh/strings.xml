@@ -73,7 +73,6 @@
     <string name="check_in_failed">打卡失败，请重试</string>
     <string name="check_in_read_failed">读取打卡记录失败，点击重试</string>
     <string name="pomodoro">番茄钟</string>
-    <string name="pomodoro_tools">计时工具</string>
     <string name="pomodoro_focus">专注</string>
     <string name="pomodoro_short_break">短休息</string>
     <string name="pomodoro_long_break">长休息</string>

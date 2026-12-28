@@ -2,17 +2,15 @@ package com.quenan.duji.ui
 
 import android.os.SystemClock
 import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.ui.graphics.Color
 import com.quenan.duji.R
 import com.quenan.duji.data.settings.PomodoroSettings
-import com.quenan.duji.ui.theme.StatusColors
 
 internal const val FocusRounds = 4
 
-internal enum class PomodoroMode(val title: Int, val start: Int, val accent: Color) {
-    FOCUS(R.string.pomodoro_focus, R.string.pomodoro_start_focus, StatusColors.pomodoroFocus),
-    SHORT_BREAK(R.string.pomodoro_short_break, R.string.pomodoro_start_short_break, StatusColors.pomodoroShortBreak),
-    LONG_BREAK(R.string.pomodoro_long_break, R.string.pomodoro_start_long_break, StatusColors.pomodoroLongBreak);
+internal enum class PomodoroMode(val title: Int, val start: Int) {
+    FOCUS(R.string.pomodoro_focus, R.string.pomodoro_start_focus),
+    SHORT_BREAK(R.string.pomodoro_short_break, R.string.pomodoro_start_short_break),
+    LONG_BREAK(R.string.pomodoro_long_break, R.string.pomodoro_start_long_break);
 
     fun minutes(settings: PomodoroSettings) = when (this) {
         FOCUS -> settings.focusMinutes

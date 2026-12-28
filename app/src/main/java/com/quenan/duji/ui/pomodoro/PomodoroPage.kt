@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.LongState
@@ -37,22 +35,15 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.quenan.duji.R
 import com.quenan.duji.data.settings.PomodoroSettings
-import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlinx.coroutines.delay
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -61,10 +52,7 @@ import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRowDefaults
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Pause
-import top.yukonga.miuix.kmp.icon.symbol.Play
 import top.yukonga.miuix.kmp.icon.symbol.Settings
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -79,7 +67,9 @@ internal fun PomodoroPage(
     val haptics = LocalHapticFeedback.current
     var timer by rememberSaveable(stateSaver = PomodoroTimer.Saver) { mutableStateOf(PomodoroTimer()) }
     var resetTarget by rememberSaveable { mutableStateOf<PomodoroMode?>(null) }
-    val duration = timer.mode.minutes(settings) * 60_000L
+    var editDuration by rememberSaveable { mutableStateOf(false) }
+    val minutes = timer.mode.minutes(settings)
+    val duration = minutes * 60_000L
     val remaining = rememberRemainingMillis(timer, duration, selected) { finished ->
         if (timer == finished) {
             resetTarget = null
@@ -104,16 +94,16 @@ internal fun PomodoroPage(
     val anchor = rememberGlassPopupAnchor()
     var expanded by remember { mutableStateOf(false) }
     val tabBackdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
-    val accent = timer.mode.accent
+    val accent = MiuixTheme.colorScheme.primary
     PageScaffold(
         title = stringResource(R.string.pomodoro),
         compactTitle = true,
         bottomBarPadding = bottomBarPadding,
         verticalArrangement = Arrangement.Center,
-        navigationIcon = { PomodoroToolsButton(anchor) { expanded = true } },
-        actions = {
+        navigationIcon = {
             TopBarIconButton(MiuixIcons.Symbol.Settings, stringResource(R.string.settings), onOpenSettings)
         },
+        actions = { DayMoreButton(anchor) { expanded = true } },
         backgroundContent = {
             Box(Modifier.fillMaxSize().layerBackdrop(tabBackdrop).drawWithCache {
                 val wash = Brush.radialGradient(listOf(accent.copy(alpha = 0.055f), accent.copy(alpha = 0f)))
@@ -126,11 +116,17 @@ internal fun PomodoroPage(
                 onDismiss = { expanded = false },
                 anchor = anchor,
                 backdrop = backdrop,
-                timer = timer,
                 settings = settings,
                 onSettingsChange = onSettingsChange,
-                onReset = { if (timer.active) resetTarget = timer.mode },
             )
+            if (editDuration) {
+                PomodoroDurationDialog(
+                    initialMinutes = minutes,
+                    backdrop = backdrop,
+                    onConfirm = { onSettingsChange(timer.mode.withMinutes(settings, it)) },
+                    onClose = { editDuration = false },
+                )
+            }
             resetTarget?.let { target ->
                 PomodoroResetDialog(
                     switching = remember(target) { target != timer.mode },
@@ -148,12 +144,14 @@ internal fun PomodoroPage(
                 remaining = remaining,
                 backdrop = tabBackdrop,
                 bottomBarPadding = bottomBarPadding,
+                onDurationClick = { editDuration = true },
                 onSelect = { mode ->
                     if (mode != timer.mode) {
                         if (timer.active) resetTarget = mode else timer = timer.reset(mode)
                     }
                 },
                 onToggle = { timer = timer.toggle(duration) },
+                onReset = { if (timer.active) resetTarget = timer.mode },
             )
         }
     }
@@ -193,8 +191,10 @@ private fun PomodoroContent(
     remaining: LongState,
     backdrop: Backdrop,
     bottomBarPadding: PaddingValues,
+    onDurationClick: () -> Unit,
     onSelect: (PomodoroMode) -> Unit,
     onToggle: () -> Unit,
+    onReset: () -> Unit,
 ) {
     val window = LocalWindowInfo.current.containerDpSize
     val insets = WindowInsets.safeDrawing.asPaddingValues()
@@ -218,21 +218,21 @@ private fun PomodoroContent(
             onSelect = { onSelect(PomodoroMode.entries[it]) },
             backdrop = backdrop,
             modifier = Modifier.width(UiSpacing.pomodoroTabsWidth),
-            selectedContentColor = MiuixTheme.colorScheme.onSurface,
+            selectedContentColor = MiuixTheme.colorScheme.primary,
             contentColor = MiuixTheme.colorScheme.onSurfaceSecondary,
         )
     }
     val modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal).padding(top = UiSpacing.section)
     if (wide) {
         Row(modifier, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            PomodoroDial(timer, duration, remaining, diameter)
+            PomodoroDial(timer, duration, remaining, diameter, onDurationClick)
             Column(
                 Modifier.padding(start = UiSpacing.section * 2),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
                 tabs()
-                PomodoroAction(timer, onToggle)
+                PomodoroAction(timer, onToggle, onReset)
             }
         }
     } else {
@@ -242,45 +242,8 @@ private fun PomodoroContent(
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             tabs()
-            PomodoroDial(timer, duration, remaining, diameter)
-            PomodoroAction(timer, onToggle)
+            PomodoroDial(timer, duration, remaining, diameter, onDurationClick)
+            PomodoroAction(timer, onToggle, onReset)
         }
-    }
-}
-
-@Composable
-private fun PomodoroAction(timer: PomodoroTimer, onToggle: () -> Unit) {
-    val label = when {
-        timer.running -> R.string.pomodoro_pause
-        timer.paused -> R.string.pomodoro_resume
-        else -> timer.mode.start
-    }
-    Button(
-        onClick = onToggle,
-        modifier = Modifier.width(UiSpacing.pomodoroButtonWidth),
-        minHeight = UiSpacing.pomodoroButtonHeight,
-        cornerRadius = UiSpacing.pomodoroButtonHeight / 2,
-        colors = ButtonDefaults.buttonColorsPrimary(
-            color = timer.mode.accent,
-            contentColor = StatusColors.pomodoroOnAccent,
-        ),
-    ) {
-        Icon(
-            imageVector = remember(timer.running) {
-                (if (timer.running) MiuixIcons.Symbol.Pause else MiuixIcons.Symbol.Play).toImageVector()
-            },
-            contentDescription = null,
-            tint = StatusColors.pomodoroOnAccent,
-            modifier = Modifier.size(24.dp),
-        )
-        Text(
-            text = stringResource(label),
-            style = MiuixTheme.textStyles.main,
-            fontWeight = FontWeight.SemiBold,
-            color = StatusColors.pomodoroOnAccent,
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(12.sp, MiuixTheme.textStyles.main.fontSize, 1.sp),
-            modifier = Modifier.padding(start = UiSpacing.inlineGap),
-        )
     }
 }
