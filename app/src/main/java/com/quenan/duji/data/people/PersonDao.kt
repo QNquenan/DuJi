@@ -23,6 +23,9 @@ internal interface PersonDao {
     @Update
     suspend fun update(person: Person): Int
 
+    @Query("UPDATE people SET pinned = :pinned WHERE id = :id")
+    suspend fun setPinned(id: Long, pinned: Boolean): Int
+
     @Query("DELETE FROM people WHERE id = :id")
     suspend fun delete(id: Long): Int
 }

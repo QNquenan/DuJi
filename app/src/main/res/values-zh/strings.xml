@@ -123,6 +123,11 @@
     <string name="event_name">事件名称</string>
     <string name="required">必填</string>
     <string name="pin_event">置顶</string>
+    <string name="pin_item">置顶</string>
+    <string name="unpin_item">取消置顶</string>
+    <string name="item_pinned">已置顶</string>
+    <string name="item_unpinned">已取消置顶</string>
+    <string name="pin_update_failed">置顶状态更新失败，请重试。</string>
     <string name="repeat">重复</string>
     <string name="custom_cycle">重复周期</string>
     <string name="custom_cycle_hint">必填，每 N 天</string>

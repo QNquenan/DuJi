@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -91,7 +91,12 @@ internal fun PeoplePage(
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val sortAnchor = rememberGlassPopupAnchor()
     val sortLabel = stringResource(R.string.sort_people)
-    PersonItemMenuHost(onOpenPerson, onPersonAction, viewModel.avatarStore) { onLongPress ->
+    PersonItemMenuHost(
+        onOpenPerson = onOpenPerson,
+        onPersonAction = onPersonAction,
+        onSetPinned = viewModel.pinAction::setPinned,
+        avatarStore = viewModel.avatarStore,
+    ) { onLongPress ->
         PageScaffold(
             title = stringResource(R.string.people),
             bottomBarPadding = bottomBarPadding,
@@ -177,10 +182,12 @@ private fun LazyListScope.peopleListItems(
     onOpenPerson: (Long) -> Unit,
     onLongPress: (PersonListItem, Rect) -> Unit,
 ) {
-    val comparator = compareBy<PersonListItem, String>(String.CASE_INSENSITIVE_ORDER) { it.person.name }
+    val byName = compareBy<PersonListItem, String>(String.CASE_INSENSITIVE_ORDER) { it.person.name }
+    val comparator = compareByDescending<PersonListItem> { it.person.pinned }
+        .then(if (ascending) byName else byName.reversed())
     val filtered = profiles.asSequence()
         .filter { query.isBlank() || it.person.name.contains(query.trim(), ignoreCase = true) }
-        .sortedWith(if (ascending) comparator else comparator.reversed())
+        .sortedWith(comparator)
         .toList()
     if (filtered.isEmpty()) {
         emptyState(
@@ -191,7 +198,10 @@ private fun LazyListScope.peopleListItems(
         return
     }
     item(key = "people_top_spacing") { Spacer(Modifier.height(UiSpacing.cardGap)) }
-    items(filtered, key = { it.person.id }, contentType = { "person_card" }) { item ->
+    itemsIndexed(filtered, key = { _, item -> item.person.id }, contentType = { _, _ -> "person_card" }) { index, item ->
+        if (index > 0 && !item.person.pinned && filtered[index - 1].person.pinned) {
+            PinnedDivider()
+        }
         var bounds = Rect.Zero
         PersonCard(
             item = item,
@@ -233,6 +243,7 @@ private val LocalPersonMenuId = compositionLocalOf<Long?> { null }
 private fun PersonItemMenuHost(
     onOpenPerson: (Long) -> Unit,
     onPersonAction: (PersonItemAction, Person) -> Unit,
+    onSetPinned: (Long, Boolean) -> Unit,
     avatarStore: PersonAvatarStore,
     content: @Composable (onLongPress: (PersonListItem, Rect) -> Unit) -> Unit,
 ) {
@@ -308,7 +319,7 @@ private fun PersonItemMenuHost(
                 listItem = false,
             )
             val insets = WindowInsets.systemBars.asPaddingValues()
-            val menuWidth = UiSpacing.dayShortcutItemWidth * 2 + UiSpacing.dayShortcutPadding * 2
+            val menuWidth = UiSpacing.shortcutMenuWidth
             val menuHeight = UiSpacing.dayShortcutItemHeight + UiSpacing.dayShortcutPadding * 2
             val margin = UiSpacing.pageHorizontal
             val topLimit = insets.calculateTopPadding() + margin
@@ -331,6 +342,10 @@ private fun PersonItemMenuHost(
                 }.then(surface(GlassShape(UiSpacing.dayShortcutCorner)))
                     .padding(UiSpacing.dayShortcutPadding),
             ) {
+                PinShortcutButton(selected.item.person.pinned, show) { pinned ->
+                    pendingAction = { onSetPinned(selected.item.person.id, pinned) }
+                    show = false
+                }
                 ItemShortcutButton(MiuixIcons.Symbol.Edit, stringResource(R.string.edit_person), show) {
                     pendingAction = { onPersonAction(PersonItemAction.EDIT, selected.item.person) }
                     show = false

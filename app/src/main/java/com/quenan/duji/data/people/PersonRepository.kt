@@ -34,6 +34,7 @@ internal class PersonRepository(
             val replacement = person(draft).copy(
                 id = id, createdAt = previous.createdAt,
                 linkedBirthdayId = saveBirthday(previous.linkedBirthdayId, draft),
+                pinned = previous.pinned,
             )
             check(dao.update(replacement) == 1)
             if (previous.avatarPath != replacement.avatarPath) {
@@ -42,6 +43,8 @@ internal class PersonRepository(
             true
         }
     }
+
+    suspend fun setPinned(id: Long, pinned: Boolean): Boolean = dao.setPinned(id, pinned) == 1
 
     suspend fun delete(id: Long): Boolean {
         val person = dao.get(id) ?: return false

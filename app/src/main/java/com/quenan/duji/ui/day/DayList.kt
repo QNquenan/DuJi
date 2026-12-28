@@ -49,7 +49,6 @@ import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.abs
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -106,14 +105,14 @@ internal fun LazyListScope.dayList(
             .let { if (it < 0) days.itemCount else it }
         dayCalendarRows(days, 0, pinnedCount, environment, onOpenDay, onLongPressDay)
         if (pinnedCount > 0 && pinnedCount < days.itemCount) {
-            item(key = "day_pinned_divider") { DayPinnedDivider() }
+            item(key = "day_pinned_divider") { PinnedDivider() }
         }
         dayCalendarRows(days, pinnedCount, days.itemCount - pinnedCount, environment, onOpenDay, onLongPressDay)
     } else {
         items(count = days.itemCount, key = days::itemKey, contentType = { "day" }) { index ->
             days[index]?.let { event ->
                 if (index > 0 && !event.pinned && days.snapshot.items[index - 1]?.pinned == true) {
-                    DayPinnedDivider()
+                    PinnedDivider()
                 }
                 DayEventCard(event, environment, countLayout, onOpenDay, onLongPressDay)
             }
@@ -164,15 +163,6 @@ private fun LazyListScope.dayCalendarRows(
             }
         }
     }
-}
-
-@Composable
-private fun DayPinnedDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(horizontal = UiSpacing.section)
-            .padding(top = UiSpacing.compactGap, bottom = UiSpacing.cardContent),
-        thickness = 1.dp,
-    )
 }
 
 @Composable

@@ -72,11 +72,12 @@ internal fun Modifier.dayItemMenuSource(eventId: Long): Modifier =
 @Composable
 internal fun DayItemMenuHost(
     onAction: (Long, DayItemAction) -> Unit,
+    onSetPinned: (Long, Boolean) -> Unit,
     content: @Composable (onShowMenu: (DayItemMenuTarget) -> Unit) -> Unit,
 ) {
     var target by remember { mutableStateOf<DayItemMenuTarget?>(null) }
     var show by remember { mutableStateOf(false) }
-    var pendingAction by remember { mutableStateOf<DayItemAction?>(null) }
+    var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val blur = remember { Animatable(0f) }
     val menuScale = remember { Animatable(0f) }
     val menuAlpha = remember { Animatable(0f) }
@@ -85,7 +86,7 @@ internal fun DayItemMenuHost(
     val density = LocalDensity.current
     var hostOrigin by remember { mutableStateOf(Offset.Zero) }
     LaunchedEffect(target, show) {
-        val selected = target ?: return@LaunchedEffect
+        if (target == null) return@LaunchedEffect
         coroutineScope {
             launch { blur.animateTo(if (show) 1f else 0f, tween(if (show) 280 else 250)) }
             launch {
@@ -104,7 +105,7 @@ internal fun DayItemMenuHost(
             target = null
             pendingAction = null
             menuScale.snapTo(0f)
-            if (action != null) onAction(selected.event.id, action)
+            action?.invoke()
         }
     }
     val dismiss: () -> Unit = { show = false }
@@ -147,7 +148,7 @@ internal fun DayItemMenuHost(
                 DayEventCard(selected.event, selected.environment, selected.countLayout, { dismiss() }, { _, _ -> }, cardModifier)
             }
             val insets = WindowInsets.systemBars.asPaddingValues()
-            val menuWidth = UiSpacing.dayShortcutItemWidth * 2 + UiSpacing.dayShortcutPadding * 2
+            val menuWidth = UiSpacing.shortcutMenuWidth
             val menuHeight = UiSpacing.dayShortcutItemHeight + UiSpacing.dayShortcutPadding * 2
             val margin = UiSpacing.pageHorizontal
             val topLimit = insets.calculateTopPadding() + margin
@@ -172,12 +173,16 @@ internal fun DayItemMenuHost(
                     .padding(UiSpacing.dayShortcutPadding),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                PinShortcutButton(selected.event.pinned, show) { pinned ->
+                    pendingAction = { onSetPinned(selected.event.id, pinned) }
+                    dismiss()
+                }
                 ItemShortcutButton(MiuixIcons.Symbol.Edit, stringResource(R.string.edit_day), show) {
-                    pendingAction = DayItemAction.EDIT
+                    pendingAction = { onAction(selected.event.id, DayItemAction.EDIT) }
                     dismiss()
                 }
                 ItemShortcutButton(MiuixIcons.Symbol.Delete, stringResource(R.string.delete_day), show, destructive = true) {
-                    pendingAction = DayItemAction.DELETE
+                    pendingAction = { onAction(selected.event.id, DayItemAction.DELETE) }
                     dismiss()
                 }
             }

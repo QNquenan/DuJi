@@ -36,6 +36,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -102,6 +103,11 @@ internal fun MainPage(
         showAddSheet = true
     }
     val context = LocalContext.current
+    LaunchedEffect(viewModel, peopleViewModel, context) {
+        merge(viewModel.pinAction.messages, peopleViewModel.pinAction.messages).collect {
+            context.showToast(context.getString(it))
+        }
+    }
     val successMessage = stringResource(R.string.event_created)
     val saveState by viewModel.saveState.collectAsStateWithLifecycle()
     LaunchedEffect(saveState) {
@@ -142,7 +148,7 @@ internal fun MainPage(
         snapshotFlow { pagerState.currentPage }.collect { navigation.syncPage() }
     }
 
-    DayItemMenuHost(onAction = viewModel::openItemAction) { onShowMenu ->
+    DayItemMenuHost(onAction = viewModel::openItemAction, onSetPinned = viewModel.pinAction::setPinned) { onShowMenu ->
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             contentWindowInsets = WindowInsets(0),

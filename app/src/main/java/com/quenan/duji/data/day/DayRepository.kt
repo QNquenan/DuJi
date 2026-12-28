@@ -95,6 +95,10 @@ internal class DayRepository(private val dao: DayDao) {
         }
     }
 
+    suspend fun setPinned(id: Long, pinned: Boolean): Boolean = writes.withLock {
+        dao.setPinned(id, pinned, System.currentTimeMillis()) == 1
+    }
+
     suspend fun delete(id: Long): Boolean = writes.withLock { dao.delete(id) == 1 }
 
     suspend fun refreshOccurrences(today: LocalDate) = writes.withLock {

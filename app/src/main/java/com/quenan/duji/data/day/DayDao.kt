@@ -26,6 +26,9 @@ internal interface DayDao {
     @Update
     suspend fun update(event: DayEvent): Int
 
+    @Query("UPDATE day_events SET pinned = :pinned, updatedAt = :updatedAt WHERE id = :id")
+    suspend fun setPinned(id: Long, pinned: Boolean, updatedAt: Long): Int
+
     @Query("DELETE FROM day_events WHERE id = :id")
     suspend fun delete(id: Long): Int
 

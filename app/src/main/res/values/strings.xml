@@ -127,6 +127,11 @@
     <string name="event_name">Event name</string>
     <string name="required">Required</string>
     <string name="pin_event">Pin event</string>
+    <string name="pin_item">Pin</string>
+    <string name="unpin_item">Unpin</string>
+    <string name="item_pinned">Pinned</string>
+    <string name="item_unpinned">Unpinned</string>
+    <string name="pin_update_failed">Could not update pin status. Please retry.</string>
     <string name="repeat">Repeat</string>
     <string name="custom_cycle">Repeat interval</string>
     <string name="custom_cycle_hint">Required, every N days</string>

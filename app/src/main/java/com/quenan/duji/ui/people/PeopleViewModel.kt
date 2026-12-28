@@ -49,6 +49,7 @@ internal class PeopleViewModel(
     timeSource: DayTimeSource,
     avatarStore: PersonAvatarStore,
 ) : PersonActionViewModel(people, avatarStore) {
+    val pinAction = ItemPinAction(viewModelScope, people::setPinned)
     val profiles = combine(people.observeAll(), timeSource.observe()) { profiles, environment ->
         val characters = BreakIterator.getCharacterInstance()
         profiles.map { person ->

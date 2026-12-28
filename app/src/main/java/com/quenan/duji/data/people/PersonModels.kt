@@ -1,5 +1,6 @@
 package com.quenan.duji.data.people
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -48,6 +49,7 @@ internal data class Person(
     val hobbies: String,
     val createdAt: Long,
     val linkedBirthdayId: Long? = null,
+    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
 )
 
 internal fun Person.toDraft(): PersonDraft = PersonDraft(

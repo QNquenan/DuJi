@@ -30,6 +30,7 @@ internal object UiSpacing {
     val dayShortcutItemWidth = 58.dp
     val dayShortcutItemHeight = 45.dp
     val dayShortcutPadding = 6.dp
+    val shortcutMenuWidth = dayShortcutItemWidth * 3 + dayShortcutPadding * 2
     val dayShortcutIcon = 26.dp
     val dayShortcutBlur = 16.dp
     val appearanceSliderInset = 14.dp

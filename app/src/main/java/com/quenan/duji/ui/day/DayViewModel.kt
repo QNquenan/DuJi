@@ -52,6 +52,7 @@ internal class DayViewModel(
     private val settings: SettingsRepository,
     private val backgrounds: DayBackgroundStore,
 ) : ViewModel() {
+    val pinAction = ItemPinAction(viewModelScope, repository::setPinned)
     val sort = settings.settings.map { it.daySort }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, DaySort())
     val viewMode = settings.settings.map { it.dayViewMode }.distinctUntilChanged()
