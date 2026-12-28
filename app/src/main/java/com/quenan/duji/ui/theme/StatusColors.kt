@@ -30,6 +30,15 @@ internal object StatusColors {
     val appearanceRemove = Color(0xFFB71C1C)
     val appearanceScrim = Color.Black.copy(alpha = 0.4f)
 
+    val settingsIcon = Color.White
+    val settingsPersonalization = Color(0xFF8961ED)
+    val settingsThemeMode = Color(0xFF5865CA)
+    val settingsFollowSystem = Color(0xFF3482F4)
+    val settingsMonet = Color(0xFF079E91)
+    val settingsThemeColor = Color(0xFFEC5279)
+    val settingsHomePage = Color(0xFFE27018)
+    val settingsPredictiveBack = Color(0xFF28A468)
+
     @Composable
     fun eventTitleShadow(color: Color): Color =
         if (color.alpha > 0f) color.copy(alpha = color.alpha * 0.18f)
