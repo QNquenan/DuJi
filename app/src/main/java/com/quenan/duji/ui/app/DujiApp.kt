@@ -71,6 +71,7 @@ internal fun DujiApp(container: AppContainer) {
                 NavigationPage {
                     MainPage(
                         onOpenSettings = { push(route, AppRoute.Settings) },
+                        onPomodoroSettingsChange = settingsViewModel::setPomodoroSettings,
                         viewModel = dayViewModel,
                         onOpenDay = { id -> push(route, AppRoute.DayDetail(id)) },
                         peopleViewModel = peopleViewModel,

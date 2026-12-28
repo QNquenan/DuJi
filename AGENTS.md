@@ -31,6 +31,7 @@
   - `ui/day/appearance`：日子卡片外观、壁纸和外观编辑相关实现。
   - `ui/people`：人物档案列表、添加抽屉、详情页和人物 ViewModel。
   - `ui/checkin`：打卡项、打卡日历、统计和打卡 ViewModel。
+  - `ui/pomodoro`：番茄钟页面、计时状态、表盘和工具菜单。
   - `ui/settings`：设置页、个性化页和设置 ViewModel。
   - `ui/theme`：主题、颜色令牌和全局间距令牌。
   新增 UI 文件必须放入对应职责目录；跨业务使用的实现放入 `components`，只服务单一业务的实现放入该业务目录。除非新增顶层目录并同步更新本规则，不得在 `ui` 根目录创建 Kotlin 实现文件。当前 Kotlin 包名仍统一为 `com.quenan.duji.ui`，目录分类用于源码组织，不要为了移动文件随意拆分包名。

@@ -25,6 +25,13 @@ internal object UiSpacing {
     val dayCalendarCorner = 16.dp
     val checkInDaySize = 34.dp
     val checkInDayCorner = 12.dp
+    val pomodoroDialMax = 364.dp
+    val pomodoroDialMin = 176.dp
+    val pomodoroTabsWidth = 336.dp
+    val pomodoroButtonWidth = 216.dp
+    val pomodoroButtonHeight = 58.dp
+    val pomodoroRingWidth = 8.dp
+    val pomodoroRoundDot = 6.dp
     val dayShortcutCorner = 20.dp
     val dayShortcutItemCorner = 14.dp
     val dayShortcutItemWidth = 58.dp

@@ -24,6 +24,17 @@ internal enum class ThemeMode { SYSTEM, LIGHT, DARK }
 internal enum class DayViewMode { LIST, CALENDAR }
 internal enum class HomePage { THOSE_DAYS, PEOPLE, CHECK_IN, POMODORO }
 
+internal data class PomodoroSettings(
+    val focusMinutes: Int = 25,
+    val shortBreakMinutes: Int = 5,
+    val longBreakMinutes: Int = 15,
+    val keepScreenOn: Boolean = false,
+) {
+    companion object {
+        val minuteRange = 1..90
+    }
+}
+
 internal data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.LIGHT,
     val daySort: DaySort = DaySort(),
@@ -32,6 +43,7 @@ internal data class AppSettings(
     val themeColor: Int? = null,
     val defaultHomePage: HomePage = HomePage.THOSE_DAYS,
     val predictiveBackEnabled: Boolean = true,
+    val pomodoro: PomodoroSettings = PomodoroSettings(),
 )
 
 internal class SettingsRepository(context: Context) {
@@ -40,6 +52,10 @@ internal class SettingsRepository(context: Context) {
     val settings: Flow<AppSettings> = store.data.catch { error ->
         if (error is IOException) emit(emptyPreferences()) else throw error
     }.map { preferences ->
+        val defaults = PomodoroSettings()
+        fun minutes(key: Preferences.Key<Int>, default: Int) =
+            preferences[key]?.coerceIn(PomodoroSettings.minuteRange) ?: default
+
         AppSettings(
             themeMode = ThemeMode.entries.firstOrNull { it.name == preferences[ThemeModeKey] }
                 ?: AppSettings().themeMode,
@@ -56,6 +72,12 @@ internal class SettingsRepository(context: Context) {
             defaultHomePage = HomePage.entries.firstOrNull { it.name == preferences[DefaultHomePageKey] }
                 ?: HomePage.THOSE_DAYS,
             predictiveBackEnabled = preferences[PredictiveBackEnabledKey] ?: true,
+            pomodoro = PomodoroSettings(
+                focusMinutes = minutes(FocusMinutesKey, defaults.focusMinutes),
+                shortBreakMinutes = minutes(ShortBreakMinutesKey, defaults.shortBreakMinutes),
+                longBreakMinutes = minutes(LongBreakMinutesKey, defaults.longBreakMinutes),
+                keepScreenOn = preferences[KeepScreenOnKey] ?: defaults.keepScreenOn,
+            ),
         )
     }.distinctUntilChanged()
 
@@ -94,6 +116,15 @@ internal class SettingsRepository(context: Context) {
         store.edit { it[PredictiveBackEnabledKey] = enabled }
     }
 
+    suspend fun setPomodoroSettings(settings: PomodoroSettings) {
+        store.edit {
+            it[FocusMinutesKey] = settings.focusMinutes
+            it[ShortBreakMinutesKey] = settings.shortBreakMinutes
+            it[LongBreakMinutesKey] = settings.longBreakMinutes
+            it[KeepScreenOnKey] = settings.keepScreenOn
+        }
+    }
+
     private companion object {
         val ThemeModeKey = stringPreferencesKey("theme_mode")
         val DaySortFieldKey = stringPreferencesKey("day_sort_field")
@@ -103,5 +134,9 @@ internal class SettingsRepository(context: Context) {
         val ThemeColorKey = intPreferencesKey("theme_color")
         val DefaultHomePageKey = stringPreferencesKey("default_home_page")
         val PredictiveBackEnabledKey = booleanPreferencesKey("predictive_back_enabled")
+        val FocusMinutesKey = intPreferencesKey("pomodoro_focus_minutes")
+        val ShortBreakMinutesKey = intPreferencesKey("pomodoro_short_break_minutes")
+        val LongBreakMinutesKey = intPreferencesKey("pomodoro_long_break_minutes")
+        val KeepScreenOnKey = booleanPreferencesKey("pomodoro_keep_screen_on")
     }
 }

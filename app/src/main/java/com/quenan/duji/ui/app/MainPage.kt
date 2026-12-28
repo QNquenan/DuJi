@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quenan.duji.R
 import com.quenan.duji.data.settings.HomePage
+import com.quenan.duji.data.settings.PomodoroSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -48,7 +49,6 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
 import top.yukonga.miuix.kmp.icon.symbol.Ok
-import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.Timer
 import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
@@ -60,16 +60,17 @@ import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
-private enum class MainTab(val title: Int, val emptyMessage: Int, val emptyDescription: Int, val icon: VariableSymbol) {
-    ThoseDays(R.string.those_days, R.string.those_days_empty, R.string.those_days_empty_description, MiuixIcons.Symbol.Years),
-    People(R.string.people, R.string.people_empty, R.string.people_empty_description, MiuixIcons.Symbol.ContactsBook),
-    CheckIn(R.string.check_in, R.string.check_in_empty, R.string.check_in_empty_description, MiuixIcons.Symbol.Ok),
-    Pomodoro(R.string.pomodoro, R.string.pomodoro_empty, R.string.pomodoro_empty_description, MiuixIcons.Symbol.Timer),
+private enum class MainTab(val title: Int, val icon: VariableSymbol) {
+    ThoseDays(R.string.those_days, MiuixIcons.Symbol.Years),
+    People(R.string.people, MiuixIcons.Symbol.ContactsBook),
+    CheckIn(R.string.check_in, MiuixIcons.Symbol.Ok),
+    Pomodoro(R.string.pomodoro, MiuixIcons.Symbol.Timer),
 }
 
 @Composable
 internal fun MainPage(
     onOpenSettings: () -> Unit,
+    onPomodoroSettingsChange: (PomodoroSettings) -> Unit,
     viewModel: DayViewModel,
     onOpenDay: (Long) -> Unit,
     peopleViewModel: PeopleViewModel,
@@ -262,23 +263,12 @@ internal fun MainPage(
                         onOpenSettings = onOpenSettings,
                     )
                 } else {
-                    PageScaffold(
-                        title = labels[page],
+                    PomodoroPage(
+                        selected = pagerState.currentPage == page,
                         bottomBarPadding = contentPadding,
-                        actions = {
-                            TopBarIconButton(
-                                icon = MiuixIcons.Symbol.Settings,
-                                contentDescription = stringResource(R.string.settings),
-                                onClick = onOpenSettings,
-                            )
-                        },
-                    ) {
-                        emptyState(
-                            title = tabs[page].emptyMessage,
-                            description = tabs[page].emptyDescription,
-                            icon = tabs[page].icon,
-                        )
-                    }
+                        onOpenSettings = onOpenSettings,
+                        onSettingsChange = onPomodoroSettingsChange,
+                    )
                 }
             }
         }

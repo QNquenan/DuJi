@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.quenan.duji.data.settings.SettingsRepository
 import com.quenan.duji.data.settings.ThemeMode
 import com.quenan.duji.data.settings.HomePage
+import com.quenan.duji.data.settings.PomodoroSettings
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -17,4 +18,5 @@ internal class SettingsViewModel(private val repository: SettingsRepository) : V
     fun setThemeColor(color: Int?) { viewModelScope.launch { repository.setThemeColor(color) } }
     fun setDefaultHomePage(page: HomePage) { viewModelScope.launch { repository.setDefaultHomePage(page) } }
     fun setPredictiveBackEnabled(enabled: Boolean) { viewModelScope.launch { repository.setPredictiveBackEnabled(enabled) } }
+    fun setPomodoroSettings(settings: PomodoroSettings) { viewModelScope.launch { repository.setPomodoroSettings(settings) } }
 }

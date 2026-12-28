@@ -1,0 +1,134 @@
+package com.quenan.duji.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LongState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.quenan.duji.R
+import com.quenan.duji.ui.theme.StatusColors
+import com.quenan.duji.ui.theme.UiSpacing
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.squircle.squircleBackground
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+@Composable
+internal fun PomodoroDial(timer: PomodoroTimer, duration: Long, remaining: LongState, diameter: Dp) {
+    val colors = MiuixTheme.colorScheme
+    val accent = timer.mode.accent
+    val ring = minOf(UiSpacing.pomodoroRingWidth, diameter * 0.03f)
+    val progress = { remaining.longValue.toFloat() / duration }
+    Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(
+            progress = progress,
+            size = diameter,
+            strokeWidth = ring,
+            colors = ProgressIndicatorDefaults.progressIndicatorColors(
+                foregroundColor = accent,
+                backgroundColor = accent.copy(alpha = 0.14f),
+            ),
+            modifier = Modifier.clearAndSetSemantics {}.dialMarks(ring, colors.onSurface, progress),
+        )
+        Text(
+            text = if (timer.paused) stringResource(R.string.pomodoro_paused)
+                else stringResource(R.string.pomodoro_round, timer.round),
+            color = colors.onSurfaceSecondary,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(11.sp, 16.sp, 1.sp),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.offset(y = -diameter * 0.2f).fillMaxWidth(0.54f).heightIn(max = diameter * 0.12f),
+        )
+        PomodoroDigits(remaining, diameter)
+        Row(
+            modifier = Modifier.offset(y = diameter * 0.2f),
+            horizontalArrangement = Arrangement.spacedBy(UiSpacing.inlineGap),
+        ) {
+            val dot = UiSpacing.pomodoroRoundDot
+            repeat(FocusRounds) { index ->
+                val current = timer.mode == PomodoroMode.FOCUS && index == timer.completed
+                val fill = if (current || index < timer.completed) accent else colors.onSurface.copy(alpha = 0.14f)
+                Spacer(Modifier.width(if (current) dot * 3 else dot).height(dot).squircleBackground(fill, dot / 2))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PomodoroDigits(remaining: LongState, diameter: Dp) {
+    val totalSeconds = (remaining.longValue + 999) / 1_000
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    val description = stringResource(R.string.pomodoro_remaining, minutes, seconds)
+    Text(
+        text = "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}",
+        modifier = Modifier.fillMaxWidth(0.74f).heightIn(max = diameter * 0.34f)
+            .clearAndSetSemantics { contentDescription = description },
+        color = MiuixTheme.colorScheme.onSurface,
+        style = TextStyle(fontFeatureSettings = "tnum", letterSpacing = (-0.04).em),
+        fontWeight = FontWeight.Normal,
+        autoSize = TextAutoSize.StepBased(24.sp, 104.sp, 2.sp),
+        maxLines = 1,
+        textAlign = TextAlign.Center,
+    )
+}
+
+private fun Modifier.dialMarks(ring: Dp, ink: Color, progress: () -> Float) = drawWithCache {
+    val major = Path()
+    val minor = Path()
+    val stroke = ring.toPx()
+    val radius = size.minDimension / 2f - stroke * 2.25f
+    repeat(60) { index ->
+        val angle = index * PI / 30
+        val direction = Offset(cos(angle).toFloat(), sin(angle).toFloat())
+        val hour = index % 5 == 0
+        val start = size.center + direction * radius
+        val end = start - direction * (if (hour) stroke else stroke * 0.5f)
+        val marks = if (hour) major else minor
+        marks.moveTo(start.x, start.y)
+        marks.lineTo(end.x, end.y)
+    }
+    val thick = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
+    val thin = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
+    onDrawWithContent {
+        drawPath(minor, ink, alpha = 0.14f, style = thin)
+        drawPath(major, ink, alpha = 0.32f, style = thick)
+        drawContent()
+        rotate(360f * progress()) {
+            drawCircle(StatusColors.pomodoroOnAccent, stroke * 0.25f, Offset(center.x, stroke / 2f))
+        }
+    }
+}
