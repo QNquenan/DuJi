@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -57,6 +59,7 @@ internal fun BoxScope.DayDropdownMenu(
     anchorContent: @Composable () -> Unit,
     entries: List<DayMenuGroup>,
     backdrop: Backdrop?,
+    onDismissFinished: (() -> Unit)? = null,
 ) {
     var menuShown by remember { mutableStateOf(false) }
     var submenuShown by remember { mutableStateOf(false) }
@@ -104,6 +107,10 @@ internal fun BoxScope.DayDropdownMenu(
             stacked = submenuShown,
             onMeasured = { size -> sizing = sizing.copy(minWidth = with(density) { size.width.toDp() }) },
         ) {
+            if (onDismissFinished != null) {
+                val onFinished by rememberUpdatedState(onDismissFinished)
+                DisposableEffect(Unit) { onDispose { onFinished() } }
+            }
             entries.forEachIndexed { groupIndex, group ->
                 group.items.forEachIndexed { itemIndex, item ->
                     val hasChildren = item.children.isNotEmpty()

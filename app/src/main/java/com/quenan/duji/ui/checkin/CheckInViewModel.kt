@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -56,8 +57,9 @@ internal class CheckInViewModel(
     private val reload = MutableStateFlow(0)
     private val _dialog = MutableStateFlow<CheckInDialogState?>(null)
     val dialog = _dialog.asStateFlow()
+    private val pinAction = ItemPinAction(viewModelScope, repository::setPinned)
     private val _messages = Channel<Int>(Channel.BUFFERED)
-    val messages = _messages.receiveAsFlow()
+    val messages = merge(_messages.receiveAsFlow(), pinAction.messages)
     private var recording = false
 
     val state = reload.flatMapLatest {
@@ -79,6 +81,12 @@ internal class CheckInViewModel(
 
     fun select(id: Long) {
         selectedId.value = id
+    }
+
+    fun setPinned(id: Long, pinned: Boolean) {
+        val current = state.value?.selected ?: return
+        select(current.id)
+        pinAction.setPinned(id, pinned)
     }
 
     fun reorder(items: List<CheckInItem>) {

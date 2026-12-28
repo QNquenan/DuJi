@@ -52,6 +52,8 @@ internal class CheckInRepository(private val dao: CheckInDao) {
         check(dao.rename(id, name.trim()) == 1)
     }
 
+    suspend fun setPinned(id: Long, pinned: Boolean): Boolean = dao.setPinned(id, pinned) == 1
+
     suspend fun reorder(items: List<CheckInItem>) {
         dao.updateOrder(items.mapIndexedNotNull { index, item ->
             if (item.sortOrder == index) null else CheckInPosition(item.id, index)

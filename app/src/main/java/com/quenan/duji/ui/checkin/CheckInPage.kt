@@ -2,9 +2,7 @@ package com.quenan.duji.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -19,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
+import com.quenan.duji.data.checkin.CheckInItem
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
@@ -31,7 +30,9 @@ import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Pin
 import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Unpin
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -51,6 +52,7 @@ internal fun CheckInPage(
     val reveal = if (selected != null) rememberCardSwitchReveal(selected.id) else null
     val anchor = rememberGlassPopupAnchor()
     var expanded by remember { mutableStateOf(false) }
+    var pendingPin by remember { mutableStateOf<CheckInItem?>(null) }
     val context = LocalContext.current
     LaunchedEffect(viewModel, context) {
         viewModel.messages.collect { context.showToast(context.getString(it)) }
@@ -66,6 +68,10 @@ internal fun CheckInPage(
             DayDropdownMenu(
                 show = expanded,
                 onDismissRequest = { expanded = false },
+                onDismissFinished = {
+                    pendingPin?.let { viewModel.setPinned(it.id, !it.pinned) }
+                    pendingPin = null
+                },
                 anchor = anchor,
                 backdrop = backdrop,
                 anchorContent = {
@@ -77,6 +83,12 @@ internal fun CheckInPage(
                     )
                 },
                 entries = listOf(DayMenuGroup(listOf(
+                    DayMenuItem(
+                        text = stringResource(if (selected?.pinned == true) R.string.unpin_item else R.string.pin_item),
+                        icon = if (selected?.pinned == true) MiuixIcons.Symbol.Unpin else MiuixIcons.Symbol.Pin,
+                        enabled = selected != null,
+                        onClick = { pendingPin = selected },
+                    ),
                     DayMenuItem(
                         text = stringResource(R.string.modify_check_in),
                         icon = MiuixIcons.Symbol.Edit,
@@ -113,7 +125,6 @@ internal fun CheckInPage(
             )
             return@PageScaffold
         }
-        item(key = "check_in_space", contentType = "spacer") { Spacer(Modifier.height(UiSpacing.cardGap)) }
         item(key = "check_in_tabs", contentType = "check_in_tabs") {
             CheckInTabRow(
                 items = page.items,

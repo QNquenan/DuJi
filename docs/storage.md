@@ -92,6 +92,8 @@
 
 [CheckInDao](../app/src/main/java/com/quenan/duji/data/checkin/CheckInDao.kt) 将打卡项保存在 `duji_check_in_items`，记录保存在 `duji_check_in_days`。记录的联合主键为项目 ID 和设备本地日期 `epochDay`，每项每天最多记一次。改名保留记录，确认删除时通过外键级联删除该项的记录。
 
+长按标签或打开当前打卡项的更多菜单可置顶或取消置顶。操作只更新 `pinned`，当前选中项按 ID 保持不变。置顶项排在前面，两组内均可拖动排序。组内优先按 `sortOrder` 升序排列，未排序项按 ID 升序排在组末。
+
 [CheckInViewModel](../app/src/main/java/com/quenan/duji/ui/checkin/CheckInViewModel.kt) 按 ID 恢复选中的标签，项目切换或设备日期变化后重新订阅当月数据。查询只返回当月打卡日期和 SQL 统计的累计天数，本月没有打卡时仍保留累计天数。
 
 ## 番茄钟存储设想

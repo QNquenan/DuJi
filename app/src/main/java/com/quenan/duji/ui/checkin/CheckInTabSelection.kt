@@ -19,6 +19,7 @@ import kotlin.math.abs
 
 internal class CheckInTabSelection(
     private val original: List<CheckInItem>,
+    pinnedCount: Int,
     tab: LazyListItemInfo,
     private val list: LazyListState,
     private val row: Rect,
@@ -31,6 +32,7 @@ internal class CheckInTabSelection(
     private val start = (tab.offset - list.layoutInfo.viewportStartOffset).toFloat()
     private val direction = if (rtl) -1f else 1f
     val item = original[index]
+    private val groupEdge = if (item.pinned) pinnedCount - 1 else pinnedCount
     val bounds = run {
         val left = if (rtl) row.right - start - tab.size else row.left + start
         Rect(left, row.top, left + tab.size, row.bottom)
@@ -42,10 +44,19 @@ internal class CheckInTabSelection(
         private set
     var closing by mutableStateOf(false)
         private set
-    var action: CheckInAction? = null
+    var action: (() -> Unit)? = null
         private set
     private var delta by mutableFloatStateOf(0f)
-    val translation get() = if (dragging) delta.coerceIn(row.left - bounds.left, row.right - bounds.right) else 0f
+    private val dragStart: Float
+        get() {
+            val position = start + delta * direction
+            val layout = list.layoutInfo
+            val edge = layout.visibleItemsInfo.firstOrNull { it.index == groupEdge } ?: return position
+            val offset = (edge.offset - layout.viewportStartOffset).toFloat()
+            return if (item.pinned) minOf(position, offset + edge.size - bounds.width) else maxOf(position, offset)
+        }
+    val translation: Float
+        get() = if (dragging) (dragStart.coerceIn(0f, row.width - bounds.width) - start) * direction else 0f
 
     fun drag(distance: Float) {
         if (closing) return
@@ -56,11 +67,13 @@ internal class CheckInTabSelection(
 
     private fun movePastNeighbors() {
         val layout = list.layoutInfo
-        val left = start + delta * direction + layout.viewportStartOffset
+        val left = dragStart + layout.viewportStartOffset
         val right = left + bounds.width
         var target = index
         for (neighbor in layout.visibleItemsInfo) {
-            if (order.getOrNull(neighbor.index)?.id != neighbor.key) return
+            val other = order.getOrNull(neighbor.index) ?: return
+            if (other.id != neighbor.key) return
+            if (other.pinned != item.pinned) continue
             val center = neighbor.offset + neighbor.size / 2f
             if (neighbor.index < index && left < center) target = minOf(target, neighbor.index)
             if (neighbor.index > index && right > center) target = maxOf(target, neighbor.index)
@@ -80,7 +93,7 @@ internal class CheckInTabSelection(
             val now = withFrameNanos { it }
             val seconds = ((now - previous) / 1_000_000_000f).coerceAtMost(0.05f)
             previous = now
-            val center = start + delta * direction + bounds.width / 2
+            val center = dragStart + bounds.width / 2
             val zone = minOf(edge + bounds.width / 2, row.width / 2)
             val speed = when {
                 center < zone -> (center - zone) / edge
@@ -100,7 +113,7 @@ internal class CheckInTabSelection(
         if (index != originalIndex) onReorder(order)
     }
 
-    fun dismiss(action: CheckInAction? = null) {
+    fun dismiss(action: (() -> Unit)? = null) {
         if (closing) return
         this.action = action
         order = original

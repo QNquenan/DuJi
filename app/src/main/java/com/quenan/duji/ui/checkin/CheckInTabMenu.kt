@@ -52,6 +52,7 @@ internal fun Modifier.checkInTabBlur(selection: CheckInTabSelection?): Modifier 
 @Composable
 internal fun CheckInTabMenu(
     selection: CheckInTabSelection,
+    viewModel: CheckInViewModel,
     backdrop: Backdrop?,
     onDismissFinished: () -> Unit,
 ) {
@@ -66,7 +67,10 @@ internal fun CheckInTabMenu(
             launch { scale.animateTo(if (closing) 1f else TabExpandedScale, tween(if (closing) 180 else 120)) }
             if (closing && dragging) launch { settle.animateTo(1f, tween(180)) }
         }
-        if (closing) onDismissFinished()
+        if (closing) {
+            onDismissFinished()
+            selection.action?.invoke()
+        }
     }
     LaunchedEffect(selection, dragging, closing) {
         if (dragging && !closing) selection.autoScroll(with(density) { UiSpacing.section.toPx() })
@@ -81,7 +85,7 @@ internal fun CheckInTabMenu(
         ))
         val bounds = selection.bounds.translate(-origin)
         CheckInTab(
-            label = selection.item.name,
+            item = selection.item,
             selected = selection.selected,
             backdrop = backdrop,
             onClick = { selection.dismiss() },
@@ -103,12 +107,15 @@ internal fun CheckInTabMenu(
                 },
         )
         if (!dragging) {
-            ItemShortcutToolbar(bounds, TabExpandedScale, buttonCount = 2, backdrop, progress = { selection.focus.value }) {
+            ItemShortcutToolbar(bounds, TabExpandedScale, buttonCount = 3, backdrop, progress = { selection.focus.value }) {
+                PinShortcutButton(selection.item.pinned, !closing) { pinned ->
+                    selection.dismiss { viewModel.setPinned(selection.item.id, pinned) }
+                }
                 ItemShortcutButton(MiuixIcons.Symbol.Edit, stringResource(R.string.modify_check_in), !closing) {
-                    selection.dismiss(CheckInAction.EDIT)
+                    selection.dismiss { viewModel.openDialog(CheckInAction.EDIT, selection.item) }
                 }
                 ItemShortcutButton(MiuixIcons.Symbol.Delete, stringResource(R.string.delete_day), !closing, destructive = true) {
-                    selection.dismiss(CheckInAction.DELETE)
+                    selection.dismiss { viewModel.openDialog(CheckInAction.DELETE, selection.item) }
                 }
             }
         }

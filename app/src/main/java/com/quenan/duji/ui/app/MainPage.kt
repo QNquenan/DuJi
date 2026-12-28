@@ -283,9 +283,8 @@ internal fun MainPage(
             }
         }
         checkInSelection?.let { selection ->
-            CheckInTabMenu(selection, backdrop) {
+            CheckInTabMenu(selection, checkInViewModel, backdrop) {
                 checkInSelection = null
-                selection.action?.let { checkInViewModel.openDialog(it, selection.item) }
             }
         }
     }

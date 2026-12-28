@@ -1,5 +1,6 @@
 package com.quenan.duji.data.checkin
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -15,6 +16,7 @@ internal data class CheckInItem(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val sortOrder: Int? = null,
+    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
 )
 
 internal data class CheckInPosition(val id: Long, val sortOrder: Int)
@@ -33,8 +35,11 @@ internal data class CheckInRecord(val itemId: Long, val epochDay: Long)
 
 @Dao
 internal interface CheckInDao {
-    @Query("SELECT * FROM duji_check_in_items ORDER BY sortOrder IS NULL, sortOrder, id")
+    @Query("SELECT * FROM duji_check_in_items ORDER BY pinned DESC, sortOrder IS NULL, sortOrder, id")
     fun observeItems(): Flow<List<CheckInItem>>
+
+    @Query("UPDATE duji_check_in_items SET pinned = :pinned WHERE id = :id")
+    suspend fun setPinned(id: Long, pinned: Boolean): Int
 
     @Update(entity = CheckInItem::class)
     suspend fun updateOrder(positions: List<CheckInPosition>)
