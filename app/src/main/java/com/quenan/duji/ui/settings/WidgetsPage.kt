@@ -25,6 +25,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.LayerOutsets
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -47,6 +49,9 @@ import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
+
+private const val MaxFlipBlurDp = 8
+private val FlipOutsets = LayerOutsets(all = (MaxFlipBlurDp * 3).dp)
 
 internal enum class WidgetPreview(@StringRes val title: Int, val columns: Int, val rows: Int) {
     Calendar(R.string.widget_calendar, 2, 2),
@@ -106,9 +111,9 @@ private fun WidgetGallery(pager: PagerState) {
         val previewDensity = remember(density, scale) { Density(density.density * scale, fontScale = 1f) }
         val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1f else -1f
         val blur = remember(density) {
-            List(9) { step ->
+            List(MaxFlipBlurDp + 1) { step ->
                 val radius = step * density.density
-                if (step == 0) null else BlurEffect(radius, radius)
+                if (step == 0) null else BlurEffect(radius, radius, TileMode.Decal)
             }
         }
         HorizontalPager(
@@ -119,6 +124,7 @@ private fun WidgetGallery(pager: PagerState) {
         ) { index ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Box(Modifier.graphicsLayer {
+                    outsets = FlipOutsets
                     val offset = pager.currentPage - index + pager.currentPageOffsetFraction
                     val distance = abs(offset).coerceAtMost(1f)
                     cameraDistance = 48f
@@ -127,7 +133,7 @@ private fun WidgetGallery(pager: PagerState) {
                     scaleY = scaleX
                     val blurProgress = ((distance - 0.12f) / 0.88f).coerceIn(0f, 1f)
                     renderEffect = blur[(blurProgress * blur.lastIndex).roundToInt()]
-                }.padding(vertical = UiSpacing.inlineGap)) {
+                }) {
                     CompositionLocalProvider(LocalDensity provides previewDensity) {
                         WidgetSample(WidgetPreview.entries[index])
                     }
