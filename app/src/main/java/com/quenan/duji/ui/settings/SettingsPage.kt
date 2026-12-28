@@ -35,40 +35,14 @@ import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
-internal enum class PersonalizationItem(
-    val title: Int,
-    val summary: Int,
-    @DrawableRes val icon: Int,
-    val iconBackground: Color,
-) {
-    THEME_MODE(
-        R.string.appearance_mode, R.string.appearance_mode_summary,
-        R.drawable.kubai_mono_moon_star, StatusColors.settingsThemeMode,
-    ),
-    FOLLOW_SYSTEM(
-        R.string.follow_system, R.string.follow_system_summary,
-        R.drawable.kubai_mono_monitor, StatusColors.settingsFollowSystem,
-    ),
-    MONET(
-        R.string.monet_color, R.string.monet_color_summary,
-        R.drawable.kubai_mono_pipette, StatusColors.settingsMonet,
-    ),
-    THEME_COLOR(
-        R.string.change_theme_color, R.string.change_theme_color_summary,
-        R.drawable.kubai_mono_palette, StatusColors.settingsThemeColor,
-    ),
-    HOME_PAGE(
-        R.string.default_home_page, R.string.default_home_page_summary,
-        R.drawable.kubai_mono_home, StatusColors.settingsHomePage,
-    ),
-    PREDICTIVE_BACK(
-        R.string.predictive_back, R.string.predictive_back_summary,
-        R.drawable.kubai_mono_undo, StatusColors.settingsPredictiveBack,
-    ),
+internal enum class PersonalizationItem(val title: Int, val summary: Int) {
+    THEME_MODE(R.string.appearance_mode, R.string.appearance_mode_summary),
+    FOLLOW_SYSTEM(R.string.follow_system, R.string.follow_system_summary),
+    MONET(R.string.monet_color, R.string.monet_color_summary),
+    THEME_COLOR(R.string.change_theme_color, R.string.change_theme_color_summary),
+    HOME_PAGE(R.string.default_home_page, R.string.default_home_page_summary),
+    PREDICTIVE_BACK(R.string.predictive_back, R.string.predictive_back_summary),
 }
-
-@Composable
-internal fun SettingsItemIcon(item: PersonalizationItem) = SettingsItemIcon(item.icon, item.iconBackground)
 
 @Composable
 private fun SettingsItemIcon(@DrawableRes icon: Int, background: Color) {
@@ -81,16 +55,6 @@ private fun SettingsItemIcon(@DrawableRes icon: Int, background: Color) {
             .squircleBackground(background, UiSpacing.settingsIconCorner)
             .padding(UiSpacing.settingsIconInset),
     )
-}
-
-private fun LazyListScope.personalizationCard(onClick: () -> Unit) {
-    settingsCard("personalization") {
-        ArrowPreference(
-            title = stringResource(R.string.personalization),
-            startAction = { SettingsItemIcon(R.drawable.kubai_mono_wand, StatusColors.settingsPersonalization) },
-            onClick = onClick,
-        )
-    }
 }
 
 @Composable
@@ -110,7 +74,13 @@ internal fun SettingsPage(onBack: () -> Unit, onPersonalization: (Personalizatio
         },
     ) {
         item { Spacer(Modifier.height(UiSpacing.cardGap)) }
-        personalizationCard { onPersonalization(null) }
+        settingsCard("personalization") {
+            ArrowPreference(
+                title = stringResource(R.string.personalization),
+                startAction = { SettingsItemIcon(R.drawable.kubai_mono_wand, StatusColors.settingsPersonalization) },
+                onClick = { onPersonalization(null) },
+            )
+        }
     }
 }
 
@@ -140,16 +110,13 @@ private fun SettingsSearchResults(
     ) {
         item { Spacer(Modifier.height(UiSpacing.cardGap)) }
         if (query.isBlank()) {
-            personalizationCard { onSelect(null) }
+            settingsCard("personalization") {
+                ArrowPreference(title = personalization, onClick = { onSelect(null) })
+            }
         }
         matches.forEach { (item, title, _) ->
             settingsCard(item.name) {
-                ArrowPreference(
-                    title = title,
-                    summary = personalization,
-                    startAction = { SettingsItemIcon(item) },
-                    onClick = { onSelect(item) },
-                )
+                ArrowPreference(title = title, summary = personalization, onClick = { onSelect(item) })
             }
         }
         if (matches.isEmpty()) {

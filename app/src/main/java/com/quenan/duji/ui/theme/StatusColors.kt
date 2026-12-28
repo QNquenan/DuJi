@@ -32,12 +32,6 @@ internal object StatusColors {
 
     val settingsIcon = Color.White
     val settingsPersonalization = Color(0xFF8961ED)
-    val settingsThemeMode = Color(0xFF5865CA)
-    val settingsFollowSystem = Color(0xFF3482F4)
-    val settingsMonet = Color(0xFF079E91)
-    val settingsThemeColor = Color(0xFFEC5279)
-    val settingsHomePage = Color(0xFFE27018)
-    val settingsPredictiveBack = Color(0xFF28A468)
 
     @Composable
     fun eventTitleShadow(color: Color): Color =

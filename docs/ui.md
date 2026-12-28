@@ -7,18 +7,18 @@ Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/co
 
 ## 图标
 
-**Miuix 控件使用原版图标。** 设置项左侧图标、下拉菜单里的选项图标和卡片里的业务内容图标使用 [Kubai Icons](https://icons.kubai.design/zh/)。顶栏的设置按钮及设置项右侧的控件沿用 Miuix。
+**Miuix 控件使用原版图标。** 设置首页的一级入口图标、下拉菜单里的选项图标和卡片里的业务内容图标使用 [Kubai Icons](https://icons.kubai.design/zh/)。顶栏的设置按钮及设置项右侧的控件沿用 Miuix。
 
 | 位置与用途 | 图标与尺寸 |
 | --- | --- |
 | 返回、搜索、设置、更多、排序和视图切换按钮 | 原版 Miuix。顶栏使用 `BackNavigationIcon` 和 `TopBarIconButton`，保留 `GlassIconButton` 与 `28.dp` 图标。弹出菜单的锚点与展开时使用同一图标。 |
 | 进入箭头、下拉箭头、选中勾、添加、移除、确认、关闭 | 原版 Miuix。使用 `ArrowPreference`、`DropdownArrowEndAction`、`DayCloseButton`、`DaySheetActionButton` 等现有组件。 |
-| 设置项左侧（含设置搜索结果） | 通过 Miuix 的 `startAction` 放置 `SettingsItemIcon`。使用 32 × 32 dp 的不透明纯色圆角矩形，圆角 9 dp，四周内缩 6 dp，居中显示 20 dp 的纯白 Kubai 单色图标（`kubai_mono_*`）。 |
+| 设置首页一级入口左侧 | 通过 Miuix 的 `startAction` 放置 `SettingsItemIcon`。使用 32 × 32 dp 的不透明纯色圆角矩形，圆角 9 dp，四周内缩 6 dp，居中显示 20 dp 的纯白 Kubai 单色图标（`kubai_mono_*`）。 |
 | 下拉菜单内容 | 默认用空心线性 `kubai_line_*`。已开启的独立开关可用实心 `kubai_solid_*`，如保持亮屏。互斥选项统一用线性图标，选中状态由原版勾选标记表达。 |
 | 卡片字段和图表标题 | 空心线性。电话、地址、网站、备注等字段用 `UiSpacing.cardFeatureIcon`。 |
 | 卡片统计、生日标记与卡片内空状态 | 实心双色。连续天数用火焰，最长纪录用奖杯，生日用蛋糕。紧凑指标用 `cardCompactIcon`（16 dp），常规指标用 `cardMetricIcon`（18 dp），主图和生日标记用 `cardFeatureIcon`（24 dp）。 |
 
-- **设置项图标**。按设置含义选择图标与底色，同一项在列表和搜索结果中共用配置。尺寸取自 `UiSpacing.settingsIconSize`、`settingsIconCorner` 和 `settingsIconInset`，底色取自 `StatusColors`，用 `squircleBackground` 绘制。图标用 `StatusColors.settingsIcon`，深浅主题下均为纯白。转换矢量资源时去掉半透明层，用镂空保留细节。图标跟随整行点击，`contentDescription = null`。明暗切换保留两张预览图，仅在搜索结果行显示图标。
+- **设置项图标**。仅在设置首页的一级入口（如「个性化」）左侧显示彩色底图标。二级及更深页面、设置搜索结果均不添加左侧图标，也不预留图标间距。尺寸取自 `UiSpacing.settingsIconSize`、`settingsIconCorner` 和 `settingsIconInset`，底色取自 `StatusColors`，用 `squircleBackground` 绘制。图标用 `StatusColors.settingsIcon`，深浅主题下均为纯白。图标跟随整行点击，`contentDescription = null`。
 - **菜单尺寸**。Miuix `GlassPopupItem` 的图标槽最小为 24 dp。菜单矢量图以视口中心为轴缩放至 5/6，图形按约 20 dp 展示。保留原有点击区域和菜单行高，共用资源不要重复缩放。
 - **其他位置**。长按快捷按钮、外观工具栏、页面空状态、计时控制、系统通知、主页底栏及新增按钮沿用 Miuix。底栏四个标签依次使用 `MiuixIcons.Symbol.Years`、`ContactsBook`、`Ok`、`Timer`。启动图标、头像和日子自选表情沿用原资源。
 - **资源与着色**。Miuix 图标传递 `VariableSymbol`，需要 `ImageVector` 时调用 `toImageVector()`。Kubai 按需从 `kubai-icons-static@0.36.0` 的 `svg-line`、`svg-duotone-mono` 转为 VectorDrawable，使用 `@DrawableRes Int`、`painterResource` 或 `ImageVector.vectorResource`。颜色跟随 Miuix 主题或 `StatusColors`。许可保留在 `app/src/main/assets/licenses/Kubai-Icons.txt`。

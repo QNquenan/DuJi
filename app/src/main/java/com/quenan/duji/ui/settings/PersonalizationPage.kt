@@ -126,7 +126,6 @@ internal fun PersonalizationPage(
             DayCardItem(PersonalizationItem.FOLLOW_SYSTEM.name) {
                 SwitchPreference(
                     title = stringResource(R.string.follow_system),
-                    startAction = { SettingsItemIcon(PersonalizationItem.FOLLOW_SYSTEM) },
                     checked = settings.themeMode == ThemeMode.SYSTEM,
                     onCheckedChange = { viewModel.setThemeMode(if (it) ThemeMode.SYSTEM else ThemeMode.LIGHT) },
                 )
@@ -134,7 +133,6 @@ internal fun PersonalizationPage(
             DayCardItem(PersonalizationItem.MONET.name) {
                 SwitchPreference(
                     title = stringResource(R.string.monet_color),
-                    startAction = { SettingsItemIcon(PersonalizationItem.MONET) },
                     checked = settings.monetEnabled,
                     onCheckedChange = viewModel::setMonetEnabled,
                 )
@@ -142,7 +140,6 @@ internal fun PersonalizationPage(
             DayCardItem(PersonalizationItem.THEME_COLOR.name) {
                 ArrowPreference(
                     title = stringResource(R.string.change_theme_color),
-                    startAction = { SettingsItemIcon(PersonalizationItem.THEME_COLOR) },
                     onClick = { colorPickerMounted = true; showColorPicker = true },
                 )
             },
@@ -151,7 +148,6 @@ internal fun PersonalizationPage(
             DayCardItem(PersonalizationItem.HOME_PAGE.name) {
                 GlassDropdownPreference(
                     title = stringResource(R.string.default_home_page),
-                    startAction = { SettingsItemIcon(PersonalizationItem.HOME_PAGE) },
                     items = homePages,
                     selectedIndex = settings.defaultHomePage.ordinal,
                     onSelectedIndexChange = { viewModel.setDefaultHomePage(HomePage.entries[it]) },
@@ -161,7 +157,6 @@ internal fun PersonalizationPage(
             DayCardItem(PersonalizationItem.PREDICTIVE_BACK.name) {
                 SwitchPreference(
                     title = stringResource(R.string.predictive_back),
-                    startAction = { SettingsItemIcon(PersonalizationItem.PREDICTIVE_BACK) },
                     checked = settings.predictiveBackEnabled,
                     onCheckedChange = viewModel::setPredictiveBackEnabled,
                 )
