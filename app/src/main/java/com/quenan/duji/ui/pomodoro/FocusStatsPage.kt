@@ -1,6 +1,7 @@
 package com.quenan.duji.ui
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,16 +19,23 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -52,6 +60,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TooltipAnchorPosition
 import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.basic.TooltipDefaults
+import top.yukonga.miuix.kmp.basic.TooltipScope
 import top.yukonga.miuix.kmp.basic.rememberTooltipState
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
@@ -355,26 +364,60 @@ private fun RowScope.FocusBar(day: FocusStatsDay, height: Dp, dateFormatter: Dat
             .padding(bottom = 2.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        Spacer(Modifier.fillMaxWidth(0.54f).height(height).squircleBackground(fill, height / 2))
+        val bar = Modifier.fillMaxWidth(0.54f).height(height).squircleBackground(fill, height / 2)
         if (tooltip.isVisible) {
             PageBackHandler(enabled = active, onBack = tooltip::dismiss)
             TooltipBox(
                 positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                tooltip = {
-                    PlainTooltip(caretShape = TooltipDefaults.caretShape()) {
-                        Text(
-                            text = details,
-                            style = MiuixTheme.textStyles.body2,
-                            color = TooltipDefaults.plainTooltipContentColor,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                },
+                tooltip = { FocusBarTooltip(details) },
                 state = tooltip,
                 enableUserInput = false,
-                modifier = Modifier.fillMaxWidth().height(height),
+                modifier = bar,
             ) {}
+        } else {
+            Spacer(bar)
         }
+    }
+}
+
+@Composable
+private fun TooltipScope.FocusBarTooltip(details: String) {
+    val caretSize = TooltipDefaults.caretSize
+    val inset = with(LocalDensity.current) {
+        (TooltipDefaults.PlainTooltipCornerRadius + caretSize.width / 2).toPx()
+    }
+    var caretCenter by remember { mutableFloatStateOf(0f) }
+    Box(
+        Modifier.onGloballyPositioned { coordinates ->
+            val width = coordinates.size.width
+            // 柱子和弹窗分属不同窗口，按屏幕坐标换算到弹窗根节点，避开入场缩放。
+            val bar = obtainAnchorBounds()
+            caretCenter = if (bar != null && bar.isAttached) {
+                val center = bar.localToScreen(Offset(bar.size.width / 2f, 0f))
+                val x = coordinates.findRootCoordinates().screenToLocal(center).x
+                if (x in inset..(width - inset)) x else width / 2f
+            } else {
+                width / 2f
+            }
+        },
+    ) {
+        PlainTooltip(modifier = Modifier.padding(bottom = caretSize.height)) {
+            Text(
+                text = details,
+                style = MiuixTheme.textStyles.body2,
+                color = TooltipDefaults.plainTooltipContentColor,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(
+            Modifier.align(AbsoluteAlignment.BottomLeft)
+                .size(caretSize)
+                .graphicsLayer {
+                    translationX = caretCenter - size.width / 2f
+                    scaleY = -1f
+                }
+                .background(TooltipDefaults.plainTooltipContainerColor, TooltipDefaults.caretShape()),
+        )
     }
 }
 
