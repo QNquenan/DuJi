@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.quenan.duji.data.pomodoro.PomodoroStatsRepository
 import com.quenan.duji.data.settings.SettingsRepository
 import java.io.IOException
 import java.util.UUID
@@ -35,6 +36,7 @@ private val PostedKey = stringPreferencesKey("posted")
 internal class PomodoroController(
     context: Context,
     private val settings: SettingsRepository,
+    private val stats: PomodoroStatsRepository,
 ) {
     val notification = PomodoroNotification(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -114,6 +116,8 @@ internal class PomodoroController(
 
     private suspend fun applyTimer(next: PomodoroTimer, rounds: Int) {
         val previous = current.value
+        val completedFocus = previous?.mode == PomodoroMode.FOCUS &&
+            previous.active && next.mode != PomodoroMode.FOCUS && next.completed > previous.completed
         if (next != previous || next.active && revision.isEmpty()) {
             revision = when {
                 !next.active -> ""
@@ -133,6 +137,13 @@ internal class PomodoroController(
                 }
             } catch (_: IOException) {
                 // 存储不可用时仍允许在当前进程控制计时。
+            }
+        }
+        if (completedFocus) {
+            try {
+                stats.recordFocus(settings.settings.first().pomodoro.focusMinutes)
+            } catch (_: IOException) {
+                // 统计存储不可用时仍允许计时正常完成。
             }
         }
         if (!next.active) {

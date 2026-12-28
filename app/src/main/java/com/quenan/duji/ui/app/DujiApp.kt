@@ -77,6 +77,7 @@ internal fun DujiApp(container: AppContainer, openPomodoro: Boolean, onPomodoroO
                 NavigationPage {
                     MainPage(
                         onOpenSettings = { push(route, AppRoute.Settings) },
+                        onOpenFocusStats = { push(route, AppRoute.FocusStats) },
                         openPomodoro = openPomodoro,
                         onPomodoroOpened = onPomodoroOpened,
                         onPomodoroSettingsChange = settingsViewModel::setPomodoroSettings,
@@ -93,6 +94,14 @@ internal fun DujiApp(container: AppContainer, openPomodoro: Boolean, onPomodoroO
                     SettingsPage(
                         onBack = { pop(route) },
                         onPersonalization = { target -> push(route, AppRoute.Personalization(target)) },
+                    )
+                }
+            }
+            entry<AppRoute.FocusStats>(contentKey = { it.savedKey }) { route ->
+                NavigationPage {
+                    FocusStatsPage(
+                        repository = container.pomodoroStats,
+                        onBack = { pop(route) },
                     )
                 }
             }

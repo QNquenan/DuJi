@@ -6,5 +6,5 @@ import com.quenan.duji.ui.PomodoroController
 
 class DujiApplication : Application() {
     internal val container by lazy { AppContainer(this) }
-    internal val pomodoro by lazy { PomodoroController(this, container.settings) }
+    internal val pomodoro by lazy { PomodoroController(this, container.settings, container.pomodoroStats) }
 }

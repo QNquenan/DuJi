@@ -78,7 +78,21 @@
     <string name="check_in_read_failed">Could not load check-ins. Tap to retry.</string>
     <string name="pomodoro">Pomodoro</string>
     <string name="pomodoro_notification">%1$s · %2$s</string>
-    <string name="pomodoro_notification_settings">Notification settings</string>
+    <string name="pomodoro_focus_stats">Focus statistics</string>
+    <string name="pomodoro_focus_stats_week">7 days</string>
+    <string name="pomodoro_focus_stats_month">30 days</string>
+    <string name="pomodoro_focus_stats_time">Focus time</string>
+    <string name="pomodoro_focus_stats_rounds">Completed rounds</string>
+    <string name="pomodoro_focus_stats_active_days">Active days</string>
+    <string name="pomodoro_focus_stats_streak">Current streak</string>
+    <string name="pomodoro_focus_stats_chart_title">Focus rhythm</string>
+    <string name="pomodoro_focus_stats_empty">Complete a focus round to see your rhythm here.</string>
+    <string name="pomodoro_focus_duration_minutes">%1$d min</string>
+    <string name="pomodoro_focus_duration_hours">%1$dh %2$dm</string>
+    <plurals name="pomodoro_focus_stats_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="pomodoro_focus">Focus</string>
     <string name="pomodoro_short_break">Short</string>
     <string name="pomodoro_long_break">Long</string>

@@ -28,10 +28,10 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Cycle
+import top.yukonga.miuix.kmp.icon.symbol.Activity
 import top.yukonga.miuix.kmp.icon.symbol.DisplayBrightness
+import top.yukonga.miuix.kmp.icon.symbol.DigitalStatistics
 import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.Notifications
 import top.yukonga.miuix.kmp.icon.symbol.Reset
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -45,7 +45,7 @@ internal fun BoxScope.PomodoroTools(
     settings: PomodoroSettings,
     onSettingsChange: (PomodoroSettings) -> Unit,
     onEditRounds: () -> Unit,
-    onNotificationSettings: () -> Unit,
+    onOpenFocusStats: () -> Unit,
     canResetRounds: Boolean,
     onResetRounds: () -> Unit,
 ) {
@@ -65,7 +65,7 @@ internal fun BoxScope.PomodoroTools(
         entries = listOf(DayMenuGroup(listOf(
             DayMenuItem(
                 text = stringResource(R.string.pomodoro_edit_rounds),
-                icon = MiuixIcons.Symbol.Cycle,
+                icon = MiuixIcons.Symbol.DigitalStatistics,
                 summary = pluralStringResource(R.plurals.pomodoro_rounds, settings.focusRounds, settings.focusRounds),
                 onClick = onEditRounds,
             ),
@@ -82,9 +82,9 @@ internal fun BoxScope.PomodoroTools(
                 onClick = { onSettingsChange(settings.copy(keepScreenOn = !settings.keepScreenOn)) },
             ),
             DayMenuItem(
-                text = stringResource(R.string.pomodoro_notification_settings),
-                icon = MiuixIcons.Symbol.Notifications,
-                onClick = onNotificationSettings,
+                text = stringResource(R.string.pomodoro_focus_stats),
+                icon = MiuixIcons.Symbol.Activity,
+                onClick = onOpenFocusStats,
             ),
         ))),
     )

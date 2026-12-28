@@ -69,6 +69,7 @@ internal fun PomodoroPage(
     selected: Boolean,
     bottomBarPadding: PaddingValues,
     onOpenSettings: () -> Unit,
+    onOpenFocusStats: () -> Unit,
     onSettingsChange: (PomodoroSettings) -> Unit,
 ) {
     val savedSettings = LocalAppSettings.current.pomodoro
@@ -141,7 +142,7 @@ internal fun PomodoroPage(
                 settings = settings,
                 onSettingsChange = updateSettings,
                 onEditRounds = editRounds,
-                onNotificationSettings = { controller.notification.openSettings(context) },
+                onOpenFocusStats = onOpenFocusStats,
                 canResetRounds = timer.completed > 0,
                 onResetRounds = { controller.update(timer, timer.copy(completed = 0), settings.focusRounds) },
             )

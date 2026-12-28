@@ -4,14 +4,11 @@ import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
-import android.provider.Settings
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -58,21 +55,6 @@ internal class PomodoroNotification(private val context: Context) {
 
     private fun channelEnabled() = manager.areNotificationsEnabled() &&
         manager.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
-
-    fun openSettings(activity: Context) {
-        val actions = buildList {
-            if (Build.VERSION.SDK_INT >= 36 && channelEnabled()) add(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
-            add(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-        }
-        for (action in actions) {
-            try {
-                activity.startActivity(Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-                return
-            } catch (_: ActivityNotFoundException) {
-                continue
-            }
-        }
-    }
 
     private fun current() = manager.activeNotifications.firstOrNull {
         (it.id == RUNNING_ID || it.id == PAUSED_ID) && it.notification.channelId == CHANNEL_ID

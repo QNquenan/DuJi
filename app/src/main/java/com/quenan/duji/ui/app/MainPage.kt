@@ -70,6 +70,7 @@ private enum class MainTab(val title: Int, val icon: VariableSymbol) {
 @Composable
 internal fun MainPage(
     onOpenSettings: () -> Unit,
+    onOpenFocusStats: () -> Unit,
     openPomodoro: Boolean,
     onPomodoroOpened: () -> Unit,
     onPomodoroSettingsChange: (PomodoroSettings) -> Unit,
@@ -278,6 +279,7 @@ internal fun MainPage(
                         selected = pagerState.currentPage == page,
                         bottomBarPadding = contentPadding,
                         onOpenSettings = onOpenSettings,
+                        onOpenFocusStats = onOpenFocusStats,
                         onSettingsChange = onPomodoroSettingsChange,
                     )
                 }
