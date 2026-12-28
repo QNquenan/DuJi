@@ -70,6 +70,8 @@ private enum class MainTab(val title: Int, val icon: VariableSymbol) {
 @Composable
 internal fun MainPage(
     onOpenSettings: () -> Unit,
+    openPomodoro: Boolean,
+    onPomodoroOpened: () -> Unit,
     onPomodoroSettingsChange: (PomodoroSettings) -> Unit,
     viewModel: DayViewModel,
     onOpenDay: (Long) -> Unit,
@@ -78,7 +80,7 @@ internal fun MainPage(
     onOpenPerson: (Long) -> Unit,
 ) {
     val tabs = MainTab.entries
-    val initialPage = when (LocalAppSettings.current.defaultHomePage) {
+    val initialPage = if (openPomodoro) MainTab.Pomodoro.ordinal else when (LocalAppSettings.current.defaultHomePage) {
         HomePage.THOSE_DAYS -> MainTab.ThoseDays.ordinal
         HomePage.PEOPLE -> MainTab.People.ordinal
         HomePage.CHECK_IN -> MainTab.CheckIn.ordinal
@@ -95,6 +97,15 @@ internal fun MainPage(
     var daySearchExpanded by rememberSaveable { mutableStateOf(false) }
     var peopleSearchExpanded by rememberSaveable { mutableStateOf(false) }
     var checkInSelection by remember { mutableStateOf<CheckInTabSelection?>(null) }
+    LaunchedEffect(openPomodoro) {
+        if (openPomodoro) {
+            daySearchExpanded = false
+            peopleSearchExpanded = false
+            checkInSelection = null
+            pagerState.scrollToPage(MainTab.Pomodoro.ordinal)
+            onPomodoroOpened()
+        }
+    }
     var addSheetMounted by rememberSaveable { mutableStateOf(false) }
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var creationConfirmed by rememberSaveable { mutableStateOf(false) }

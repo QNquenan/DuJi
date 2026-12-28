@@ -31,6 +31,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Cycle
 import top.yukonga.miuix.kmp.icon.symbol.DisplayBrightness
 import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Notifications
 import top.yukonga.miuix.kmp.icon.symbol.Reset
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -44,6 +45,7 @@ internal fun BoxScope.PomodoroTools(
     settings: PomodoroSettings,
     onSettingsChange: (PomodoroSettings) -> Unit,
     onEditRounds: () -> Unit,
+    onNotificationSettings: () -> Unit,
     canResetRounds: Boolean,
     onResetRounds: () -> Unit,
 ) {
@@ -78,6 +80,11 @@ internal fun BoxScope.PomodoroTools(
                 icon = MiuixIcons.Symbol.DisplayBrightness,
                 selected = settings.keepScreenOn,
                 onClick = { onSettingsChange(settings.copy(keepScreenOn = !settings.keepScreenOn)) },
+            ),
+            DayMenuItem(
+                text = stringResource(R.string.pomodoro_notification_settings),
+                icon = MiuixIcons.Symbol.Notifications,
+                onClick = onNotificationSettings,
             ),
         ))),
     )

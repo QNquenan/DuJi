@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,12 +24,17 @@ import top.yukonga.miuix.kmp.nav.core.NavKey
 import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
 
 @Composable
-internal fun DujiApp(container: AppContainer) {
+internal fun DujiApp(container: AppContainer, openPomodoro: Boolean, onPomodoroOpened: () -> Unit) {
     val settingsFactory = remember(container) {
         viewModelFactory { initializer { SettingsViewModel(container.settings) } }
     }
     val settingsViewModel: SettingsViewModel = viewModel(factory = settingsFactory)
     val backStack = rememberAppBackStack()
+    LaunchedEffect(openPomodoro) {
+        if (openPomodoro) {
+            while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+        }
+    }
     val systemBarAppearances = remember { mutableStateMapOf<NavKey, Boolean>() }
     DujiTheme(settingsViewModel, systemBarAppearance = systemBarAppearances[backStack.lastOrNull()]) {
         val context = LocalContext.current
@@ -71,6 +77,8 @@ internal fun DujiApp(container: AppContainer) {
                 NavigationPage {
                     MainPage(
                         onOpenSettings = { push(route, AppRoute.Settings) },
+                        openPomodoro = openPomodoro,
+                        onPomodoroOpened = onPomodoroOpened,
                         onPomodoroSettingsChange = settingsViewModel::setPomodoroSettings,
                         viewModel = dayViewModel,
                         onOpenDay = { id -> push(route, AppRoute.DayDetail(id)) },

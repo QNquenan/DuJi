@@ -1,5 +1,9 @@
 package com.quenan.duji.ui
 
+import android.Manifest
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +23,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.LongState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +45,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -69,6 +76,10 @@ internal fun PomodoroPage(
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     var timer by rememberSaveable(stateSaver = PomodoroTimer.Saver) { mutableStateOf(PomodoroTimer()) }
+    val notification = remember(context) { PomodoroNotification(context.applicationContext) }
+    val requestNotifications = rememberPomodoroNotifications(notification, timer, settings.focusRounds) {
+        if (timer == PomodoroTimer()) timer = it
+    }
     var resetTarget by rememberSaveable { mutableStateOf<PomodoroMode?>(null) }
     var picker by rememberSaveable { mutableStateOf<PomodoroPicker?>(null) }
     val updateSettings: (PomodoroSettings) -> Unit = { updated ->
@@ -129,6 +140,7 @@ internal fun PomodoroPage(
                 settings = settings,
                 onSettingsChange = updateSettings,
                 onEditRounds = editRounds,
+                onNotificationSettings = { notification.openSettings(context) },
                 canResetRounds = timer.completed > 0,
                 onResetRounds = { timer = timer.copy(completed = 0) },
             )
@@ -172,9 +184,61 @@ internal fun PomodoroPage(
                         if (timer.active) resetTarget = mode else timer = timer.reset(mode, settings.focusRounds)
                     }
                 },
-                onToggle = { timer = timer.toggle(duration) },
+                onToggle = {
+                    timer = timer.toggle(duration)
+                    if (timer.running) requestNotifications()
+                },
                 onReset = { if (timer.active) resetTarget = timer.mode },
             )
+        }
+    }
+}
+
+@Composable
+private fun rememberPomodoroNotifications(
+    notification: PomodoroNotification,
+    timer: PomodoroTimer,
+    rounds: Int,
+    onRestore: (PomodoroTimer) -> Unit,
+): () -> Unit {
+    val activity = LocalActivity.current
+    var asked by rememberSaveable { mutableStateOf(false) }
+    var postedDeadline by rememberSaveable { mutableLongStateOf(0L) }
+    var refresh by remember { mutableIntStateOf(0) }
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) refresh++
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (timer.running) refresh++
+    }
+    val currentTimer by rememberUpdatedState(timer)
+    val currentRounds by rememberUpdatedState(rounds)
+    LaunchedEffect(notification) {
+        // 发布与撤销按顺序完成，避免授权回调或快速暂停取消正在进行的更新。
+        snapshotFlow { Triple(currentTimer, currentRounds, refresh) }.collect { (state, count) ->
+            when {
+                state.running -> {
+                    val posted = notification.show(state, count, updateOnly = state.deadline == postedDeadline)
+                    postedDeadline = if (posted) state.deadline else 0L
+                }
+                postedDeadline != 0L -> {
+                    notification.cancel()
+                    postedDeadline = 0L
+                }
+                state == PomodoroTimer() -> notification.restore()?.let { restored ->
+                    postedDeadline = restored.deadline
+                    onRestore(restored.withRoundLimit(count))
+                }
+            }
+        }
+    }
+    return {
+        val permission = Manifest.permission.POST_NOTIFICATIONS
+        if (!asked && !notification.hasPermission() &&
+            activity?.shouldShowRequestPermissionRationale(permission) == false
+        ) {
+            asked = true
+            request.launch(permission)
         }
     }
 }
