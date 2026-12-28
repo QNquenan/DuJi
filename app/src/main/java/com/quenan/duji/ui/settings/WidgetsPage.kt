@@ -194,10 +194,13 @@ private fun WidgetGuideDialog(show: Boolean, backdrop: Backdrop?, onDismiss: () 
                     stringResource(R.string.widget_add_place),
                 )
                 steps.forEachIndexed { index, step ->
-                    Row(Modifier.fillMaxWidth().padding(top = if (index == 0) 0.dp else UiSpacing.itemGap)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = if (index == 0) 0.dp else UiSpacing.itemGap),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(
                             text = "${index + 1}.",
-                            style = MiuixTheme.textStyles.body1,
+                            style = MiuixTheme.textStyles.body1.copy(fontFeatureSettings = "tnum"),
                             color = MiuixTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(end = UiSpacing.inlineGap),
