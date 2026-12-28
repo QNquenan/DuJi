@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
@@ -25,15 +26,6 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Edit
-import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.Ok
-import top.yukonga.miuix.kmp.icon.symbol.Pin
-import top.yukonga.miuix.kmp.icon.symbol.Settings
-import top.yukonga.miuix.kmp.icon.symbol.Unpin
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -61,7 +53,7 @@ internal fun CheckInPage(
         title = stringResource(R.string.check_in),
         bottomBarPadding = bottomBarPadding,
         navigationIcon = {
-            TopBarIconButton(MiuixIcons.Symbol.Settings, stringResource(R.string.settings), onOpenSettings)
+            TopBarIconButton(R.drawable.kubai_line_settings, stringResource(R.string.settings), onOpenSettings)
         },
         actions = { if (selected != null) DayMoreButton(anchor) { expanded = true } },
         topLayer = { backdrop ->
@@ -76,7 +68,7 @@ internal fun CheckInPage(
                 backdrop = backdrop,
                 anchorContent = {
                     Icon(
-                        imageVector = remember { MiuixIcons.Symbol.More.toImageVector() },
+                        painter = painterResource(R.drawable.kubai_line_more_horizontal),
                         contentDescription = stringResource(R.string.more),
                         tint = MiuixTheme.colorScheme.onSurface,
                         modifier = Modifier.size(28.dp),
@@ -85,19 +77,19 @@ internal fun CheckInPage(
                 entries = listOf(DayMenuGroup(listOf(
                     DayMenuItem(
                         text = stringResource(if (selected?.pinned == true) R.string.unpin_item else R.string.pin_item),
-                        icon = if (selected?.pinned == true) MiuixIcons.Symbol.Unpin else MiuixIcons.Symbol.Pin,
+                        icon = if (selected?.pinned == true) R.drawable.kubai_line_pin_off else R.drawable.kubai_line_pin,
                         enabled = selected != null,
                         onClick = { pendingPin = selected },
                     ),
                     DayMenuItem(
                         text = stringResource(R.string.modify_check_in),
-                        icon = MiuixIcons.Symbol.Edit,
+                        icon = R.drawable.kubai_line_pencil,
                         enabled = selected != null,
                         onClick = { viewModel.openDialog(CheckInAction.EDIT, selected) },
                     ),
                     DayMenuItem(
                         text = stringResource(R.string.delete_day),
-                        icon = MiuixIcons.Symbol.Delete,
+                        icon = R.drawable.kubai_line_trash,
                         destructive = true,
                         enabled = selected != null,
                         onClick = { viewModel.openDialog(CheckInAction.DELETE, selected) },
@@ -121,7 +113,7 @@ internal fun CheckInPage(
             emptyState(
                 title = R.string.check_in_empty,
                 description = R.string.check_in_empty_description,
-                icon = MiuixIcons.Symbol.Ok,
+                icon = R.drawable.kubai_solid_clipboard_check,
             )
             return@PageScaffold
         }

@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
@@ -37,12 +38,7 @@ import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.HomeButton
-import top.yukonga.miuix.kmp.icon.symbol.Pause
-import top.yukonga.miuix.kmp.icon.symbol.Play
 import top.yukonga.miuix.kmp.squircle.squircleBackground
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -75,7 +71,7 @@ internal fun PomodoroAction(timer: PomodoroTimer, onToggle: () -> Unit, onReset:
             ) {
                 IconButton(onClick = onReset, modifier = Modifier.size(height)) {
                     Icon(
-                        imageVector = remember { MiuixIcons.Symbol.HomeButton.toImageVector() },
+                        painter = painterResource(R.drawable.kubai_solid_stop),
                         contentDescription = stringResource(R.string.pomodoro_reset),
                         tint = MiuixTheme.colorScheme.onError,
                         modifier = Modifier.size(24.dp),
@@ -95,9 +91,7 @@ internal fun PomodoroAction(timer: PomodoroTimer, onToggle: () -> Unit, onReset:
             colors = colors,
         ) {
             Icon(
-                imageVector = remember(timer.running) {
-                    (if (timer.running) MiuixIcons.Symbol.Pause else MiuixIcons.Symbol.Play).toImageVector()
-                },
+                painter = painterResource(if (timer.running) R.drawable.kubai_solid_pause else R.drawable.kubai_solid_play),
                 contentDescription = null,
                 tint = colors.contentColor,
                 modifier = Modifier.size(24.dp),

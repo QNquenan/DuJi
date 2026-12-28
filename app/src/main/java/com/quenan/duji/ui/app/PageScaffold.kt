@@ -1,5 +1,6 @@
 package com.quenan.duji.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
@@ -37,10 +38,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -60,14 +63,9 @@ import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.glassSearchBarTransition
 import top.yukonga.miuix.kmp.glass.rememberGlassSearchBarAlpha
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
-import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.squircle.squircleBackground
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -171,6 +169,8 @@ internal fun PageScaffold(
                 onDismissRequest = { onSearchExpandedChange(false) },
                 horizontalInsetsModifier = Modifier.horizontalCutoutPadding(),
                 label = searchLabel,
+                searchIcon = ImageVector.vectorResource(R.drawable.kubai_line_search),
+                closeIcon = ImageVector.vectorResource(R.drawable.kubai_line_x),
                 scrollOffset = {
                     if (searchListState.firstVisibleItemIndex == 0) searchListState.firstVisibleItemScrollOffset.toFloat()
                     else Float.MAX_VALUE
@@ -215,7 +215,7 @@ private fun PageSearchHeader(label: String, onClick: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = remember { MiuixIcons.Symbol.Search.toImageVector() },
+                    painter = painterResource(R.drawable.kubai_line_search),
                     contentDescription = null,
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier.size(28.dp),
@@ -233,7 +233,7 @@ private fun PageSearchHeader(label: String, onClick: () -> Unit) {
 
 @Composable
 internal fun TopBarIconButton(
-    icon: VariableSymbol,
+    @DrawableRes icon: Int,
     contentDescription: String,
     onClick: () -> Unit,
     iconModifier: Modifier = Modifier,
@@ -241,7 +241,7 @@ internal fun TopBarIconButton(
 ) {
     GlassIconButton(onClick = onClick, modifier = modifier) {
         Icon(
-            imageVector = remember(icon) { icon.toImageVector() },
+            painter = painterResource(icon),
             contentDescription = contentDescription,
             tint = MiuixTheme.colorScheme.onSurface,
             modifier = Modifier.size(28.dp).then(iconModifier),
@@ -251,14 +251,10 @@ internal fun TopBarIconButton(
 
 @Composable
 internal fun BackNavigationIcon(onClick: () -> Unit) {
-    val layoutDirection = LocalLayoutDirection.current
     TopBarIconButton(
-        icon = MiuixIcons.Symbol.ChevronBackward,
+        icon = R.drawable.kubai_line_chevron_left,
         contentDescription = stringResource(R.string.back),
         onClick = onClick,
-        iconModifier = Modifier.graphicsLayer {
-            scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
-        },
     )
 }
 

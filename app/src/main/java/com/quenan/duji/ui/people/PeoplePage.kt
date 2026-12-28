@@ -40,6 +40,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
@@ -54,13 +55,6 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
-import top.yukonga.miuix.kmp.icon.symbol.Edit
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Settings
-import top.yukonga.miuix.kmp.icon.symbol.Sort1
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.overScrollVertical
@@ -112,11 +106,11 @@ internal fun PeoplePage(
                 }
             },
             navigationIcon = {
-                TopBarIconButton(MiuixIcons.Symbol.Settings, stringResource(R.string.settings), onOpenSettings)
+                TopBarIconButton(R.drawable.kubai_line_settings, stringResource(R.string.settings), onOpenSettings)
             },
             actions = {
                 TopBarIconButton(
-                    icon = MiuixIcons.Symbol.Sort1,
+                    icon = R.drawable.kubai_line_sort,
                     contentDescription = sortLabel,
                     onClick = { sortExpanded = true },
                     iconModifier = Modifier.glassPopupAnchorContent(sortAnchor),
@@ -135,7 +129,7 @@ internal fun PeoplePage(
                     backdrop = backdrop,
                     anchorContent = {
                         Icon(
-                            imageVector = remember { MiuixIcons.Symbol.Sort1.toImageVector() },
+                            painter = painterResource(R.drawable.kubai_line_sort),
                             contentDescription = sortLabel,
                             tint = MiuixTheme.colorScheme.onSurface,
                             modifier = Modifier.size(28.dp),
@@ -144,7 +138,7 @@ internal fun PeoplePage(
                     entries = listOf(DayMenuGroup(listOf(
                         DayMenuItem(
                             text = stringResource(R.string.sort_order),
-                            icon = MiuixIcons.Symbol.Sort1,
+                            icon = R.drawable.kubai_line_sort,
                             summary = stringResource(
                                 if (ascending) R.string.sort_ascending else R.string.sort_descending,
                             ),
@@ -186,7 +180,7 @@ private fun LazyListScope.peopleListItems(
         emptyState(
             title = if (query.isBlank()) R.string.people_empty else R.string.people_search_empty,
             description = if (query.isBlank()) R.string.people_empty_description else R.string.people_search_empty_description,
-            icon = MiuixIcons.Symbol.ContactsBook,
+            icon = R.drawable.kubai_solid_contact_book,
         )
         return
     }
@@ -316,11 +310,11 @@ private fun PersonItemMenuHost(
                     pendingAction = { onSetPinned(selected.item.person.id, pinned) }
                     show = false
                 }
-                ItemShortcutButton(MiuixIcons.Symbol.Edit, stringResource(R.string.edit_person), show) {
+                ItemShortcutButton(R.drawable.kubai_line_pencil, stringResource(R.string.edit_person), show) {
                     pendingAction = { onPersonAction(PersonItemAction.EDIT, selected.item.person) }
                     show = false
                 }
-                ItemShortcutButton(MiuixIcons.Symbol.Delete, stringResource(R.string.delete_person), show, destructive = true) {
+                ItemShortcutButton(R.drawable.kubai_line_trash, stringResource(R.string.delete_person), show, destructive = true) {
                     pendingAction = { onPersonAction(PersonItemAction.DELETE, selected.item.person) }
                     show = false
                 }

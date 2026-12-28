@@ -5,11 +5,24 @@ Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/co
 
 - 改动ui之前可以进入 [示例app原代码](example/android) 下查看用法后再动工
 
-- **图标**统一使用 `MiuixIcons.Symbol.*`，从 `top.yukonga.miuix.kmp.icon.symbol` 导入具体图标。组件间传递 `VariableSymbol`，需要 `ImageVector` 时调用 `toImageVector()`。
+## 图标
 
-- **顶栏返回按钮**统一用 `BackNavigationIcon`（`MiuixIcons.Symbol.ChevronBackward`），顶栏操作按钮用 `TopBarIconButton`。两者都使用 `GlassIconButton`，图标保持 `28.dp`，避免缩小后描边过细。
+除主页底栏外，应用提供的界面图标和番茄钟通知图标统一使用 [Kubai Icons](https://icons.kubai.design/zh/)。保留 Miuix 控件、交互及其内部未开放替换的指示器。启动图标、用户头像和日子自选表情沿用原资源。
 
-- **主页底栏**的「那些日子」「人物档案」「打卡」「番茄钟」依次使用 `MiuixIcons.Symbol.Years`、`MiuixIcons.Symbol.ContactsBook`、`MiuixIcons.Symbol.Ok`、`MiuixIcons.Symbol.Timer`。
+| 场景 | 样式 | 示例 |
+| --- | --- | --- |
+| 导航、工具、表单、菜单、列表字段和图表标题 | 空心线性 `kubai_line_*` | 返回、搜索、排序、编辑、删除、确认、电话、地址、专注统计入口 |
+| 已生效的状态标记 | 实心 `kubai_solid_*` | 打卡标签的已置顶图钉、已开启的保持亮屏 |
+| 计时器主控制键及对应通知操作 | 实心单色 | 播放、暂停、停止，保持小尺寸下轮廓清晰 |
+| 统计指标、生日标记和空状态主图 | 实心双色 | 专注时长用计时器，连续天数用火焰，最长纪录用奖杯，生日用蛋糕 |
+
+- **按含义选图**。置顶、取消置顶用线性图钉和划线图钉，已置顶标记用实心图钉。保持亮屏关闭时用线性太阳，开启后用实心太阳。列表视图、日历视图等互斥选项由菜单的勾选标记表示选中，同组图标保持线性。删除等危险操作保持线性，用语义色表达风险。
+- **顶栏与弹层**。返回使用 `BackNavigationIcon`，其他顶栏按钮使用 `TopBarIconButton`，均保留 `GlassIconButton` 和 `28.dp` 图标。弹出菜单的锚点和展开时的图标使用同一资源。前进、返回箭头在矢量资源上设置 `autoMirrored`，不再叠加手动翻转。
+- **设置与表单**。设置跳转行使用 `SettingsLink`，带自定义下拉箭头的选项行使用 `DayDropdownPreference`。两者基于 Miuix `BasicComponent`，下拉菜单沿用 `GlassDropdownPopup`。
+- **资源与着色**。按需从 `kubai-icons-static@0.36.0` 的 `svg-line`、`svg-duotone-mono` 转为 `res/drawable` 下的 VectorDrawable。实心单色控制键和置顶标记填充线性图标的闭合轮廓，双色图标保留两层透明度。许可随包放在 `app/src/main/assets/licenses/Kubai-Icons.txt`。组件传递 `@DrawableRes Int`，Miuix `Icon` 使用 `painterResource`，需要 `ImageVector` 的插槽使用 `ImageVector.vectorResource`。颜色跟随 Miuix 主题或 `StatusColors`，系统通知小图标使用单色透明底的线性计时器。
+- **主页底栏**。四个标签「那些日子」「人物档案」「打卡」「番茄钟」依次保留 `MiuixIcons.Symbol.Years`、`ContactsBook`、`Ok`、`Timer`，右侧新增按钮保留 `MiuixIcons.Symbol.Add`。仅底栏继续传递 `VariableSymbol` 并调用 `toImageVector()`。
+
+## 组件与布局
 
 - 所有组件用 Miuix（其内部已用 squircle 渲染圆角）。Badge 使用 `squircleBackground(color, 3.dp)` + 9.sp Bold Monospace。顶栏弹出菜单使用 `GlassIconButton`（`.glassPopupAnchor(anchor)` + 图标上的 `.glassPopupAnchorContent(anchor)`）配合 `TopLayer { GlassIconDropdownMenu(...) }`。分段标签使用 `GlassSegmentedTabRow`。对话框和底栏弹窗优先使用 `GlassDialog` / `GlassBottomSheet` / `GlassDropdownPreference`（配合 `PageBackdropBox` 提供的 `LocalPageBackdrop`），`GlassDialog` 内输入框统一用 `GlassTextField`。
 

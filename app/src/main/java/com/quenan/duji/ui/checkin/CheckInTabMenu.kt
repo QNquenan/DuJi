@@ -37,9 +37,6 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Edit
 
 private const val TabExpandedScale = 1.05f
 
@@ -111,10 +108,10 @@ internal fun CheckInTabMenu(
                 PinShortcutButton(selection.item.pinned, !closing) { pinned ->
                     selection.dismiss { viewModel.setPinned(selection.item.id, pinned) }
                 }
-                ItemShortcutButton(MiuixIcons.Symbol.Edit, stringResource(R.string.modify_check_in), !closing) {
+                ItemShortcutButton(R.drawable.kubai_line_pencil, stringResource(R.string.modify_check_in), !closing) {
                     selection.dismiss { viewModel.openDialog(CheckInAction.EDIT, selection.item) }
                 }
-                ItemShortcutButton(MiuixIcons.Symbol.Delete, stringResource(R.string.delete_day), !closing, destructive = true) {
+                ItemShortcutButton(R.drawable.kubai_line_trash, stringResource(R.string.delete_day), !closing, destructive = true) {
                     selection.dismiss { viewModel.openDialog(CheckInAction.DELETE, selection.item) }
                 }
             }

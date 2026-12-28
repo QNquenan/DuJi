@@ -3,6 +3,7 @@ package com.quenan.duji.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
@@ -39,6 +40,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -64,18 +66,11 @@ import top.yukonga.miuix.kmp.basic.VerticalDivider
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Background
-import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.icon.symbol.GridView
-import top.yukonga.miuix.kmp.icon.symbol.Image
 import top.yukonga.miuix.kmp.material.GlassColorBlendMode
 import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassMaterial
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.squircle.squircleClip
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -221,7 +216,7 @@ internal fun DayAppearanceEditor(
                         renderEffect = blurSteps[((1f - motion.tools.value) * 24).roundToInt().coerceIn(0, 24)]
                     }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     val hasImage = draft.bitmap != null || (!draft.imageChanged && draft.original.backgroundPath != null)
-                    AppearanceTool(if (hasImage) MiuixIcons.Symbol.Close1 else MiuixIcons.Symbol.Image,
+                    AppearanceTool(if (hasImage) R.drawable.kubai_line_image_off else R.drawable.kubai_line_image_plus,
                         stringResource(if (hasImage) R.string.clear_background else R.string.add_background),
                         if (hasImage) StatusColors.appearanceRemove else StatusColors.appearanceControl,
                         enabled = !controlsBusy && sheet == 0, iconSize = 26.dp) {
@@ -234,10 +229,10 @@ internal fun DayAppearanceEditor(
                             .squircleClip(1.dp), thickness = 2.dp, color = StatusColors.appearanceControl)
                     }
                     Spacer(Modifier.width(UiSpacing.compactGap))
-                    AppearanceTool(MiuixIcons.Symbol.Background, stringResource(R.string.background_effects),
+                    AppearanceTool(R.drawable.kubai_line_sparkles, stringResource(R.string.background_effects),
                         enabled = !controlsBusy && sheet == 0) { sheet = 1; sheetVisible = true }
                     Spacer(Modifier.width(UiSpacing.dayItemVertical))
-                    AppearanceTool(MiuixIcons.Symbol.GridView, stringResource(R.string.event_color),
+                    AppearanceTool(R.drawable.kubai_line_palette, stringResource(R.string.event_color),
                         enabled = !controlsBusy && sheet == 0, iconSize = 24.dp) { sheet = 2; sheetVisible = true }
                 }
             }
@@ -274,14 +269,14 @@ private fun AppearanceCapsule(text: String, fill: androidx.compose.ui.graphics.C
 }
 
 @Composable
-private fun AppearanceTool(symbol: VariableSymbol, description: String,
+private fun AppearanceTool(@DrawableRes icon: Int, description: String,
     color: androidx.compose.ui.graphics.Color = StatusColors.appearanceControl, enabled: Boolean,
     iconSize: Dp = 28.dp, onClick: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     Box(Modifier.padding(UiSpacing.appearanceToolPadding)) {
         GlassIconButton(onClick = { if (enabled) { haptics.performHapticFeedback(HapticFeedbackType.VirtualKey); onClick() } },
             size = UiSpacing.appearanceButton, fill = color, stroke = null, shadow = null, inheritTopBarMaterial = false) {
-            Icon(rememberSymbolPainter(symbol), description, tint = StatusColors.appearanceContent, modifier = Modifier.size(iconSize))
+            Icon(painterResource(icon), description, tint = StatusColors.appearanceContent, modifier = Modifier.size(iconSize))
         }
     }
 }

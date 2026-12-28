@@ -14,8 +14,6 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayListItem
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Settings
 
 @Composable
 internal fun ThoseDaysPage(
@@ -70,7 +68,7 @@ internal fun ThoseDaysPage(
         },
         navigationIcon = {
             TopBarIconButton(
-                icon = MiuixIcons.Symbol.Settings,
+                icon = R.drawable.kubai_line_settings,
                 contentDescription = stringResource(R.string.settings),
                 onClick = onOpenSettings,
             )

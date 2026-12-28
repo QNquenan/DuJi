@@ -31,9 +31,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -54,11 +54,8 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.squircle.squircleBorder
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val firstMonth = YearMonth.from(DayCalendar.minimum)
@@ -158,10 +155,10 @@ internal fun LazyListScope.checkInCalendar(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Icon(
-                    imageVector = remember { MiuixIcons.Symbol.ChevronForward.toImageVector() },
+                    painter = painterResource(R.drawable.kubai_line_chevron_down),
                     contentDescription = null,
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    modifier = Modifier.padding(start = UiSpacing.compactGap).size(18.dp).rotate(90f),
+                    modifier = Modifier.padding(start = UiSpacing.compactGap).size(18.dp),
                 )
             }
         },

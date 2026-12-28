@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -27,13 +28,6 @@ import top.yukonga.miuix.kmp.basic.NumberPicker
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Activity
-import top.yukonga.miuix.kmp.icon.symbol.DisplayBrightness
-import top.yukonga.miuix.kmp.icon.symbol.DigitalStatistics
-import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.Reset
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -56,7 +50,7 @@ internal fun BoxScope.PomodoroTools(
         backdrop = backdrop,
         anchorContent = {
             Icon(
-                imageVector = remember { MiuixIcons.Symbol.More.toImageVector() },
+                painter = painterResource(R.drawable.kubai_line_more_horizontal),
                 contentDescription = stringResource(R.string.more),
                 tint = MiuixTheme.colorScheme.onSurface,
                 modifier = Modifier.size(28.dp),
@@ -65,25 +59,25 @@ internal fun BoxScope.PomodoroTools(
         entries = listOf(DayMenuGroup(listOf(
             DayMenuItem(
                 text = stringResource(R.string.pomodoro_edit_rounds),
-                icon = MiuixIcons.Symbol.DigitalStatistics,
+                icon = R.drawable.kubai_line_list_ordered,
                 summary = pluralStringResource(R.plurals.pomodoro_rounds, settings.focusRounds, settings.focusRounds),
                 onClick = onEditRounds,
             ),
             DayMenuItem(
                 text = stringResource(R.string.pomodoro_reset_rounds),
-                icon = MiuixIcons.Symbol.Reset,
+                icon = R.drawable.kubai_line_rotate_ccw,
                 enabled = canResetRounds,
                 onClick = onResetRounds,
             ),
             DayMenuItem(
                 text = stringResource(R.string.pomodoro_keep_screen_on),
-                icon = MiuixIcons.Symbol.DisplayBrightness,
+                icon = if (settings.keepScreenOn) R.drawable.kubai_solid_sun else R.drawable.kubai_line_sun,
                 selected = settings.keepScreenOn,
                 onClick = { onSettingsChange(settings.copy(keepScreenOn = !settings.keepScreenOn)) },
             ),
             DayMenuItem(
                 text = stringResource(R.string.pomodoro_focus_stats),
-                icon = MiuixIcons.Symbol.Activity,
+                icon = R.drawable.kubai_line_chart_bar,
                 onClick = onOpenFocusStats,
             ),
         ))),

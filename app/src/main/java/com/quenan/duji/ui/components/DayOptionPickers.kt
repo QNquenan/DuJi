@@ -1,5 +1,6 @@
 package com.quenan.duji.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
@@ -61,12 +63,6 @@ import top.yukonga.miuix.kmp.glass.GlassBottomSheetDefaults
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassIconButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.icon.symbol.Ok
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.preference.SwitchPreference
@@ -206,7 +202,7 @@ internal fun DayEmojiPicker(
         },
         startAction = { DayCloseButton(onDismiss) },
         endAction = {
-            DaySheetActionButton(MiuixIcons.Symbol.Ok, stringResource(R.string.confirm)) {
+            DaySheetActionButton(R.drawable.kubai_line_check, stringResource(R.string.confirm)) {
                 onSelect(when (selectionMode) {
                     1 -> selectedPreset
                     2 -> custom.text.toString().trim().takeIf { it.isNotEmpty() }
@@ -341,7 +337,7 @@ internal fun DayEventColorControls(selectedColor: Int?, onColorChange: (Int?) ->
                 ) {
                     if (color.alpha == 0f) {
                         Icon(
-                            imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
+                            painter = painterResource(R.drawable.kubai_line_ban),
                             contentDescription = null,
                             tint = MiuixTheme.colorScheme.onSurface,
                             modifier = Modifier.size(28.dp),
@@ -366,12 +362,12 @@ internal fun DayEventColorControls(selectedColor: Int?, onColorChange: (Int?) ->
 
 @Composable
 internal fun DayCloseButton(onClick: () -> Unit, enabled: Boolean = true) {
-    DaySheetActionButton(MiuixIcons.Symbol.Close1, stringResource(R.string.close), enabled, onClick)
+    DaySheetActionButton(R.drawable.kubai_line_x, stringResource(R.string.close), enabled, onClick)
 }
 
 @Composable
 internal fun DaySheetActionButton(
-    symbol: VariableSymbol,
+    @DrawableRes icon: Int,
     contentDescription: String,
     enabled: Boolean = true,
     onClick: () -> Unit,
@@ -382,7 +378,7 @@ internal fun DaySheetActionButton(
         modifier = Modifier.semantics { if (!enabled) disabled() },
     ) {
         Icon(
-            painter = rememberSymbolPainter(symbol),
+            painter = painterResource(icon),
             contentDescription = contentDescription,
             tint = MiuixTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
             modifier = Modifier.size(28.dp),

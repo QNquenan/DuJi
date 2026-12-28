@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
@@ -62,17 +63,8 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.squircle.squircleBackground
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.symbol.SymbolWeights
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
@@ -212,7 +204,7 @@ internal fun AddPersonSheet(
             },
             endAction = {
                 DaySheetActionButton(
-                    symbol = MiuixIcons.Symbol.Ok,
+                    icon = R.drawable.kubai_line_check,
                     contentDescription = stringResource(if (saveState == PersonSaveState.SAVING) R.string.saving_person else R.string.confirm),
                     enabled = show && !avatarLoading && saveState != PersonSaveState.SAVING && saveState != PersonSaveState.SAVED,
                     onClick = {
@@ -278,7 +270,7 @@ internal fun AddPersonSheet(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        imageVector = MiuixIcons.Symbol.Add.toImageVector(),
+                                        painter = painterResource(R.drawable.kubai_line_image_plus),
                                         contentDescription = avatarLabel,
                                         tint = MiuixTheme.colorScheme.primary,
                                         modifier = Modifier.size(24.dp),
@@ -297,7 +289,7 @@ internal fun AddPersonSheet(
                                     modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(32.dp),
                                 ) {
                                     Icon(
-                                        imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
+                                        painter = painterResource(R.drawable.kubai_line_trash),
                                         contentDescription = stringResource(R.string.person_remove_avatar),
                                         tint = MiuixTheme.colorScheme.onPrimary,
                                         modifier = Modifier.size(19.dp),
@@ -335,7 +327,11 @@ internal fun AddPersonSheet(
                     DayDropdownPreference(
                         title = stringResource(R.string.person_gender),
                         items = genders,
-                        icons = List(genders.size) { MiuixIcons.Symbol.ContactsBook },
+                        iconResIds = listOf(
+                            R.drawable.kubai_line_mars,
+                            R.drawable.kubai_line_venus,
+                            R.drawable.kubai_line_user_round,
+                        ),
                         selectedIndex = gender,
                         onSelectedIndexChange = { gender = it },
                         backdrop = sheetBackdrop,
@@ -541,11 +537,7 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
                         modifier = Modifier.size(24.dp),
                     ) {
                         Icon(
-                            painter = rememberSymbolPainter(
-                                MiuixIcons.Symbol.Close1,
-                                weight = SymbolWeights.Max,
-                                defaultSize = 24.dp,
-                            ),
+                            painter = painterResource(R.drawable.kubai_line_minus),
                             contentDescription = stringResource(R.string.person_remove_item),
                             tint = StatusColors.danger(),
                             modifier = Modifier.size(24.dp),
@@ -568,11 +560,7 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
 private fun PersonAddIcon() {
     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
         Icon(
-            painter = rememberSymbolPainter(
-                MiuixIcons.Symbol.Add,
-                weight = SymbolWeights.Max,
-                defaultSize = 24.dp,
-            ),
+            painter = painterResource(R.drawable.kubai_line_plus),
             contentDescription = null,
             tint = MiuixTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp),

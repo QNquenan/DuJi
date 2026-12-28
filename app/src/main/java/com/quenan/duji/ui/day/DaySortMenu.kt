@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
@@ -17,16 +18,12 @@ import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Filter
-import top.yukonga.miuix.kmp.icon.symbol.Sort1
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun DaySortButton(anchor: GlassPopupAnchor, onClick: () -> Unit) {
     TopBarIconButton(
-        icon = MiuixIcons.Symbol.Sort1,
+        icon = R.drawable.kubai_line_sort,
         contentDescription = stringResource(R.string.sort_days),
         onClick = onClick,
         iconModifier = Modifier.glassPopupAnchorContent(anchor),
@@ -60,7 +57,7 @@ internal fun BoxScope.DaySortMenu(
                 items = listOf(
                     DayMenuItem(
                         text = sortOrder,
-                        icon = MiuixIcons.Symbol.Sort1,
+                        icon = R.drawable.kubai_line_sort,
                         summary = if (sort.direction == DaySortDirection.ASCENDING) ascending else descending,
                         children = listOf(
                             DayMenuItem(
@@ -77,7 +74,7 @@ internal fun BoxScope.DaySortMenu(
                     ),
                     DayMenuItem(
                         text = sortBy,
-                        icon = MiuixIcons.Symbol.Filter,
+                        icon = R.drawable.kubai_line_sliders,
                         summary = if (sort.field == DaySortField.NAME) name else date,
                         children = listOf(
                             DayMenuItem(
@@ -102,7 +99,7 @@ internal fun BoxScope.DaySortMenu(
         anchor = anchor,
         anchorContent = {
             Icon(
-                imageVector = remember { MiuixIcons.Symbol.Sort1.toImageVector() },
+                painter = painterResource(R.drawable.kubai_line_sort),
                 contentDescription = stringResource(R.string.sort_days),
                 tint = MiuixTheme.colorScheme.onSurface,
                 modifier = Modifier.size(28.dp),

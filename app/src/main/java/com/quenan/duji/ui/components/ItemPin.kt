@@ -13,9 +13,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Pin
-import top.yukonga.miuix.kmp.icon.symbol.Unpin
 
 internal class ItemPinAction(
     private val scope: CoroutineScope,
@@ -45,7 +42,7 @@ internal class ItemPinAction(
 @Composable
 internal fun PinShortcutButton(pinned: Boolean, enabled: Boolean, onPinnedChange: (Boolean) -> Unit) {
     ItemShortcutButton(
-        icon = if (pinned) MiuixIcons.Symbol.Unpin else MiuixIcons.Symbol.Pin,
+        icon = if (pinned) R.drawable.kubai_line_pin_off else R.drawable.kubai_line_pin,
         label = stringResource(if (pinned) R.string.unpin_item else R.string.pin_item),
         enabled = enabled,
     ) { onPinnedChange(!pinned) }

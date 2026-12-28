@@ -1,5 +1,6 @@
 package com.quenan.duji.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -16,11 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Density
 import com.quenan.duji.ui.theme.StatusColors
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
@@ -34,13 +37,11 @@ import top.yukonga.miuix.kmp.glass.GlassPopupSizing
 import top.yukonga.miuix.kmp.glass.GlassSecondaryPopup
 import top.yukonga.miuix.kmp.glass.GlassTransformPopup
 import top.yukonga.miuix.kmp.layout.CascadingPopupDefaults
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class DayMenuItem(
     val text: String,
-    val icon: VariableSymbol? = null,
+    @DrawableRes val icon: Int? = null,
     val selected: Boolean = false,
     val onClick: () -> Unit = {},
     val summary: String? = null,
@@ -190,7 +191,7 @@ private fun DayMenuRow(
 ) {
     GlassPopupItem(
         text = item.text,
-        icon = remember(item.icon) { item.icon?.toImageVector() },
+        icon = item.icon?.let { ImageVector.vectorResource(it) },
         summary = item.summary,
         selected = item.selected,
         enabled = item.enabled,

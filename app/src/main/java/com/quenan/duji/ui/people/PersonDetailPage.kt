@@ -1,5 +1,6 @@
 package com.quenan.duji.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -45,16 +47,7 @@ import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Edit
-import top.yukonga.miuix.kmp.icon.symbol.Gift
-import top.yukonga.miuix.kmp.icon.symbol.Link
-import top.yukonga.miuix.kmp.icon.symbol.Location
-import top.yukonga.miuix.kmp.icon.symbol.Notes
-import top.yukonga.miuix.kmp.icon.symbol.Phone
 import top.yukonga.miuix.kmp.squircle.squircleBackground
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -76,7 +69,7 @@ internal fun PersonDetailPage(
         actions = {
             if (person != null) {
                 TopBarIconButton(
-                    icon = MiuixIcons.Symbol.Edit,
+                    icon = R.drawable.kubai_line_user_round_pen,
                     contentDescription = stringResource(R.string.edit_person),
                     onClick = { viewModel.openAction(PersonItemAction.EDIT, person) },
                 )
@@ -119,13 +112,13 @@ private fun LazyListScope.personDetailContent(
     }
     groupedCardItems(buildList {
         if (person.phone.isNotBlank()) add(DayCardItem("phone") {
-            PersonDetailRow(MiuixIcons.Symbol.Phone, R.string.person_phone, person.phone)
+            PersonDetailRow(R.drawable.kubai_line_phone, R.string.person_phone, person.phone)
         })
         if (person.address.isNotBlank()) add(DayCardItem("address") {
-            PersonDetailRow(MiuixIcons.Symbol.Location, R.string.person_address, person.address)
+            PersonDetailRow(R.drawable.kubai_line_map_pin, R.string.person_address, person.address)
         })
         if (person.website.isNotBlank()) add(DayCardItem("website") {
-            PersonDetailRow(MiuixIcons.Symbol.Link, R.string.person_website, person.website)
+            PersonDetailRow(R.drawable.kubai_line_globe, R.string.person_website, person.website)
         })
     })
     groupedCardItems(buildList {
@@ -143,7 +136,7 @@ private fun LazyListScope.personDetailContent(
         groupedCardItems(listOf(DayCardItem("notes") {
             BasicComponent(
                 title = stringResource(R.string.person_notes),
-                startAction = { PersonDetailIcon(MiuixIcons.Symbol.Notes, MiuixTheme.colorScheme.onSurfaceVariantSummary) },
+                startAction = { PersonDetailIcon(R.drawable.kubai_line_notebook_text, MiuixTheme.colorScheme.onSurfaceVariantSummary) },
                 bottomAction = { Text(text = person.notes, style = MiuixTheme.textStyles.body1) },
             )
         }))
@@ -215,7 +208,7 @@ private fun PersonBirthdayCard(person: Person, days: Long) {
             modifier = Modifier.background(
                 Brush.horizontalGradient(listOf(primary.copy(alpha = 0f), primary.copy(alpha = 0.10f))),
             ),
-            startAction = { PersonDetailIcon(MiuixIcons.Symbol.Gift, primary) },
+            startAction = { PersonDetailIcon(R.drawable.kubai_solid_cake, primary) },
         ) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -266,9 +259,9 @@ private fun BirthdayCountdown(days: Long) {
 }
 
 @Composable
-private fun PersonDetailIcon(symbol: VariableSymbol, tint: Color) {
+private fun PersonDetailIcon(@DrawableRes icon: Int, tint: Color) {
     Icon(
-        imageVector = remember(symbol) { symbol.toImageVector() },
+        painter = painterResource(icon),
         contentDescription = null,
         modifier = Modifier.padding(end = UiSpacing.compactGap).size(28.dp),
         tint = tint,
@@ -276,7 +269,7 @@ private fun PersonDetailIcon(symbol: VariableSymbol, tint: Color) {
 }
 
 @Composable
-private fun PersonDetailRow(icon: VariableSymbol, title: Int, value: String) {
+private fun PersonDetailRow(@DrawableRes icon: Int, title: Int, value: String) {
     val muted = MiuixTheme.colorScheme.onSurfaceVariantSummary
     BasicComponent(
         startAction = { PersonDetailIcon(icon, muted) },

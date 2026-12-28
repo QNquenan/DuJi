@@ -1,5 +1,6 @@
 package com.quenan.duji.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,9 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -21,14 +22,12 @@ import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.squircle.squircleBackground
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal fun LazyListScope.emptyState(
     title: Int,
     description: Int,
-    icon: VariableSymbol,
+    @DrawableRes icon: Int,
 ) {
     item(key = "empty_state", contentType = "empty_state") {
         Column(
@@ -43,7 +42,7 @@ internal fun LazyListScope.emptyState(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = remember(icon) { icon.toImageVector() },
+                    painter = painterResource(icon),
                     contentDescription = null,
                     tint = MiuixTheme.colorScheme.primary,
                     modifier = Modifier.size(28.dp),

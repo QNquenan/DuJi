@@ -26,11 +26,6 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.DisplayBrightness
-import top.yukonga.miuix.kmp.icon.symbol.Image
-import top.yukonga.miuix.kmp.icon.symbol.Sleep
-import top.yukonga.miuix.kmp.icon.symbol.Theme
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -75,8 +70,16 @@ internal fun DayAppearanceSheet(
                     DayDropdownPreference(
                         title = stringResource(R.string.appearance_default_theme),
                         items = if (hasWallpaper) themes else listOf(themes[1]),
-                        icons = if (hasWallpaper) listOf(MiuixIcons.Symbol.Image, MiuixIcons.Symbol.Theme,
-                            MiuixIcons.Symbol.DisplayBrightness, MiuixIcons.Symbol.Sleep) else listOf(MiuixIcons.Symbol.Theme),
+                        iconResIds = if (hasWallpaper) {
+                            listOf(
+                                R.drawable.kubai_line_image,
+                                R.drawable.kubai_line_sun_moon,
+                                R.drawable.kubai_line_sun,
+                                R.drawable.kubai_line_moon,
+                            )
+                        } else {
+                            listOf(R.drawable.kubai_line_sun_moon)
+                        },
                         selectedIndex = if (hasWallpaper) draft.effects.theme else 0,
                         onSelectedIndexChange = { draft.effects = draft.effects.copy(theme = it) },
                         enabled = hasWallpaper, backdrop = sheetBackdrop, renderInRootScaffold = false,
@@ -85,7 +88,11 @@ internal fun DayAppearanceSheet(
                     DayDropdownPreference(
                         title = stringResource(R.string.appearance_card_text_color),
                         items = cardTextColors,
-                        icons = listOf(MiuixIcons.Symbol.Theme, MiuixIcons.Symbol.DisplayBrightness, MiuixIcons.Symbol.Sleep),
+                        iconResIds = listOf(
+                            R.drawable.kubai_line_sun_moon,
+                            R.drawable.kubai_line_sun,
+                            R.drawable.kubai_line_moon,
+                        ),
                         selectedIndex = draft.effects.cardTextColor,
                         onSelectedIndexChange = { draft.effects = draft.effects.copy(cardTextColor = it) },
                         backdrop = sheetBackdrop, renderInRootScaffold = false,

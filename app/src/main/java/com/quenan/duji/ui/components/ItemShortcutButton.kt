@@ -1,5 +1,6 @@
 package com.quenan.duji.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.Card
@@ -30,8 +31,6 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
 import top.yukonga.miuix.kmp.glass.glassSurface
 import top.yukonga.miuix.kmp.material.GlassShape
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
@@ -75,7 +74,7 @@ internal fun BoxWithConstraintsScope.ItemShortcutToolbar(
 
 @Composable
 internal fun ItemShortcutButton(
-    icon: VariableSymbol, label: String, enabled: Boolean, destructive: Boolean = false, onClick: () -> Unit,
+    @DrawableRes icon: Int, label: String, enabled: Boolean, destructive: Boolean = false, onClick: () -> Unit,
 ) {
     Card(
         modifier = Modifier.size(UiSpacing.dayShortcutItemWidth, UiSpacing.dayShortcutItemHeight),
@@ -88,7 +87,7 @@ internal fun ItemShortcutButton(
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = remember(icon) { icon.toImageVector() },
+                painter = painterResource(icon),
                 contentDescription = label,
                 tint = if (destructive) StatusColors.danger() else MiuixTheme.colorScheme.onSurface,
                 modifier = Modifier.size(UiSpacing.dayShortcutIcon),

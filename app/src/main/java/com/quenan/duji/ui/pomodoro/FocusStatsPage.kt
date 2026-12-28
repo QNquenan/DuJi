@@ -1,6 +1,7 @@
 package com.quenan.duji.ui
 
 import android.text.format.DateFormat
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +37,7 @@ import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -66,11 +68,6 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Activity
-import top.yukonga.miuix.kmp.icon.symbol.DigitalStatistics
-import top.yukonga.miuix.kmp.icon.symbol.Timer
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 
@@ -141,13 +138,13 @@ internal fun FocusStatsPage(repository: PomodoroStatsRepository, onBack: () -> U
             Row(Modifier.focusStatsItemPadding(), horizontalArrangement = Arrangement.spacedBy(UiSpacing.cardGap)) {
                 FocusStatsMetric(
                     modifier = Modifier.weight(1f),
-                    icon = MiuixIcons.Symbol.Activity,
+                    icon = R.drawable.kubai_solid_calendar_check,
                     label = stringResource(R.string.pomodoro_focus_stats_active_days),
                     value = pluralStringResource(R.plurals.pomodoro_focus_stats_days, activeDays, activeDays),
                 )
                 FocusStatsMetric(
                     modifier = Modifier.weight(1f),
-                    icon = MiuixIcons.Symbol.DigitalStatistics,
+                    icon = R.drawable.kubai_solid_flame,
                     label = stringResource(R.string.pomodoro_focus_stats_streak),
                     value = pluralStringResource(R.plurals.pomodoro_focus_stats_days, streak, streak),
                 )
@@ -201,7 +198,7 @@ private fun FocusStatsHero(totalMinutes: Int, totalRounds: Int, modifier: Modifi
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Symbol.Timer.toImageVector(),
+                    painter = painterResource(R.drawable.kubai_solid_timer),
                     contentDescription = null,
                     tint = colors.primary,
                     modifier = Modifier.size(28.dp),
@@ -214,7 +211,7 @@ private fun FocusStatsHero(totalMinutes: Int, totalRounds: Int, modifier: Modifi
 @Composable
 private fun FocusStatsMetric(
     modifier: Modifier,
-    icon: top.yukonga.miuix.kmp.symbol.VariableSymbol,
+    @DrawableRes icon: Int,
     label: String,
     value: String,
 ) {
@@ -224,7 +221,7 @@ private fun FocusStatsMetric(
         insideMargin = PaddingValues(UiSpacing.cardContent),
     ) {
         Icon(
-            imageVector = icon.toImageVector(),
+            painter = painterResource(icon),
             contentDescription = null,
             tint = colors.primary,
             modifier = Modifier.size(20.dp),
@@ -254,7 +251,7 @@ private fun FocusStatsChart(days: List<FocusStatsDay>, periodLabel: String, modi
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = MiuixIcons.Symbol.Activity.toImageVector(),
+                painter = painterResource(R.drawable.kubai_line_chart_bar),
                 contentDescription = null,
                 tint = colors.primary,
                 modifier = Modifier.size(20.dp),
@@ -282,7 +279,7 @@ private fun FocusStatsChart(days: List<FocusStatsDay>, periodLabel: String, modi
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Symbol.DigitalStatistics.toImageVector(),
+                    painter = painterResource(R.drawable.kubai_solid_chart_bar),
                     contentDescription = null,
                     tint = colors.onSurfaceVariantSummary,
                     modifier = Modifier.size(28.dp),

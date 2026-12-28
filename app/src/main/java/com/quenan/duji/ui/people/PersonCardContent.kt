@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -35,11 +36,8 @@ import androidx.compose.ui.layout.ContentScale
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Gift
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.squircle.squircleClip
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal fun personMonogram(name: String): String {
@@ -147,7 +145,7 @@ private fun PersonCardBirthday(days: Long) {
     val tint = if (days <= 1) colors.primary else colors.onSurfaceVariantSummary
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(
-            imageVector = remember { MiuixIcons.Symbol.Gift.toImageVector() },
+            painter = painterResource(R.drawable.kubai_solid_cake),
             contentDescription = stringResource(R.string.person_birthday),
             tint = tint,
             modifier = Modifier.size(28.dp),

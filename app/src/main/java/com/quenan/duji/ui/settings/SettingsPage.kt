@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -17,14 +18,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.UiSpacing
+import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Search
-import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
@@ -55,12 +58,29 @@ internal fun SettingsPage(onBack: () -> Unit, onPersonalization: (Personalizatio
     ) {
         item { Spacer(Modifier.height(UiSpacing.cardGap)) }
         settingsCard("personalization") {
-            ArrowPreference(
+            SettingsLink(
                 title = stringResource(R.string.personalization),
                 onClick = { onPersonalization(null) },
             )
         }
     }
+}
+
+@Composable
+internal fun SettingsLink(title: String, summary: String? = null, onClick: () -> Unit) {
+    BasicComponent(
+        title = title,
+        summary = summary,
+        onClick = onClick,
+        endActions = {
+            Icon(
+                painter = painterResource(R.drawable.kubai_line_chevron_right),
+                contentDescription = null,
+                tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                modifier = Modifier.size(20.dp),
+            )
+        },
+    )
 }
 
 @Composable
@@ -90,16 +110,16 @@ private fun SettingsSearchResults(
         item { Spacer(Modifier.height(UiSpacing.cardGap)) }
         if (query.isBlank()) {
             settingsCard("personalization") {
-                ArrowPreference(title = personalization, onClick = { onSelect(null) })
+                SettingsLink(title = personalization, onClick = { onSelect(null) })
             }
         }
         matches.forEach { (item, title, _) ->
             settingsCard(item.name) {
-                ArrowPreference(title = title, summary = personalization, onClick = { onSelect(item) })
+                SettingsLink(title = title, summary = personalization, onClick = { onSelect(item) })
             }
         }
         if (matches.isEmpty()) {
-            emptyState(R.string.settings_no_results, R.string.settings_no_results_summary, MiuixIcons.Symbol.Search)
+            emptyState(R.string.settings_no_results, R.string.settings_no_results_summary, R.drawable.kubai_solid_search)
         }
         item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }
     }

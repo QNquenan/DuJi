@@ -46,16 +46,6 @@ import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Alarm
-import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.icon.symbol.Cycle
-import top.yukonga.miuix.kmp.icon.symbol.Date
-import top.yukonga.miuix.kmp.icon.symbol.Gift
-import top.yukonga.miuix.kmp.icon.symbol.Months
-import top.yukonga.miuix.kmp.icon.symbol.Weeks
-import top.yukonga.miuix.kmp.icon.symbol.Years
-import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -168,8 +158,14 @@ internal fun AddDaySheet(
                         add(DayCardItem("cycle") {
                             DayDropdownPreference(
                                 items = repeatOptions,
-                                icons = listOf(MiuixIcons.Symbol.Close1, MiuixIcons.Symbol.Weeks, MiuixIcons.Symbol.Months,
-                                    MiuixIcons.Symbol.Years, MiuixIcons.Symbol.Gift, MiuixIcons.Symbol.Cycle),
+                                iconResIds = listOf(
+                                    R.drawable.kubai_line_calendar_off,
+                                    R.drawable.kubai_line_calendar_week,
+                                    R.drawable.kubai_line_calendar_days,
+                                    R.drawable.kubai_line_calendar_range,
+                                    R.drawable.kubai_line_cake,
+                                    R.drawable.kubai_line_repeat,
+                                ),
                                 selectedIndex = repeat,
                                 onSelectedIndexChange = { repeat = it },
                                 title = stringResource(R.string.repeat),
@@ -224,7 +220,11 @@ internal fun AddDaySheet(
                         DayCardItem("reminder") {
                             DayDropdownPreference(
                                 items = reminderOptions,
-                                icons = listOf(MiuixIcons.Symbol.Alarm, MiuixIcons.Symbol.Date, MiuixIcons.Symbol.Weeks),
+                                iconResIds = listOf(
+                                    R.drawable.kubai_line_alarm_clock,
+                                    R.drawable.kubai_line_calendar_1,
+                                    R.drawable.kubai_line_calendar_week,
+                                ),
                                 selectedIndex = reminder,
                                 onSelectedIndexChange = { reminder = it },
                                 title = stringResource(R.string.advance_reminder),
@@ -314,7 +314,7 @@ internal fun AddDaySheet(
             startAction = { DayCloseButton(onDismiss, enabled = !isSaving) },
             endAction = {
                 DaySheetActionButton(
-                    symbol = MiuixIcons.Symbol.Ok,
+                    icon = R.drawable.kubai_line_check,
                     contentDescription = stringResource(if (isSaving) R.string.saving_day else R.string.confirm),
                     enabled = !isSaving && saveState != DaySaveState.SAVED,
                     onClick = {

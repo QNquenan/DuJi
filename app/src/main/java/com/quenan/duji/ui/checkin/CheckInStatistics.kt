@@ -1,5 +1,6 @@
 package com.quenan.duji.ui
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -31,13 +33,6 @@ import java.time.YearMonth
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Activity
-import top.yukonga.miuix.kmp.icon.symbol.Date
-import top.yukonga.miuix.kmp.icon.symbol.DigitalStatistics
-import top.yukonga.miuix.kmp.icon.symbol.Starred
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal fun LazyListScope.checkInStatistics(
@@ -53,22 +48,22 @@ internal fun LazyListScope.checkInStatistics(
         val month = calendar.month
         val label = if (month == currentMonth) R.string.check_in_this_month else R.string.check_in_selected_month
         Row(row.dayRowReveal(reveal, index = 2)) {
-            CheckInMetric(MiuixIcons.Symbol.Date, label, history.countIn(month))
+            CheckInMetric(R.drawable.kubai_solid_calendar_check, label, history.countIn(month))
             Spacer(Modifier.width(UiSpacing.cardGap))
-            CheckInMetric(MiuixIcons.Symbol.DigitalStatistics, R.string.check_in_total, history.days.size)
+            CheckInMetric(R.drawable.kubai_solid_chart_bar, R.string.check_in_total, history.days.size)
         }
     }
     item(key = "check_in_streaks", contentType = "check_in_stats") {
         Row(row.dayRowReveal(reveal, index = 3)) {
-            CheckInMetric(MiuixIcons.Symbol.Activity, R.string.check_in_streak, history.currentStreak)
+            CheckInMetric(R.drawable.kubai_solid_flame, R.string.check_in_streak, history.currentStreak)
             Spacer(Modifier.width(UiSpacing.cardGap))
-            CheckInMetric(MiuixIcons.Symbol.Starred, R.string.check_in_longest_streak, history.longestStreak)
+            CheckInMetric(R.drawable.kubai_solid_trophy, R.string.check_in_longest_streak, history.longestStreak)
         }
     }
 }
 
 @Composable
-private fun RowScope.CheckInMetric(icon: VariableSymbol, @StringRes label: Int, days: Int) {
+private fun RowScope.CheckInMetric(@DrawableRes icon: Int, @StringRes label: Int, days: Int) {
     val colors = MiuixTheme.colorScheme
     val styles = MiuixTheme.textStyles
     Card(
@@ -77,7 +72,7 @@ private fun RowScope.CheckInMetric(icon: VariableSymbol, @StringRes label: Int, 
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = remember(icon) { icon.toImageVector() },
+                painter = painterResource(icon),
                 contentDescription = null,
                 tint = colors.primary,
                 modifier = Modifier.size(18.dp),
