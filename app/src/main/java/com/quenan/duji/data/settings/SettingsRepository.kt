@@ -28,10 +28,12 @@ internal data class PomodoroSettings(
     val focusMinutes: Int = 25,
     val shortBreakMinutes: Int = 5,
     val longBreakMinutes: Int = 15,
+    val focusRounds: Int = 4,
     val keepScreenOn: Boolean = false,
 ) {
     companion object {
         val minuteRange = 1..90
+        val roundRange = 1..99
     }
 }
 
@@ -76,6 +78,7 @@ internal class SettingsRepository(context: Context) {
                 focusMinutes = minutes(FocusMinutesKey, defaults.focusMinutes),
                 shortBreakMinutes = minutes(ShortBreakMinutesKey, defaults.shortBreakMinutes),
                 longBreakMinutes = minutes(LongBreakMinutesKey, defaults.longBreakMinutes),
+                focusRounds = preferences[FocusRoundsKey]?.coerceIn(PomodoroSettings.roundRange) ?: defaults.focusRounds,
                 keepScreenOn = preferences[KeepScreenOnKey] ?: defaults.keepScreenOn,
             ),
         )
@@ -121,6 +124,7 @@ internal class SettingsRepository(context: Context) {
             it[FocusMinutesKey] = settings.focusMinutes
             it[ShortBreakMinutesKey] = settings.shortBreakMinutes
             it[LongBreakMinutesKey] = settings.longBreakMinutes
+            it[FocusRoundsKey] = settings.focusRounds.coerceIn(PomodoroSettings.roundRange)
             it[KeepScreenOnKey] = settings.keepScreenOn
         }
     }
@@ -137,6 +141,7 @@ internal class SettingsRepository(context: Context) {
         val FocusMinutesKey = intPreferencesKey("pomodoro_focus_minutes")
         val ShortBreakMinutesKey = intPreferencesKey("pomodoro_short_break_minutes")
         val LongBreakMinutesKey = intPreferencesKey("pomodoro_long_break_minutes")
+        val FocusRoundsKey = intPreferencesKey("pomodoro_focus_rounds")
         val KeepScreenOnKey = booleanPreferencesKey("pomodoro_keep_screen_on")
     }
 }

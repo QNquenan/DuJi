@@ -5,8 +5,6 @@ import androidx.compose.runtime.saveable.listSaver
 import com.quenan.duji.R
 import com.quenan.duji.data.settings.PomodoroSettings
 
-internal const val FocusRounds = 4
-
 internal enum class PomodoroMode(val title: Int, val start: Int) {
     FOCUS(R.string.pomodoro_focus, R.string.pomodoro_start_focus),
     SHORT_BREAK(R.string.pomodoro_short_break, R.string.pomodoro_start_short_break),
@@ -50,15 +48,20 @@ internal data class PomodoroTimer(
         return copy(deadline = SystemClock.elapsedRealtime() + remainingMillis(duration), pausedMillis = 0)
     }
 
-    fun reset(target: PomodoroMode) = PomodoroTimer(
+    fun withRoundLimit(rounds: Int): PomodoroTimer {
+        val limit = if (mode == PomodoroMode.FOCUS) rounds - 1 else rounds
+        return if (completed > limit) copy(completed = limit) else this
+    }
+
+    fun reset(target: PomodoroMode, rounds: Int) = PomodoroTimer(
         mode = target,
-        completed = if (target == PomodoroMode.FOCUS && completed == FocusRounds) 0 else completed,
+        completed = if (target == PomodoroMode.FOCUS && completed >= rounds) 0 else completed,
     )
 
-    fun finish(): PomodoroTimer {
-        if (mode != PomodoroMode.FOCUS) return reset(PomodoroMode.FOCUS)
-        val next = if (round == FocusRounds) PomodoroMode.LONG_BREAK else PomodoroMode.SHORT_BREAK
-        return PomodoroTimer(next, completed = round)
+    fun finish(rounds: Int): PomodoroTimer {
+        if (mode != PomodoroMode.FOCUS) return reset(PomodoroMode.FOCUS, rounds)
+        val next = if (round >= rounds) PomodoroMode.LONG_BREAK else PomodoroMode.SHORT_BREAK
+        return PomodoroTimer(next, completed = round.coerceAtMost(rounds))
     }
 
     companion object {

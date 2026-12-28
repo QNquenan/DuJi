@@ -1,5 +1,10 @@
 package com.quenan.duji.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,8 +19,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LongState
+import androidx.compose.runtime.computedStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.center
@@ -24,6 +32,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,6 +50,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.squircle.squircleBackground
@@ -50,15 +60,19 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun PomodoroDial(
     timer: PomodoroTimer,
+    rounds: Int,
     duration: Long,
     remaining: LongState,
     diameter: Dp,
     onDurationClick: () -> Unit,
+    onRoundsClick: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
     val accent = colors.primary
     val ring = minOf(UiSpacing.pomodoroRingWidth, diameter * 0.03f)
     val progress = { remaining.longValue.toFloat() / duration }
+    val editRounds = Modifier.squircleSurface(Color.Transparent, UiSpacing.cardContent)
+        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.pomodoro_edit_rounds), onClick = onRoundsClick)
     Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(
             progress = progress,
@@ -68,47 +82,87 @@ internal fun PomodoroDial(
                 foregroundColor = accent,
                 backgroundColor = accent.copy(alpha = 0.14f),
             ),
-            modifier = Modifier.clearAndSetSemantics {}.dialMarks(ring, colors.onSurface, colors.onPrimary, progress),
+            modifier = Modifier.clearAndSetSemantics {}.graphicsLayer()
+                .dialMarks(ring, colors.onSurface, colors.onPrimary, progress),
         )
         Text(
-            text = if (timer.paused) stringResource(R.string.pomodoro_paused)
-                else stringResource(R.string.pomodoro_round, timer.round),
+            text = stringResource(
+                if (timer.paused) R.string.pomodoro_paused else R.string.pomodoro_round, timer.round, rounds,
+            ),
             color = colors.onSurfaceSecondary,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(11.sp, 16.sp, 1.sp),
             textAlign = TextAlign.Center,
-            modifier = Modifier.offset(y = -diameter * 0.2f).fillMaxWidth(0.54f).heightIn(max = diameter * 0.12f),
+            modifier = Modifier.offset(y = -diameter * 0.22f).fillMaxWidth(0.64f)
+                .heightIn(max = diameter * 0.12f).then(editRounds),
         )
-        PomodoroDigits(remaining, diameter, if (timer.active) null else onDurationClick)
+        PomodoroDigits(remaining, diameter, timer.running, if (timer.active) null else onDurationClick)
+        val dot = UiSpacing.pomodoroRoundDot
+        val width = diameter * 0.54f
+        val filled = if (timer.mode == PomodoroMode.FOCUS) timer.round else timer.completed
         Row(
-            modifier = Modifier.offset(y = diameter * 0.2f),
-            horizontalArrangement = Arrangement.spacedBy(UiSpacing.inlineGap),
+            modifier = Modifier.offset(y = diameter * 0.22f).width(width).height(diameter * 0.12f)
+                .clearAndSetSemantics {}.then(editRounds),
+            horizontalArrangement = Arrangement.spacedBy(UiSpacing.inlineGap, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            val dot = UiSpacing.pomodoroRoundDot
-            repeat(FocusRounds) { index ->
-                val current = timer.mode == PomodoroMode.FOCUS && index == timer.completed
-                val fill = if (current || index < timer.completed) accent else colors.onSurface.copy(alpha = 0.14f)
-                Spacer(Modifier.width(if (current) dot * 3 else dot).height(dot).squircleBackground(fill, dot / 2))
+            if (dot * (rounds + 2) + UiSpacing.inlineGap * (rounds - 1) <= width) {
+                repeat(rounds) { index ->
+                    val current = timer.mode == PomodoroMode.FOCUS && index == timer.completed
+                    val fill = if (index < filled) accent else colors.onSurface.copy(alpha = 0.14f)
+                    Spacer(Modifier.width(if (current) dot * 3 else dot).height(dot).squircleBackground(fill, dot / 2))
+                }
+            } else {
+                LinearProgressIndicator(progress = { filled.toFloat() / rounds }, height = dot)
             }
         }
     }
 }
 
 @Composable
-private fun PomodoroDigits(remaining: LongState, diameter: Dp, onClick: (() -> Unit)?) {
-    val totalSeconds = (remaining.longValue + 999) / 1_000
+private fun PomodoroDigits(remaining: LongState, diameter: Dp, running: Boolean, onClick: (() -> Unit)?) {
+    val totalSeconds = remember(remaining) { computedStateOf { (remaining.longValue + 999) / 1_000 } }.value
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     val description = stringResource(R.string.pomodoro_remaining, minutes, seconds)
     val edit = if (onClick == null) Modifier else Modifier
         .squircleSurface(Color.Transparent, UiSpacing.cardContent)
         .clickable(role = Role.Button, onClickLabel = stringResource(R.string.pomodoro_duration), onClick = onClick)
-    Text(
-        text = "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}",
-        modifier = Modifier.fillMaxWidth(0.74f).heightIn(max = diameter * 0.34f)
+    val time = "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
+    Row(
+        modifier = Modifier.fillMaxWidth(0.74f).heightIn(max = diameter * 0.32f)
             .then(edit)
             .clearAndSetSemantics { contentDescription = description },
+        horizontalArrangement = Arrangement.Absolute.Left,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for (digit in time) {
+            val cell = Modifier.weight(if (digit == ':') 0.5f else 1f)
+            if (!running || digit == ':') {
+                PomodoroDigit(digit, cell)
+                continue
+            }
+            AnimatedContent(
+                targetState = digit,
+                modifier = cell.clipToBounds(),
+                transitionSpec = {
+                    val enter = slideInVertically(tween(300)) { -it }
+                    val exit = slideOutVertically(tween(300)) { it }
+                    (enter togetherWith exit).using(null)
+                },
+                contentAlignment = Alignment.Center,
+                label = "pomodoroDigit",
+            ) { value -> PomodoroDigit(value, Modifier.fillMaxWidth()) }
+        }
+    }
+}
+
+@Composable
+private fun PomodoroDigit(value: Char, modifier: Modifier) {
+    Text(
+        text = value.toString(),
+        modifier = modifier,
         color = MiuixTheme.colorScheme.onSurface,
         style = TextStyle(fontFeatureSettings = "tnum", letterSpacing = (-0.04).em),
         fontWeight = FontWeight.Normal,

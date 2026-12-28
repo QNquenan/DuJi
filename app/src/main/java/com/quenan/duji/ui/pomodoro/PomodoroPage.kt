@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -63,18 +64,26 @@ internal fun PomodoroPage(
     onOpenSettings: () -> Unit,
     onSettingsChange: (PomodoroSettings) -> Unit,
 ) {
-    val settings = LocalAppSettings.current.pomodoro
+    val savedSettings = LocalAppSettings.current.pomodoro
+    var settings by remember(savedSettings) { mutableStateOf(savedSettings) }
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     var timer by rememberSaveable(stateSaver = PomodoroTimer.Saver) { mutableStateOf(PomodoroTimer()) }
     var resetTarget by rememberSaveable { mutableStateOf<PomodoroMode?>(null) }
-    var editDuration by rememberSaveable { mutableStateOf(false) }
+    var picker by rememberSaveable { mutableStateOf<PomodoroPicker?>(null) }
+    val updateSettings: (PomodoroSettings) -> Unit = { updated ->
+        // 计时可能在 DataStore 回传设置前结束，先同步本组进度和长休息判定。
+        settings = updated
+        timer = timer.withRoundLimit(updated.focusRounds)
+        onSettingsChange(updated)
+    }
+    val editRounds: () -> Unit = { picker = PomodoroPicker.ROUNDS }
     val minutes = timer.mode.minutes(settings)
     val duration = minutes * 60_000L
     val remaining = rememberRemainingMillis(timer, duration, selected) { finished ->
         if (timer == finished) {
             resetTarget = null
-            timer = finished.finish()
+            timer = finished.finish(settings.focusRounds)
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             val message = if (finished.mode == PomodoroMode.FOCUS) {
                 R.string.pomodoro_focus_done
@@ -118,21 +127,31 @@ internal fun PomodoroPage(
                 anchor = anchor,
                 backdrop = backdrop,
                 settings = settings,
-                onSettingsChange = onSettingsChange,
+                onSettingsChange = updateSettings,
+                onEditRounds = editRounds,
+                canResetRounds = timer.completed > 0,
+                onResetRounds = { timer = timer.copy(completed = 0) },
             )
-            if (editDuration) {
-                PomodoroDurationDialog(
-                    initialMinutes = minutes,
+            picker?.let { field ->
+                PomodoroPickerDialog(
+                    picker = field,
+                    initialValue = if (field == PomodoroPicker.ROUNDS) settings.focusRounds else minutes,
                     backdrop = backdrop,
-                    onConfirm = { onSettingsChange(timer.mode.withMinutes(settings, it)) },
-                    onClose = { editDuration = false },
+                    onConfirm = { value ->
+                        val updated = when (field) {
+                            PomodoroPicker.DURATION -> timer.mode.withMinutes(settings, value)
+                            PomodoroPicker.ROUNDS -> settings.copy(focusRounds = value)
+                        }
+                        updateSettings(updated)
+                    },
+                    onClose = { picker = null },
                 )
             }
             resetTarget?.let { target ->
                 PomodoroResetDialog(
                     switching = remember(target) { target != timer.mode },
                     backdrop = backdrop,
-                    onConfirm = { timer = timer.reset(target) },
+                    onConfirm = { timer = timer.reset(target, settings.focusRounds) },
                     onClose = { resetTarget = null },
                 )
             }
@@ -141,14 +160,16 @@ internal fun PomodoroPage(
         item(key = "pomodoro", contentType = "pomodoro") {
             PomodoroContent(
                 timer = timer,
+                rounds = settings.focusRounds,
                 duration = duration,
                 remaining = remaining,
                 backdrop = tabBackdrop,
                 bottomBarPadding = bottomBarPadding,
-                onDurationClick = { editDuration = true },
+                onDurationClick = { picker = PomodoroPicker.DURATION },
+                onRoundsClick = editRounds,
                 onSelect = { mode ->
                     if (mode != timer.mode) {
-                        if (timer.active) resetTarget = mode else timer = timer.reset(mode)
+                        if (timer.active) resetTarget = mode else timer = timer.reset(mode, settings.focusRounds)
                     }
                 },
                 onToggle = { timer = timer.toggle(duration) },
@@ -173,12 +194,12 @@ private fun rememberRemainingMillis(
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 val left = timer.remainingMillis(duration)
-                remaining.longValue = left
                 if (left == 0L) {
                     finish(timer)
                     break
                 }
-                delay(if (selected) (left - 1) % 1_000 + 1 else left)
+                remaining.longValue = left
+                if (selected) withFrameNanos { } else delay(left)
             }
         }
     }
@@ -188,11 +209,13 @@ private fun rememberRemainingMillis(
 @Composable
 private fun PomodoroContent(
     timer: PomodoroTimer,
+    rounds: Int,
     duration: Long,
     remaining: LongState,
     backdrop: Backdrop,
     bottomBarPadding: PaddingValues,
     onDurationClick: () -> Unit,
+    onRoundsClick: () -> Unit,
     onSelect: (PomodoroMode) -> Unit,
     onToggle: () -> Unit,
     onReset: () -> Unit,
@@ -223,10 +246,13 @@ private fun PomodoroContent(
             contentColor = MiuixTheme.colorScheme.onSurfaceSecondary,
         )
     }
+    val dial: @Composable () -> Unit = {
+        PomodoroDial(timer, rounds, duration, remaining, diameter, onDurationClick, onRoundsClick)
+    }
     val modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal).padding(top = UiSpacing.section)
     if (wide) {
         Row(modifier, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            PomodoroDial(timer, duration, remaining, diameter, onDurationClick)
+            dial()
             Column(
                 Modifier.padding(start = UiSpacing.section * 2),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -243,7 +269,7 @@ private fun PomodoroContent(
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             tabs()
-            PomodoroDial(timer, duration, remaining, diameter, onDurationClick)
+            dial()
             PomodoroAction(timer, onToggle, onReset)
         }
     }
