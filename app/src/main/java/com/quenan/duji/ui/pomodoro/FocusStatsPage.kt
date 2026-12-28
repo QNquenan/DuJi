@@ -1,33 +1,42 @@
 package com.quenan.duji.ui
 
-import androidx.compose.foundation.Canvas
+import android.text.format.DateFormat
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quenan.duji.R
@@ -36,9 +45,14 @@ import com.quenan.duji.data.pomodoro.PomodoroStatsRepository
 import com.quenan.duji.ui.theme.UiSpacing
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.PlainTooltip
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TooltipAnchorPosition
+import top.yukonga.miuix.kmp.basic.TooltipBox
+import top.yukonga.miuix.kmp.basic.TooltipDefaults
+import top.yukonga.miuix.kmp.basic.rememberTooltipState
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassCard
@@ -252,7 +266,7 @@ private fun FocusStatsChart(days: List<FocusStatsDay>, periodLabel: String, modi
         }
         Spacer(Modifier.height(UiSpacing.itemGap))
         if (days.any { it.minutes > 0 }) {
-            FocusBars(days)
+            key(days.size) { FocusBars(days) }
         } else {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(vertical = UiSpacing.section),
@@ -280,27 +294,21 @@ private fun FocusStatsChart(days: List<FocusStatsDay>, periodLabel: String, modi
 private fun FocusBars(days: List<FocusStatsDay>) {
     val colors = MiuixTheme.colorScheme
     val maxMinutes = days.maxOf { it.minutes }.coerceAtLeast(1)
-    val formatter = remember(days.size) {
-        DateTimeFormatter.ofPattern(if (days.size <= WeekDays) "E" else "d", Locale.getDefault())
+    val locale = LocalConfiguration.current.locales[0]
+    val formatter = remember(locale, days.size) {
+        DateTimeFormatter.ofPattern(if (days.size <= WeekDays) "E" else "d", locale)
     }
+    val dateFormatter = remember(locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMd"), locale)
+    }
+    val chartHeight = 148.dp
     Column {
-        Canvas(Modifier.fillMaxWidth().height(148.dp)) {
-            val slotWidth = size.width / days.size
-            val barWidth = (slotWidth * 0.54f).coerceAtLeast(4.dp.toPx())
-            val baseline = size.height - 2.dp.toPx()
-            val maxHeight = size.height - 10.dp.toPx()
-            days.forEachIndexed { index, day ->
-                val height = if (day.minutes == 0) 4.dp.toPx() else {
-                    maxHeight * day.minutes / maxMinutes.toFloat()
+        Row(Modifier.fillMaxWidth().height(chartHeight)) {
+            days.forEach { day ->
+                val height = if (day.minutes == 0) 4.dp else {
+                    ((chartHeight - 10.dp) * (day.minutes.toFloat() / maxMinutes)).coerceAtLeast(1.dp)
                 }
-                val left = slotWidth * index + (slotWidth - barWidth) / 2f
-                drawRoundRect(
-                    color = if (day.minutes == 0) colors.onSurface.copy(alpha = 0.08f)
-                    else colors.primary.copy(alpha = 0.88f),
-                    topLeft = androidx.compose.ui.geometry.Offset(left, baseline - height),
-                    size = Size(barWidth, height),
-                    cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f),
-                )
+                FocusBar(day, height, dateFormatter)
             }
         }
         Row(Modifier.fillMaxWidth()) {
@@ -317,6 +325,55 @@ private fun FocusBars(days: List<FocusStatsDay>) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.FocusBar(day: FocusStatsDay, height: Dp, dateFormatter: DateTimeFormatter) {
+    val colors = MiuixTheme.colorScheme
+    val scope = rememberCoroutineScope()
+    val tooltip = rememberTooltipState(isPersistent = true)
+    val active = tooltip.transition.targetState
+    val date = remember(day.date, dateFormatter) { day.date.format(dateFormatter) }
+    val rounds = pluralStringResource(R.plurals.pomodoro_rounds, day.rounds, day.rounds)
+    val details = "$date\n${focusDuration(day.minutes)} · $rounds"
+    val fill = when {
+        active -> colors.primary
+        day.minutes == 0 -> colors.onSurface.copy(alpha = 0.08f)
+        else -> colors.primary.copy(alpha = 0.88f)
+    }
+    Box(
+        modifier = Modifier.weight(1f).fillMaxHeight()
+            .semantics {
+                contentDescription = details
+                selected = active
+            }
+            .clickable(interactionSource = null, indication = null, role = Role.Button) {
+                if (tooltip.isVisible) tooltip.dismiss() else scope.launch { tooltip.show() }
+            }
+            .padding(bottom = 2.dp),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        Spacer(Modifier.fillMaxWidth(0.54f).height(height).squircleBackground(fill, height / 2))
+        if (tooltip.isVisible) {
+            PageBackHandler(enabled = active, onBack = tooltip::dismiss)
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                tooltip = {
+                    PlainTooltip(caretShape = TooltipDefaults.caretShape()) {
+                        Text(
+                            text = details,
+                            style = MiuixTheme.textStyles.body2,
+                            color = TooltipDefaults.plainTooltipContentColor,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                },
+                state = tooltip,
+                enableUserInput = false,
+                modifier = Modifier.fillMaxWidth().height(height),
+            ) {}
         }
     }
 }
