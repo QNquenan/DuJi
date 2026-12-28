@@ -1,7 +1,6 @@
 package com.quenan.duji.ui
 
 import android.os.SystemClock
-import androidx.compose.runtime.saveable.listSaver
 import com.quenan.duji.R
 import com.quenan.duji.data.settings.PomodoroSettings
 
@@ -34,18 +33,18 @@ internal data class PomodoroTimer(
     val active get() = running || paused
     val round get() = if (mode == PomodoroMode.FOCUS) completed + 1 else completed.coerceAtLeast(1)
 
-    fun remainingMillis(duration: Long): Long = when {
-        running -> (deadline - SystemClock.elapsedRealtime()).coerceIn(0L, duration)
+    fun remainingMillis(duration: Long, now: Long = SystemClock.elapsedRealtime()): Long = when {
+        running -> (deadline - now).coerceIn(0L, duration)
         paused -> pausedMillis
         else -> duration
     }
 
-    fun toggle(duration: Long): PomodoroTimer {
+    fun toggle(duration: Long, now: Long = SystemClock.elapsedRealtime()): PomodoroTimer {
+        val left = remainingMillis(duration, now)
         if (running) {
-            val left = remainingMillis(duration)
             return if (left == 0L) this else copy(deadline = 0, pausedMillis = left)
         }
-        return copy(deadline = SystemClock.elapsedRealtime() + remainingMillis(duration), pausedMillis = 0)
+        return copy(deadline = now + left, pausedMillis = 0)
     }
 
     fun withRoundLimit(rounds: Int): PomodoroTimer {
@@ -62,12 +61,5 @@ internal data class PomodoroTimer(
         if (mode != PomodoroMode.FOCUS) return reset(PomodoroMode.FOCUS, rounds)
         val next = if (round >= rounds) PomodoroMode.LONG_BREAK else PomodoroMode.SHORT_BREAK
         return PomodoroTimer(next, completed = round.coerceAtMost(rounds))
-    }
-
-    companion object {
-        val Saver = listSaver<PomodoroTimer, Any>(
-            save = { listOf(it.mode.name, it.completed, it.deadline, it.pausedMillis) },
-            restore = { PomodoroTimer(PomodoroMode.valueOf(it[0] as String), it[1] as Int, it[2] as Long, it[3] as Long) },
-        )
     }
 }

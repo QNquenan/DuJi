@@ -23,14 +23,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.LongState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +46,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.quenan.duji.DujiApplication
 import com.quenan.duji.R
 import com.quenan.duji.data.settings.PomodoroSettings
 import com.quenan.duji.ui.theme.UiSpacing
@@ -75,26 +75,27 @@ internal fun PomodoroPage(
     var settings by remember(savedSettings) { mutableStateOf(savedSettings) }
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
-    var timer by rememberSaveable(stateSaver = PomodoroTimer.Saver) { mutableStateOf(PomodoroTimer()) }
-    val notification = remember(context) { PomodoroNotification(context.applicationContext) }
-    val requestNotifications = rememberPomodoroNotifications(notification, timer, settings.focusRounds) {
-        if (timer == PomodoroTimer()) timer = it
-    }
+    val controller = (context.applicationContext as DujiApplication).pomodoro
+    val timer = controller.timer.collectAsStateWithLifecycle().value ?: return
+    val requestNotifications = rememberPomodoroNotifications(controller, settings.focusRounds)
     var resetTarget by rememberSaveable { mutableStateOf<PomodoroMode?>(null) }
     var picker by rememberSaveable { mutableStateOf<PomodoroPicker?>(null) }
+    LaunchedEffect(timer.active) {
+        if (!timer.active) resetTarget = null
+    }
     val updateSettings: (PomodoroSettings) -> Unit = { updated ->
         // 计时可能在 DataStore 回传设置前结束，先同步本组进度和长休息判定。
         settings = updated
-        timer = timer.withRoundLimit(updated.focusRounds)
+        controller.update(timer, timer.withRoundLimit(updated.focusRounds), updated.focusRounds)
         onSettingsChange(updated)
     }
     val editRounds: () -> Unit = { picker = PomodoroPicker.ROUNDS }
     val minutes = timer.mode.minutes(settings)
     val duration = minutes * 60_000L
     val remaining = rememberRemainingMillis(timer, duration, selected) { finished ->
-        if (timer == finished) {
+        if (controller.timer.value == finished) {
             resetTarget = null
-            timer = finished.finish(settings.focusRounds)
+            controller.update(finished, finished.finish(settings.focusRounds), settings.focusRounds)
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             val message = if (finished.mode == PomodoroMode.FOCUS) {
                 R.string.pomodoro_focus_done
@@ -140,9 +141,9 @@ internal fun PomodoroPage(
                 settings = settings,
                 onSettingsChange = updateSettings,
                 onEditRounds = editRounds,
-                onNotificationSettings = { notification.openSettings(context) },
+                onNotificationSettings = { controller.notification.openSettings(context) },
                 canResetRounds = timer.completed > 0,
-                onResetRounds = { timer = timer.copy(completed = 0) },
+                onResetRounds = { controller.update(timer, timer.copy(completed = 0), settings.focusRounds) },
             )
             picker?.let { field ->
                 PomodoroPickerDialog(
@@ -163,7 +164,7 @@ internal fun PomodoroPage(
                 PomodoroResetDialog(
                     switching = remember(target) { target != timer.mode },
                     backdrop = backdrop,
-                    onConfirm = { timer = timer.reset(target, settings.focusRounds) },
+                    onConfirm = { controller.update(timer, timer.reset(target, settings.focusRounds), settings.focusRounds) },
                     onClose = { resetTarget = null },
                 )
             }
@@ -181,12 +182,13 @@ internal fun PomodoroPage(
                 onRoundsClick = editRounds,
                 onSelect = { mode ->
                     if (mode != timer.mode) {
-                        if (timer.active) resetTarget = mode else timer = timer.reset(mode, settings.focusRounds)
+                        if (timer.active) resetTarget = mode
+                        else controller.update(timer, timer.reset(mode, settings.focusRounds), settings.focusRounds)
                     }
                 },
                 onToggle = {
-                    timer = timer.toggle(duration)
-                    if (timer.running) requestNotifications()
+                    controller.update(timer, timer.toggle(duration), settings.focusRounds)
+                    if (!timer.running) requestNotifications()
                 },
                 onReset = { if (timer.active) resetTarget = timer.mode },
             )
@@ -196,45 +198,20 @@ internal fun PomodoroPage(
 
 @Composable
 private fun rememberPomodoroNotifications(
-    notification: PomodoroNotification,
-    timer: PomodoroTimer,
+    controller: PomodoroController,
     rounds: Int,
-    onRestore: (PomodoroTimer) -> Unit,
 ): () -> Unit {
     val activity = LocalActivity.current
     var asked by rememberSaveable { mutableStateOf(false) }
-    var postedDeadline by rememberSaveable { mutableLongStateOf(0L) }
-    var refresh by remember { mutableIntStateOf(0) }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) refresh++
+        if (granted) controller.refresh(rounds)
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (timer.running) refresh++
-    }
-    val currentTimer by rememberUpdatedState(timer)
-    val currentRounds by rememberUpdatedState(rounds)
-    LaunchedEffect(notification) {
-        // 发布与撤销按顺序完成，避免授权回调或快速暂停取消正在进行的更新。
-        snapshotFlow { Triple(currentTimer, currentRounds, refresh) }.collect { (state, count) ->
-            when {
-                state.running -> {
-                    val posted = notification.show(state, count, updateOnly = state.deadline == postedDeadline)
-                    postedDeadline = if (posted) state.deadline else 0L
-                }
-                postedDeadline != 0L -> {
-                    notification.cancel()
-                    postedDeadline = 0L
-                }
-                state == PomodoroTimer() -> notification.restore()?.let { restored ->
-                    postedDeadline = restored.deadline
-                    onRestore(restored.withRoundLimit(count))
-                }
-            }
-        }
+        controller.refresh(rounds)
     }
     return {
         val permission = Manifest.permission.POST_NOTIFICATIONS
-        if (!asked && !notification.hasPermission() &&
+        if (!asked && !controller.notification.hasPermission() &&
             activity?.shouldShowRequestPermissionRationale(permission) == false
         ) {
             asked = true
