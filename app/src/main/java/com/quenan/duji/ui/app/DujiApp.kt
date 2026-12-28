@@ -106,6 +106,7 @@ internal fun DujiApp(container: AppContainer, requestedPage: HomePage?, onPageOp
                     SettingsPage(
                         onBack = { pop(route) },
                         onNotifications = { push(route, AppRoute.Notifications) },
+                        onWidgets = { push(route, AppRoute.Widgets) },
                         onPersonalization = { target -> push(route, AppRoute.Personalization(target)) },
                     )
                 }
@@ -113,6 +114,11 @@ internal fun DujiApp(container: AppContainer, requestedPage: HomePage?, onPageOp
             entry<AppRoute.Notifications>(contentKey = { it.savedKey }) { route ->
                 NavigationPage {
                     NotificationSettingsPage(settingsViewModel, onBack = { pop(route) })
+                }
+            }
+            entry<AppRoute.Widgets>(contentKey = { it.savedKey }) { route ->
+                NavigationPage {
+                    WidgetsPage(onBack = { pop(route) })
                 }
             }
             entry<AppRoute.FocusStats>(contentKey = { it.savedKey }) { route ->

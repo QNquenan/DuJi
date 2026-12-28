@@ -22,6 +22,10 @@ internal sealed interface AppRoute : NavKey {
         override val savedKey = "notifications"
     }
 
+    data object Widgets : AppRoute {
+        override val savedKey = "widgets"
+    }
+
     data object FocusStats : AppRoute {
         override val savedKey = "focus-stats"
     }
@@ -47,6 +51,7 @@ private val AppBackStackSaver = listSaver<NavBackStack, String>(
                 key == "home" -> AppRoute.Home
                 key == "settings" -> AppRoute.Settings
                 key == "notifications" -> AppRoute.Notifications
+                key == "widgets" -> AppRoute.Widgets
                 key == "focus-stats" -> AppRoute.FocusStats
                 key == "personalization:" -> AppRoute.Personalization(null)
                 key.startsWith("personalization:") -> PersonalizationItem.entries

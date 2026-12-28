@@ -21,6 +21,12 @@ internal object UiSpacing {
     val themePreviewBorder = 3.dp
     val themePreviewFrameCorner = 26.dp
     val themePreviewImageCorner = 20.dp
+    val widgetCell = 67.dp
+    val widgetCellGap = 24.dp
+    val widgetCorner = 32.dp
+    val widgetSmallCorner = 20.dp
+    val widgetPageStep = 26.dp
+    val widgetPageDot = 6.dp
     val dayItemVertical = 10.dp
     val dayNameBackgroundCorner = 2.dp
     val dayNameBackgroundHeight = 8.dp

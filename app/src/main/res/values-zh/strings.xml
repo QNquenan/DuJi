@@ -295,6 +295,19 @@
         <item quantity="other">今天还有 %1$d 项未打卡</item>
     </plurals>
     <string name="widgets">小部件</string>
+    <string name="widget_calendar">日历</string>
+    <string name="widget_mini_calendar">小日历</string>
+    <string name="widget_day_list">日子列表</string>
+    <string name="widget_check_in">快捷打卡</string>
+    <string name="widget_trip">去看海</string>
+    <string name="widget_birthday">小满生日</string>
+    <string name="widget_festival">音乐节</string>
+    <string name="widget_read">阅读</string>
+    <string name="widget_run">跑步</string>
+    <string name="widget_sleep">早睡</string>
+    <string name="widget_streak">连续 %1$d 天</string>
+    <string name="widget_name">小满</string>
+    <string name="widget_friend">好友</string>
     <string name="personalization">个性化</string>
     <string name="import_export">导入导出</string>
     <string name="updates">更新</string>

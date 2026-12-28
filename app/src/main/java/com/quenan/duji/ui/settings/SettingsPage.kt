@@ -62,6 +62,7 @@ private fun SettingsItemIcon(@DrawableRes icon: Int, background: Color) {
 internal fun SettingsPage(
     onBack: () -> Unit,
     onNotifications: () -> Unit,
+    onWidgets: () -> Unit,
     onPersonalization: (PersonalizationItem?) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -75,6 +76,9 @@ internal fun SettingsPage(
             SettingsSearchResults(query, padding, state, behavior, onNotifications = {
                 expanded = false
                 onNotifications()
+            }, onWidgets = {
+                expanded = false
+                onWidgets()
             }) {
                 expanded = false
                 onPersonalization(it)
@@ -87,7 +91,7 @@ internal fun SettingsPage(
                 "notifications", R.string.notifications, R.drawable.kubai_mono_bell,
                 StatusColors.settingsNotifications, onNotifications,
             ),
-            settingsItem("widgets", R.string.widgets, R.drawable.kubai_mono_layout_dashboard, StatusColors.settingsWidgets),
+            settingsItem("widgets", R.string.widgets, R.drawable.kubai_mono_layout_dashboard, StatusColors.settingsWidgets, onWidgets),
         ))
         groupedCardItems(listOf(
             settingsItem("personalization", R.string.personalization, R.drawable.kubai_mono_wand, StatusColors.settingsPersonalization) {
@@ -124,6 +128,7 @@ private fun SettingsSearchResults(
     state: LazyListState,
     behavior: ScrollBehavior,
     onNotifications: () -> Unit,
+    onWidgets: () -> Unit,
     onSelect: (PersonalizationItem?) -> Unit,
 ) {
     val entries = PersonalizationItem.entries.map {
@@ -132,8 +137,11 @@ private fun SettingsSearchResults(
     val personalization = stringResource(R.string.personalization)
     val notifications = stringResource(R.string.notifications)
     val notificationTerms = NotificationItem.entries.map { stringResource(it.title) }.joinToString(" ")
+    val widgets = stringResource(R.string.widgets)
+    val widgetTerms = WidgetPreview.entries.map { stringResource(it.title) }.joinToString(" ")
     val terms = remember(query) { query.trim().split(Regex("\\s+")).filter(String::isNotBlank) }
     val showNotifications = terms.all { "$notifications $notificationTerms".contains(it, ignoreCase = true) }
+    val showWidgets = terms.all { "$widgets $widgetTerms".contains(it, ignoreCase = true) }
     val matches = remember(terms, entries, personalization) {
         entries.filter { (_, title, summary) -> terms.all { term ->
             "$personalization $title $summary".contains(term, ignoreCase = true)
@@ -151,6 +159,11 @@ private fun SettingsSearchResults(
                 ArrowPreference(title = notifications, onClick = onNotifications)
             }
         }
+        if (showWidgets) {
+            settingsCard("widgets") {
+                ArrowPreference(title = widgets, onClick = onWidgets)
+            }
+        }
         if (query.isBlank()) {
             settingsCard("personalization") {
                 ArrowPreference(title = personalization, onClick = { onSelect(null) })
@@ -161,7 +174,7 @@ private fun SettingsSearchResults(
                 ArrowPreference(title = title, summary = personalization, onClick = { onSelect(item) })
             }
         }
-        if (matches.isEmpty() && !showNotifications) {
+        if (matches.isEmpty() && !showNotifications && !showWidgets) {
             emptyState(R.string.settings_no_results, R.string.settings_no_results_summary, MiuixIcons.Symbol.Search)
         }
         item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }
