@@ -7,10 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -18,7 +15,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -55,8 +51,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
-import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
-import top.yukonga.miuix.kmp.glass.glassSurface
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
@@ -64,7 +58,6 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ContactsBook
 import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.Sort1
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -318,30 +311,7 @@ private fun PersonItemMenuHost(
                 modifier = cardModifier,
                 listItem = false,
             )
-            val insets = WindowInsets.systemBars.asPaddingValues()
-            val menuWidth = UiSpacing.shortcutMenuWidth
-            val menuHeight = UiSpacing.dayShortcutItemHeight + UiSpacing.dayShortcutPadding * 2
-            val margin = UiSpacing.pageHorizontal
-            val topLimit = insets.calculateTopPadding() + margin
-            val bottomLimit = maxHeight - insets.calculateBottomPadding() - margin - menuHeight
-            val left = with(density) { bounds.center.x.toDp() - menuWidth / 2 }
-                .coerceIn(margin, (maxWidth - menuWidth - margin).coerceAtLeast(margin))
-            val expansion = (expandedScale - 1f) / 2
-            val cardTop = with(density) { (bounds.top - bounds.height * expansion).toDp() }
-            val cardBottom = with(density) { (bounds.bottom + bounds.height * expansion).toDp() }
-            val above = cardTop - UiSpacing.inlineGap - menuHeight >= topLimit
-            val top = (if (above) cardTop - UiSpacing.inlineGap - menuHeight else cardBottom + UiSpacing.inlineGap)
-                .coerceIn(topLimit, bottomLimit.coerceAtLeast(topLimit))
-            val surface = glassSurface(backdrop, GlassPopupDefaults.visuals(shadow = null), UiSpacing.dayShortcutCorner)
-            Row(
-                Modifier.offset(left, top).graphicsLayer {
-                    alpha = blur.value
-                    scaleX = 0.8f + blur.value * 0.2f
-                    scaleY = scaleX
-                    transformOrigin = TransformOrigin(0.5f, if (above) 1f else 0f)
-                }.then(surface(GlassShape(UiSpacing.dayShortcutCorner)))
-                    .padding(UiSpacing.dayShortcutPadding),
-            ) {
+            ItemShortcutToolbar(bounds, expandedScale, buttonCount = 3, backdrop, progress = { blur.value }) {
                 PinShortcutButton(selected.item.person.pinned, show) { pinned ->
                     pendingAction = { onSetPinned(selected.item.person.id, pinned) }
                     show = false

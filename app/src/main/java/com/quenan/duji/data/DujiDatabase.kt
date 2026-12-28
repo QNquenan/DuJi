@@ -19,7 +19,7 @@ import com.quenan.duji.data.people.PersonDao
 
 @Database(
     entities = [DayEvent::class, Person::class, CheckInItem::class, CheckInRecord::class],
-    version = 18, exportSchema = true,
+    version = 19, exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 5, to = 6), AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9, spec = DujiDatabase.RemoveCardOpacity::class),
@@ -28,6 +28,7 @@ import com.quenan.duji.data.people.PersonDao
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 16, to = 17),
         AutoMigration(from = 17, to = 18),
+        AutoMigration(from = 18, to = 19),
     ],
 )
 internal abstract class DujiDatabase : RoomDatabase() {

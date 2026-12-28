@@ -81,6 +81,20 @@ internal class CheckInViewModel(
         selectedId.value = id
     }
 
+    fun reorder(items: List<CheckInItem>) {
+        val current = state.value?.selected ?: return
+        select(current.id)
+        viewModelScope.launch(Dispatchers.Default) {
+            try {
+                repository.reorder(items)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                retry()
+            }
+        }
+    }
+
     fun openDialog(action: CheckInAction, item: CheckInItem? = null) {
         if (_dialog.value != null || (action != CheckInAction.CREATE && item == null)) return
         _dialog.value = CheckInDialogState(action, item)

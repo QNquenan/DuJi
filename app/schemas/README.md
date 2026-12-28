@@ -1,6 +1,6 @@
 # Room schema
 
-[DujiDatabase](../src/main/java/com/quenan/duji/data/DujiDatabase.kt) 当前为 [V18](com.quenan.duji.data.DujiDatabase/18.json)，包含 `day_events`、`people`、`duji_check_in_items` 和 `duji_check_in_days`。手动迁移在 `create()` 中注册，自动迁移在 `@Database` 中声明。没有配置破坏性重建。
+[DujiDatabase](../src/main/java/com/quenan/duji/data/DujiDatabase.kt) 当前为 [V19](com.quenan.duji.data.DujiDatabase/19.json)，包含 `day_events`、`people`、`duji_check_in_items` 和 `duji_check_in_days`。手动迁移在 `create()` 中注册，自动迁移在 `@Database` 中声明。没有配置破坏性重建。
 
 | 版本变化 | 迁移方式 | 主要变化 |
 | --- | --- | --- |
@@ -18,6 +18,7 @@
 | V15 → V16 | 手动 | 为 `people` 添加可空的头像路径 `avatarPath` |
 | V16 → V17 | 自动 | 新建打卡项和记录表，按项目和日期去重，删除项目时级联删除记录。表名使用 `duji_` 前缀以避开旧版打卡表，不导入旧记录 |
 | V17 → V18 | 自动 | 为 `people` 添加置顶字段 `pinned`，已有档案默认不置顶 |
+| V18 → V19 | 自动 | 为 `duji_check_in_items` 添加可空的 `sortOrder`。未排序的打卡项按 ID 排在已排序项之后 |
 
 **旧版兼容性**　[1.json](com.quenan.duji.data.DujiDatabase/1.json) 只记录本仓库的 `day_events` 结构。旧应用曾用同一版本号保存 `days`、打卡和物品表。V1 → V2 保留旧表，但没有将 `days` 的记录转换到新版列表。
 

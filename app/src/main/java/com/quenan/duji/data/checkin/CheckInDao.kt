@@ -7,10 +7,17 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "duji_check_in_items")
-internal data class CheckInItem(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String)
+internal data class CheckInItem(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val sortOrder: Int? = null,
+)
+
+internal data class CheckInPosition(val id: Long, val sortOrder: Int)
 
 @Entity(
     tableName = "duji_check_in_days",
@@ -26,8 +33,11 @@ internal data class CheckInRecord(val itemId: Long, val epochDay: Long)
 
 @Dao
 internal interface CheckInDao {
-    @Query("SELECT * FROM duji_check_in_items ORDER BY id")
+    @Query("SELECT * FROM duji_check_in_items ORDER BY sortOrder IS NULL, sortOrder, id")
     fun observeItems(): Flow<List<CheckInItem>>
+
+    @Update(entity = CheckInItem::class)
+    suspend fun updateOrder(positions: List<CheckInPosition>)
 
     @Query("SELECT epochDay FROM duji_check_in_days WHERE itemId = :itemId ORDER BY epochDay")
     fun observeDays(itemId: Long): Flow<List<Long>>

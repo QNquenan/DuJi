@@ -93,6 +93,7 @@ internal fun MainPage(
     val backdrop = rememberBlurBackdrop()
     var daySearchExpanded by rememberSaveable { mutableStateOf(false) }
     var peopleSearchExpanded by rememberSaveable { mutableStateOf(false) }
+    var checkInSelection by remember { mutableStateOf<CheckInTabSelection?>(null) }
     var addSheetMounted by rememberSaveable { mutableStateOf(false) }
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var creationConfirmed by rememberSaveable { mutableStateOf(false) }
@@ -150,7 +151,7 @@ internal fun MainPage(
 
     DayItemMenuHost(onAction = viewModel::openItemAction, onSetPinned = viewModel.pinAction::setPinned) { onShowMenu ->
         Scaffold(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().checkInTabBlur(checkInSelection),
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
                 if (!daySearchExpanded && !peopleSearchExpanded) {
@@ -254,6 +255,8 @@ internal fun MainPage(
                 } else if (page == MainTab.CheckIn.ordinal) {
                     CheckInPage(
                         viewModel = checkInViewModel,
+                        selection = checkInSelection,
+                        onLongPress = { checkInSelection = it },
                         workState = workState,
                         bottomBarPadding = contentPadding,
                         onOpenSettings = onOpenSettings,
@@ -277,6 +280,12 @@ internal fun MainPage(
                         )
                     }
                 }
+            }
+        }
+        checkInSelection?.let { selection ->
+            CheckInTabMenu(selection, backdrop) {
+                checkInSelection = null
+                selection.action?.let { checkInViewModel.openDialog(it, selection.item) }
             }
         }
     }

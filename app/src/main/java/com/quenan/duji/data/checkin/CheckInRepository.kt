@@ -52,6 +52,12 @@ internal class CheckInRepository(private val dao: CheckInDao) {
         check(dao.rename(id, name.trim()) == 1)
     }
 
+    suspend fun reorder(items: List<CheckInItem>) {
+        dao.updateOrder(items.mapIndexedNotNull { index, item ->
+            if (item.sortOrder == index) null else CheckInPosition(item.id, index)
+        })
+    }
+
     suspend fun delete(id: Long) {
         check(dao.delete(id) == 1)
     }

@@ -25,8 +25,6 @@ import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.glass.GlassScrollableTabRow
-import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Delete
@@ -40,6 +38,8 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun CheckInPage(
     viewModel: CheckInViewModel,
+    selection: CheckInTabSelection?,
+    onLongPress: (CheckInTabSelection) -> Unit,
     workState: MainPageWorkState,
     bottomBarPadding: PaddingValues,
     onOpenSettings: () -> Unit,
@@ -115,20 +115,14 @@ internal fun CheckInPage(
         }
         item(key = "check_in_space", contentType = "spacer") { Spacer(Modifier.height(UiSpacing.cardGap)) }
         item(key = "check_in_tabs", contentType = "check_in_tabs") {
-            val tabBackdrop = rememberBlurBackdrop()
-            Box(Modifier.fillMaxWidth().padding(bottom = UiSpacing.cardGap)) {
-                Box(Modifier.matchParentSize().pageBackdrop(tabBackdrop))
-                GlassScrollableTabRow(
-                    tabs = remember(page.items) { page.items.map { it.name } },
-                    selectedIndex = page.selectedIndex,
-                    onSelect = { viewModel.select(page.items[it].id) },
-                    backdrop = tabBackdrop,
-                    contentPadding = PaddingValues(horizontal = UiSpacing.pageHorizontal),
-                    colors = GlassTabRowDefaults.primaryColors(
-                        selectedContainerColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.85f),
-                    ),
-                )
-            }
+            CheckInTabRow(
+                items = page.items,
+                selectedId = selected.id,
+                selection = selection,
+                onSelect = viewModel::select,
+                onLongPress = onLongPress,
+                onReorder = viewModel::reorder,
+            )
         }
         checkInCalendar(calendar, page.today, page.history.days, reveal)
         item(key = "check_in_button", contentType = "check_in_button") {
