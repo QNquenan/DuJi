@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +78,12 @@ internal fun CheckInTabRow(
 ) {
     val backdrop = rememberBlurBackdrop()
     val list = rememberLazyListState()
+    LaunchedEffect(selectedId) {
+        if (list.layoutInfo.visibleItemsInfo.none { it.key == selectedId }) {
+            val index = items.indexOfFirst { it.id == selectedId }
+            if (index >= 0) list.scrollToItem(index)
+        }
+    }
     val pins = remember(items) { items.asSequence().takeWhile { it.pinned }.map { it.id }.toSet() }
     var previousPins by remember { mutableStateOf(pins) }
     SideEffect(pins) {

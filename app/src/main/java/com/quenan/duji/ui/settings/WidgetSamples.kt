@@ -1,6 +1,5 @@
 package com.quenan.duji.ui
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,10 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.quenan.duji.R
+import com.quenan.duji.data.files.PersonAvatarStore
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import com.quenan.duji.widget.WidgetContent
+import com.quenan.duji.widget.WidgetDay
+import com.quenan.duji.widget.WidgetPreview
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
@@ -47,8 +49,8 @@ import top.yukonga.miuix.kmp.basic.VerticalDivider
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Ok
-import top.yukonga.miuix.kmp.icon.symbol.Play
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
 import top.yukonga.miuix.kmp.material.GlassShadow
@@ -62,6 +64,29 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun WidgetSample(preview: WidgetPreview) {
+    val content = when (preview) {
+        WidgetPreview.Calendar, WidgetPreview.MiniCalendar, WidgetPreview.DayList -> WidgetContent.Days(listOf(
+            WidgetDay(0, stringResource(R.string.widget_trip), 12, 6, 21),
+            WidgetDay(0, stringResource(R.string.widget_birthday), 18, 6, 27),
+            WidgetDay(0, stringResource(R.string.widget_festival), 28, 7, 7),
+        ))
+        WidgetPreview.CheckIn, WidgetPreview.CheckInDetail -> WidgetContent.CheckIn(
+            0, stringResource(R.string.widget_read), true, 16, 9, 128,
+        )
+        WidgetPreview.Profile -> WidgetContent.Profile(
+            0, stringResource(R.string.widget_name), stringResource(R.string.widget_friend), null,
+        )
+        WidgetPreview.Pomodoro -> WidgetContent.Pomodoro(LocalAppSettings.current.pomodoro)
+    }
+    WidgetSample(preview, content, null)
+}
+
+@Composable
+internal fun WidgetSample(
+    preview: WidgetPreview,
+    content: WidgetContent?,
+    avatarStore: PersonAvatarStore?,
+) {
     val corner = if (preview.rows == 1) UiSpacing.widgetSmallCorner else UiSpacing.widgetCorner
     val colors = MiuixTheme.colorScheme
     val surface = colors.surfaceContainer.copy(alpha = 1f)
@@ -89,14 +114,16 @@ internal fun WidgetSample(preview: WidgetPreview) {
         cornerRadius = corner,
         insideMargin = PaddingValues(),
     ) {
-        when (preview) {
-            WidgetPreview.Calendar -> CalendarSample()
-            WidgetPreview.MiniCalendar -> CalendarSample(mini = true)
-            WidgetPreview.DayList -> DayListSample()
-            WidgetPreview.CheckIn -> CheckInSample()
-            WidgetPreview.CheckInDetail -> CheckInDetailSample()
-            WidgetPreview.Pomodoro -> PomodoroSample()
-            WidgetPreview.Profile -> ProfileSample()
+        when (content) {
+            null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(stringResource(preview.title), color = colors.onSurfaceVariantSummary, maxLines = 1)
+            }
+            is WidgetContent.Days -> if (preview == WidgetPreview.DayList) DayListSample(content.items)
+                else CalendarSample(content.items.first(), mini = preview == WidgetPreview.MiniCalendar)
+            is WidgetContent.CheckIn -> if (preview == WidgetPreview.CheckIn) CheckInSample(content)
+                else CheckInDetailSample(content)
+            is WidgetContent.Pomodoro -> PomodoroSample(content)
+            is WidgetContent.Profile -> ProfileSample(content, avatarStore)
         }
     }
 }
@@ -122,18 +149,9 @@ private fun SampleText(
     )
 }
 
-private data class SampleDay(@StringRes val name: Int, val days: Int, val month: Int, val day: Int)
-
-private val sampleDays = listOf(
-    SampleDay(R.string.widget_trip, 12, 6, 21),
-    SampleDay(R.string.widget_birthday, 18, 6, 27),
-    SampleDay(R.string.widget_festival, 28, 7, 7),
-)
-
 @Composable
-private fun CalendarSample(mini: Boolean = false) {
-    val event = sampleDays.first()
-    val title = stringResource(event.name)
+private fun CalendarSample(event: WidgetDay, mini: Boolean) {
+    val title = event.name
     val accent = MiuixTheme.colorScheme.primary
     Column(
         modifier = Modifier.fillMaxSize().padding(if (mini) UiSpacing.compactGap else UiSpacing.cardContent),
@@ -149,10 +167,11 @@ private fun CalendarSample(mini: Boolean = false) {
                     tint = accent, modifier = Modifier.size(UiSpacing.cardMetricIcon),
                 )
                 Spacer(Modifier.width(UiSpacing.compactGap))
-                SampleText(stringResource(R.string.day_detail_remaining, title), 15, FontWeight.SemiBold, accent, minSize = 9)
+                val label = if (event.elapsed) R.string.day_detail_elapsed else R.string.day_detail_remaining
+                SampleText(stringResource(label, title), 15, FontWeight.SemiBold, accent, minSize = 9)
             }
         }
-        DayNumber(event.days, if (mini) 26 else 58)
+        DayNumber(event, if (mini) 26 else 58, mini = mini)
         if (!mini) {
             SampleText(
                 stringResource(R.string.solar_month_day, event.month, event.day), 13,
@@ -163,60 +182,62 @@ private fun CalendarSample(mini: Boolean = false) {
 }
 
 @Composable
-private fun DayNumber(days: Int, size: Int, color: Color = MiuixTheme.colorScheme.onSurface) {
+private fun DayNumber(event: WidgetDay, size: Int, color: Color = MiuixTheme.colorScheme.onSurface, mini: Boolean = false) {
+    val days = if (mini && event.elapsed) stringResource(R.string.widget_elapsed, event.days) else event.days.toString()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        SampleText(days.toString(), size, FontWeight.SemiBold, color, Modifier.alignByBaseline())
+        SampleText(days, size, FontWeight.SemiBold, color, Modifier.weight(1f, fill = false).alignByBaseline(), minSize = 12)
         SampleText(
-            stringResource(R.string.day_unit), if (size > 32) 14 else 10, color = color,
+            pluralStringResource(R.plurals.widget_day_unit, event.days.toInt()), if (size > 32) 14 else 10, color = color,
             modifier = Modifier.alignByBaseline().padding(start = UiSpacing.compactGap),
         )
     }
 }
 
 @Composable
-private fun DayListSample() {
+private fun DayListSample(days: List<WidgetDay>) {
     val colors = MiuixTheme.colorScheme
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = UiSpacing.section, vertical = UiSpacing.inlineGap),
     ) {
-        sampleDays.forEachIndexed { index, event ->
+        days.forEachIndexed { index, event ->
             if (index != 0) HorizontalDivider(color = colors.onSurface.copy(alpha = 0.09f))
             Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    SampleText(stringResource(event.name), 15, FontWeight.SemiBold)
+                    val name = if (event.elapsed) stringResource(R.string.day_detail_elapsed, event.name) else event.name
+                    SampleText(name, 15, FontWeight.SemiBold)
                     SampleText(
                         stringResource(R.string.solar_month_day, event.month, event.day), 11,
                         color = colors.onSurfaceSecondary,
                     )
                 }
-                DayNumber(event.days, 24, colors.primary)
+                DayNumber(event, 24, colors.primary)
             }
         }
     }
 }
 
 @Composable
-private fun CheckInSample() {
+private fun CheckInSample(item: WidgetContent.CheckIn) {
     Column(
         modifier = Modifier.fillMaxSize().padding(UiSpacing.cardContent),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        SampleText(stringResource(R.string.widget_read), 17, FontWeight.SemiBold)
-        CheckMark(size = 60.dp)
+        SampleText(item.name, 17, FontWeight.SemiBold, minSize = 11)
+        CheckMark(size = 60.dp, done = item.done)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painterResource(R.drawable.kubai_solid_flame), contentDescription = null,
                 tint = MiuixTheme.colorScheme.primary, modifier = Modifier.size(UiSpacing.cardCompactIcon),
             )
             Spacer(Modifier.width(UiSpacing.compactGap))
-            SampleText(stringResource(R.string.widget_streak, 16), 13)
+            SampleText(stringResource(R.string.widget_streak, item.streak), 13, minSize = 10)
         }
     }
 }
 
 @Composable
-private fun CheckInDetailSample() {
+private fun CheckInDetailSample(item: WidgetContent.CheckIn) {
     val colors = MiuixTheme.colorScheme
     Column(
         modifier = Modifier.fillMaxSize().padding(UiSpacing.cardContent),
@@ -224,16 +245,17 @@ private fun CheckInDetailSample() {
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = UiSpacing.inlineGap), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                SampleText(stringResource(R.string.widget_read), 20, FontWeight.SemiBold)
-                SampleText(stringResource(R.string.check_in_done), 13, color = colors.primary)
+                SampleText(item.name, 20, FontWeight.SemiBold, minSize = 12)
+                val status = if (item.done) R.string.check_in_done else R.string.check_in_today
+                SampleText(stringResource(status), 13, color = colors.primary)
             }
-            CheckMark(size = 48.dp)
+            CheckMark(size = 48.dp, done = item.done)
         }
         Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
             val metrics = listOf(
-                R.string.check_in_streak to 16,
-                R.string.check_in_this_month to 9,
-                R.string.check_in_total to 128,
+                R.string.check_in_streak to item.streak,
+                R.string.check_in_this_month to item.month,
+                R.string.check_in_total to item.total,
             )
             metrics.forEachIndexed { index, (label, count) ->
                 if (index > 0) VerticalDivider(Modifier.fillMaxHeight(0.65f))
@@ -248,20 +270,22 @@ private fun CheckInDetailSample() {
 }
 
 @Composable
-private fun CheckMark(size: Dp) {
+private fun CheckMark(size: Dp, done: Boolean) {
     val colors = MiuixTheme.colorScheme
-    Box(Modifier.size(size).squircleBackground(colors.primary, size / 2), contentAlignment = Alignment.Center) {
+    val fill = if (done) colors.primary else colors.primary.copy(alpha = 0.1f)
+    Box(Modifier.size(size).squircleBackground(fill, size / 2), contentAlignment = Alignment.Center) {
         Icon(
-            imageVector = remember { MiuixIcons.Symbol.Ok.toImageVector() },
-            contentDescription = stringResource(R.string.check_in_marked),
-            tint = colors.onPrimary,
+            imageVector = remember(done) { (if (done) MiuixIcons.Symbol.Ok else MiuixIcons.Symbol.Add).toImageVector() },
+            contentDescription = stringResource(if (done) R.string.check_in_marked else R.string.check_in_today),
+            tint = if (done) colors.onPrimary else colors.primary,
             modifier = Modifier.size(size * 0.62f),
         )
     }
 }
 
 @Composable
-private fun PomodoroSample() {
+private fun PomodoroSample(content: WidgetContent.Pomodoro) {
+    val settings = content.settings
     val colors = MiuixTheme.colorScheme
     val diameter = WidgetPreview.Pomodoro.height - UiSpacing.cardContent * 2
     Row(
@@ -279,47 +303,39 @@ private fun PomodoroSample() {
                 ),
             )
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                SampleText("25:00", 32, FontWeight.SemiBold)
+                SampleText(stringResource(R.string.widget_minutes, settings.focusMinutes), 32, FontWeight.SemiBold)
                 SampleText(stringResource(R.string.pomodoro_focus), 13, color = colors.onSurfaceSecondary)
             }
         }
         Spacer(Modifier.width(UiSpacing.section))
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            SampleText(stringResource(R.string.pomodoro_round, 1, 4), 14)
-            Spacer(Modifier.height(UiSpacing.itemGap))
-            Button(
-                onClick = {},
-                enabled = false,
-                modifier = Modifier.fillMaxWidth().height(44.dp),
-                cornerRadius = 22.dp,
-                insideMargin = PaddingValues(horizontal = UiSpacing.inlineGap),
-                colors = ButtonDefaults.buttonColorsPrimary(
-                    disabledColor = colors.primary,
-                    disabledContentColor = colors.onPrimary,
-                ),
-            ) {
-                Icon(
-                    imageVector = remember { MiuixIcons.Symbol.Play.toImageVector() },
-                    contentDescription = null,
-                    tint = colors.onPrimary,
-                    modifier = Modifier.size(UiSpacing.cardMetricIcon),
-                )
-                Spacer(Modifier.width(UiSpacing.inlineGap))
-                SampleText(stringResource(R.string.pomodoro_start_focus), 15, FontWeight.SemiBold, colors.onPrimary)
-            }
+            val rounds = settings.focusRounds
+            SampleText(pluralStringResource(R.plurals.pomodoro_rounds, rounds, rounds), 18, FontWeight.SemiBold)
+            Spacer(Modifier.height(UiSpacing.inlineGap))
+            val short = stringResource(R.string.pomodoro_short_break)
+            val long = stringResource(R.string.pomodoro_long_break)
+            SampleText(stringResource(R.string.widget_break, short, settings.shortBreakMinutes), 13, color = colors.onSurfaceSecondary)
+            Spacer(Modifier.height(UiSpacing.compactGap))
+            SampleText(stringResource(R.string.widget_break, long, settings.longBreakMinutes), 13, color = colors.onSurfaceSecondary)
         }
     }
 }
 
 @Composable
-private fun ProfileSample() {
-    val name = stringResource(R.string.widget_name)
+private fun ProfileSample(item: WidgetContent.Profile, avatarStore: PersonAvatarStore?) {
+    val name = item.name
+    val relationship = item.relationship
     val colors = MiuixTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxSize().padding(horizontal = UiSpacing.itemGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
+        if (avatarStore != null) key(item.id) {
+            PersonAvatar(
+                item.avatar, avatarStore, personMonogram(name), Modifier.size(44.dp),
+                22.dp, colors.primary, colors.onPrimary,
+            )
+        } else Box(
             Modifier.size(44.dp).squircleBackground(colors.primary, 22.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -327,9 +343,11 @@ private fun ProfileSample() {
         }
         Spacer(Modifier.width(UiSpacing.itemGap))
         Column {
-            SampleText(name, 16, FontWeight.SemiBold)
-            Spacer(Modifier.height(UiSpacing.compactGap))
-            SampleText(stringResource(R.string.widget_friend), 12, color = colors.onSurfaceSecondary)
+            SampleText(name, 16, FontWeight.SemiBold, minSize = 11)
+            if (relationship.isNotBlank()) {
+                Spacer(Modifier.height(UiSpacing.compactGap))
+                SampleText(relationship, 12, color = colors.onSurfaceSecondary)
+            }
         }
     }
 }

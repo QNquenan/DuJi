@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    style="@style/WidgetPanel"
+    android:background="@drawable/widget_wide"
+    android:showDividers="middle" android:divider="@drawable/widget_rule"
+    android:paddingHorizontal="18dp" android:paddingVertical="6dp">
+
+    <LinearLayout android:id="@+id/widget_row_0"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:layout_marginEnd="8dp">
+            <TextView android:id="@+id/widget_name_0" style="@style/WidgetText"
+                android:text="@string/widget_trip" android:gravity="start" android:autoSizeMaxTextSize="15sp" />
+            <TextView android:id="@+id/widget_date_0" style="@style/WidgetText.Caption"
+                android:text="@string/widget_preview_date" android:gravity="start" android:autoSizeMaxTextSize="11sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/widget_count_0" style="@style/WidgetText"
+            android:layout_width="wrap_content" android:layout_height="match_parent" android:maxWidth="110dp"
+            android:text="12" android:textColor="@color/widget_accent" android:autoSizeMaxTextSize="24sp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/widget_row_1"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:layout_marginEnd="8dp">
+            <TextView android:id="@+id/widget_name_1" style="@style/WidgetText"
+                android:text="@string/widget_birthday" android:gravity="start" android:autoSizeMaxTextSize="15sp" />
+            <TextView android:id="@+id/widget_date_1" style="@style/WidgetText.Caption"
+                android:text="@string/widget_preview_birthday" android:gravity="start" android:autoSizeMaxTextSize="11sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/widget_count_1" style="@style/WidgetText"
+            android:layout_width="wrap_content" android:layout_height="match_parent" android:maxWidth="110dp"
+            android:text="18" android:textColor="@color/widget_accent" android:autoSizeMaxTextSize="24sp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/widget_row_2"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:layout_marginEnd="8dp">
+            <TextView android:id="@+id/widget_name_2" style="@style/WidgetText"
+                android:text="@string/widget_festival" android:gravity="start" android:autoSizeMaxTextSize="15sp" />
+            <TextView android:id="@+id/widget_date_2" style="@style/WidgetText.Caption"
+                android:text="@string/widget_preview_festival" android:gravity="start" android:autoSizeMaxTextSize="11sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/widget_count_2" style="@style/WidgetText"
+            android:layout_width="wrap_content" android:layout_height="match_parent" android:maxWidth="110dp"
+            android:text="28" android:textColor="@color/widget_accent" android:autoSizeMaxTextSize="24sp" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    style="@style/WidgetPanel"
+    android:padding="4dp">
+
+    <TextView android:id="@+id/widget_name" style="@style/WidgetText"
+        android:text="@string/widget_trip" android:textColor="@color/widget_accent"
+        android:autoSizeMaxTextSize="11sp" android:autoSizeMinTextSize="8sp"/>
+
+    <TextView android:id="@+id/widget_count" style="@style/WidgetText.Number"
+        android:text="12" android:autoSizeMaxTextSize="26sp" android:autoSizeMinTextSize="9sp" />
+</LinearLayout>

@@ -3,6 +3,7 @@ package com.quenan.duji.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.quenan.duji.widget.WidgetPreview
 import top.yukonga.miuix.kmp.nav.core.NavBackStack
 import top.yukonga.miuix.kmp.nav.core.NavKey
 import top.yukonga.miuix.kmp.nav.core.navBackStackOf
@@ -24,6 +25,10 @@ internal sealed interface AppRoute : NavKey {
 
     data object Widgets : AppRoute {
         override val savedKey = "widgets"
+    }
+
+    data class WidgetSelection(val style: WidgetPreview) : AppRoute {
+        override val savedKey = "widget:${style.name}"
     }
 
     data object FocusStats : AppRoute {
@@ -52,6 +57,9 @@ private val AppBackStackSaver = listSaver<NavBackStack, String>(
                 key == "settings" -> AppRoute.Settings
                 key == "notifications" -> AppRoute.Notifications
                 key == "widgets" -> AppRoute.Widgets
+                key.startsWith("widget:") -> WidgetPreview.entries
+                    .firstOrNull { it != WidgetPreview.Pomodoro && it.name == key.substringAfter(':') }
+                    ?.let(AppRoute::WidgetSelection)
                 key == "focus-stats" -> AppRoute.FocusStats
                 key == "personalization:" -> AppRoute.Personalization(null)
                 key.startsWith("personalization:") -> PersonalizationItem.entries

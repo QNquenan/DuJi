@@ -38,6 +38,9 @@ internal interface CheckInDao {
     @Query("SELECT * FROM duji_check_in_items ORDER BY pinned DESC, sortOrder IS NULL, sortOrder, id")
     fun observeItems(): Flow<List<CheckInItem>>
 
+    @Query("SELECT * FROM duji_check_in_items WHERE id = :id")
+    suspend fun get(id: Long): CheckInItem?
+
     @Query("""
         SELECT COUNT(*) FROM duji_check_in_items AS item
         WHERE NOT EXISTS (

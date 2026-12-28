@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    style="@style/WidgetPanel"
+    android:paddingHorizontal="10dp">
+
+    <TextView android:id="@+id/widget_name" style="@style/WidgetText"
+        android:text="@string/widget_trip" android:textColor="@color/widget_accent"
+        android:drawableStart="@drawable/kubai_line_calendar_days"
+        android:drawableTint="@color/widget_accent" android:drawablePadding="3dp"
+        android:layout_width="wrap_content" android:autoSizeMaxTextSize="15sp"/>
+
+    <TextView android:id="@+id/widget_count" style="@style/WidgetText.Number"
+        android:text="12" />
+
+    <TextView android:id="@+id/widget_date" style="@style/WidgetText.Caption"
+        android:text="@string/widget_preview_date" />
+</LinearLayout>

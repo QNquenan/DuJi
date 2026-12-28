@@ -1,0 +1,159 @@
+package com.quenan.duji.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.ImageDecoder
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
+import android.view.View
+import android.widget.RemoteViews
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
+import com.quenan.duji.MainActivity
+import com.quenan.duji.R
+import com.quenan.duji.WidgetConfigureActivity
+import com.quenan.duji.data.AppContainer
+import com.quenan.duji.data.settings.HomePage
+import com.quenan.duji.ui.personMonogram
+import java.io.IOException
+import kotlin.math.roundToInt
+
+private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+private val rows = intArrayOf(R.id.widget_row_0, R.id.widget_row_1, R.id.widget_row_2)
+private val titles = intArrayOf(R.id.widget_name_0, R.id.widget_name_1, R.id.widget_name_2)
+private val dates = intArrayOf(R.id.widget_date_0, R.id.widget_date_1, R.id.widget_date_2)
+private val counts = intArrayOf(R.id.widget_count_0, R.id.widget_count_1, R.id.widget_count_2)
+
+internal suspend fun Context.widgetViews(
+    container: AppContainer,
+    style: WidgetPreview,
+    widgetId: Int,
+    content: WidgetContent?,
+): RemoteViews {
+    fun open(itemId: Long = 0): PendingIntent {
+        val action = when (style.page) {
+            HomePage.THOSE_DAYS -> MainActivity.OPEN_DAY
+            HomePage.PEOPLE -> MainActivity.OPEN_PERSON
+            HomePage.CHECK_IN -> MainActivity.OPEN_CHECK_IN
+            HomePage.POMODORO -> MainActivity.OPEN_POMODORO
+        }
+        val intent = Intent(this, MainActivity::class.java).setAction(action)
+            .setIdentifier(itemId.toString()).putExtra(ITEM_ID, itemId)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        return PendingIntent.getActivity(this, widgetId, intent, FLAGS)
+    }
+
+    val layout = when (style) {
+        WidgetPreview.Calendar -> R.layout.widget_calendar
+        WidgetPreview.MiniCalendar -> R.layout.widget_mini_calendar
+        WidgetPreview.DayList -> R.layout.widget_day_list
+        WidgetPreview.Profile -> R.layout.widget_profile
+        WidgetPreview.CheckIn -> R.layout.widget_check_in
+        WidgetPreview.CheckInDetail -> R.layout.widget_check_in_detail
+        WidgetPreview.Pomodoro -> R.layout.widget_pomodoro
+    }
+    if (content == null) {
+        val intent = Intent(this, WidgetConfigureActivity::class.java)
+            .setAction(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+        return RemoteViews(packageName, R.layout.widget_empty).apply {
+            setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(this@widgetViews, widgetId, intent, FLAGS))
+        }
+    }
+    return RemoteViews(packageName, layout).apply {
+        when (content) {
+            is WidgetContent.Days -> {
+                val list = style == WidgetPreview.DayList
+                val mini = style == WidgetPreview.MiniCalendar
+                setOnClickPendingIntent(R.id.widget_root, open(if (list) 0 else content.items.first().id))
+                if (list) rows.forEachIndexed { index, row ->
+                    setViewVisibility(row, if (index < content.items.size) View.VISIBLE else View.GONE)
+                }
+                content.items.forEachIndexed { index, day ->
+                    val label = if (day.elapsed) R.string.day_detail_elapsed else R.string.day_detail_remaining
+                    val name = if (mini || list && !day.elapsed) day.name else getString(label, day.name)
+                    setTextViewText(if (list) titles[index] else R.id.widget_name, name)
+                    setTextViewText(if (list) counts[index] else R.id.widget_count, dayCount(day, mini, list))
+                    if (!mini) {
+                        val date = getString(R.string.solar_month_day, day.month, day.day)
+                        setTextViewText(if (list) dates[index] else R.id.widget_date, date)
+                    }
+                    if (list) setOnClickPendingIntent(rows[index], open(day.id))
+                }
+            }
+            is WidgetContent.Profile -> {
+                setOnClickPendingIntent(R.id.widget_root, open(content.id))
+                setTextViewText(R.id.widget_name, content.name)
+                setTextViewText(R.id.widget_relationship, content.relationship)
+                setViewVisibility(R.id.widget_relationship, if (content.relationship.isBlank()) View.GONE else View.VISIBLE)
+                val photo = content.avatar?.let { widgetAvatar(container, it) }
+                setViewVisibility(R.id.widget_avatar, if (photo == null) View.GONE else View.VISIBLE)
+                setViewVisibility(R.id.widget_monogram, if (photo == null) View.VISIBLE else View.GONE)
+                if (photo != null) setImageViewBitmap(R.id.widget_avatar, photo)
+                else setTextViewText(R.id.widget_monogram, personMonogram(content.name))
+            }
+            is WidgetContent.CheckIn -> {
+                setOnClickPendingIntent(R.id.widget_root, open(content.id))
+                val action = Intent(this@widgetViews, WidgetReceiver::class.java).setAction(CHECK_IN)
+                    .setIdentifier(content.id.toString()).putExtra(ITEM_ID, content.id)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                setOnClickPendingIntent(R.id.widget_action, PendingIntent.getBroadcast(this@widgetViews, widgetId, action, FLAGS))
+                val state = getString(if (content.done) R.string.check_in_done else R.string.check_in_today)
+                setContentDescription(R.id.widget_action, state)
+                setImageViewResource(R.id.widget_action, if (content.done) R.drawable.widget_check else R.drawable.widget_check_pending)
+                setTextViewText(R.id.widget_name, content.name)
+                if (style == WidgetPreview.CheckIn) {
+                    setTextViewText(R.id.widget_streak, getString(R.string.widget_streak, content.streak))
+                } else {
+                    fun metric(id: Int, count: Int) {
+                        setTextViewText(id, resources.getQuantityString(R.plurals.check_in_days, count, count))
+                    }
+                    setTextViewText(R.id.widget_status, state)
+                    metric(R.id.widget_streak, content.streak)
+                    metric(R.id.widget_this_month, content.month)
+                    metric(R.id.widget_total, content.total)
+                }
+            }
+            is WidgetContent.Pomodoro -> {
+                val settings = content.settings
+                val rounds = settings.focusRounds
+                setOnClickPendingIntent(R.id.widget_root, open())
+                setTextViewText(R.id.widget_duration, getString(R.string.widget_minutes, settings.focusMinutes))
+                setTextViewText(R.id.widget_rounds, resources.getQuantityString(R.plurals.pomodoro_rounds, rounds, rounds))
+                fun pause(title: Int, minutes: Int) = getString(R.string.widget_break, getString(title), minutes)
+                setTextViewText(R.id.widget_short, pause(R.string.pomodoro_short_break, settings.shortBreakMinutes))
+                setTextViewText(R.id.widget_long, pause(R.string.pomodoro_long_break, settings.longBreakMinutes))
+            }
+        }
+    }
+}
+
+private fun Context.dayCount(day: WidgetDay, mini: Boolean, list: Boolean): CharSequence {
+    val number = if (mini && day.elapsed) getString(R.string.widget_elapsed, day.days) else day.days.toString()
+    val unit = resources.getQuantityString(R.plurals.widget_day_unit, day.days.toInt())
+    return SpannableString("$number $unit").apply {
+        setSpan(RelativeSizeSpan(if (list || mini) 0.48f else 0.3f), number.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+}
+
+private suspend fun Context.widgetAvatar(container: AppContainer, path: String): Bitmap? {
+    val file = container.files.resolve(path) ?: return null
+    val pixels = (resources.displayMetrics.density * 42).roundToInt().coerceIn(1, 192)
+    return try {
+        val image = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, _, _ ->
+            decoder.setTargetSize(pixels, pixels)
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        val rounded = RoundedBitmapDrawableFactory.create(resources, image)
+        rounded.isCircular = true
+        rounded.setBounds(0, 0, pixels, pixels)
+        createBitmap(pixels, pixels).also { rounded.draw(Canvas(it)) }
+    } catch (_: IOException) {
+        null
+    }
+}

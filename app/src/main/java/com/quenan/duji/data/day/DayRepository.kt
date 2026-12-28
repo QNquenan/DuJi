@@ -12,7 +12,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-internal class DayRepository(private val dao: DayDao) {
+internal class DayRepository(private val dao: DayDao, private val onChanged: suspend (Long) -> Unit) {
     private val writes = Mutex()
     private var refreshedFor: LocalDate? = null
 
@@ -52,6 +52,8 @@ internal class DayRepository(private val dao: DayDao) {
 
     suspend fun get(id: Long): DayEvent? = dao.get(id)
 
+    fun observeChoices() = dao.observeChoices()
+
     fun observe(id: Long): Flow<DayEvent?> = dao.observe(id)
 
     suspend fun updateAppearance(
@@ -70,7 +72,7 @@ internal class DayRepository(private val dao: DayDao) {
             appearance = appearance,
             updatedAt = System.currentTimeMillis(),
         )) == 1
-    }
+    }.also { if (it) onChanged(id) }
 
     suspend fun create(draft: DayDraft): Long = writes.withLock {
         withContext(Dispatchers.Default) {
@@ -93,13 +95,14 @@ internal class DayRepository(private val dao: DayDao) {
                 )
             dao.update(replacement) == 1
         }
-    }
+    }.also { if (it) onChanged(id) }
 
     suspend fun setPinned(id: Long, pinned: Boolean): Boolean = writes.withLock {
         dao.setPinned(id, pinned, System.currentTimeMillis()) == 1
     }
 
     suspend fun delete(id: Long): Boolean = writes.withLock { dao.delete(id) == 1 }
+        .also { if (it) onChanged(id) }
 
     suspend fun refreshOccurrences(today: LocalDate) = writes.withLock {
         if (refreshedFor == today) return@withLock

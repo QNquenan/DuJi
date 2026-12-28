@@ -58,7 +58,7 @@ internal data class AppSettings(
     val notifications: NotificationSettings = NotificationSettings(),
 )
 
-internal class SettingsRepository(context: Context) {
+internal class SettingsRepository(context: Context, private val onPomodoroChanged: suspend () -> Unit) {
     private val store: DataStore<Preferences> = context.applicationContext.settingsDataStore
 
     val settings: Flow<AppSettings> = store.data.catch { error ->
@@ -158,6 +158,7 @@ internal class SettingsRepository(context: Context) {
             it[FocusRoundsKey] = settings.focusRounds.coerceIn(PomodoroSettings.roundRange)
             it[KeepScreenOnKey] = settings.keepScreenOn
         }
+        onPomodoroChanged()
     }
 
     private companion object {

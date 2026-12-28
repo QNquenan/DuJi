@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.quenan.duji.PageRequest
 import com.quenan.duji.R
 import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.data.settings.PomodoroSettings
@@ -71,8 +72,8 @@ private enum class MainTab(val title: Int, val icon: VariableSymbol) {
 internal fun MainPage(
     onOpenSettings: () -> Unit,
     onOpenFocusStats: () -> Unit,
-    requestedPage: HomePage?,
-    onPageOpened: () -> Unit,
+    requestedPage: PageRequest?,
+    onPageOpened: (PageRequest) -> Unit,
     onPomodoroSettingsChange: (PomodoroSettings) -> Unit,
     viewModel: DayViewModel,
     onOpenDay: (Long) -> Unit,
@@ -81,7 +82,7 @@ internal fun MainPage(
     onOpenPerson: (Long) -> Unit,
 ) {
     val tabs = MainTab.entries
-    val initialPage = when (requestedPage ?: LocalAppSettings.current.defaultHomePage) {
+    val initialPage = when (requestedPage?.page ?: LocalAppSettings.current.defaultHomePage) {
         HomePage.THOSE_DAYS -> MainTab.ThoseDays.ordinal
         HomePage.PEOPLE -> MainTab.People.ordinal
         HomePage.CHECK_IN -> MainTab.CheckIn.ordinal
@@ -103,8 +104,9 @@ internal fun MainPage(
             daySearchExpanded = false
             peopleSearchExpanded = false
             checkInSelection = null
+            if (requestedPage.page == HomePage.CHECK_IN) requestedPage.itemId?.let(checkInViewModel::select)
             pagerState.scrollToPage(initialPage)
-            onPageOpened()
+            onPageOpened(requestedPage)
         }
     }
     var addSheetMounted by rememberSaveable { mutableStateOf(false) }

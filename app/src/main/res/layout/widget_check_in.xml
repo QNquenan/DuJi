@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    style="@style/WidgetPanel"
+    android:padding="10dp">
+
+    <TextView android:id="@+id/widget_name" style="@style/WidgetText"
+        android:text="@string/widget_read" android:autoSizeMaxTextSize="17sp" />
+
+    <ImageView android:layout_width="60dp" android:layout_height="0dp"
+        android:layout_weight="1" android:paddingVertical="4dp" android:id="@+id/widget_action"
+        android:src="@drawable/widget_check" android:scaleType="fitCenter"
+        android:contentDescription="@string/check_in_done" />
+
+    <TextView android:id="@+id/widget_streak" style="@style/WidgetText.Caption"
+        android:text="@string/widget_preview_streak" android:textColor="@color/widget_ink" />
+</LinearLayout>

@@ -19,8 +19,10 @@ internal data class CheckInHistory(
 
 internal fun checkInYearStart(today: LocalDate): LocalDate = today.minusYears(1).plusDays(1)
 
-internal class CheckInRepository(private val dao: CheckInDao) {
+internal class CheckInRepository(private val dao: CheckInDao, private val onChanged: suspend (Long) -> Unit) {
     fun observeItems() = dao.observeItems()
+
+    suspend fun get(id: Long) = dao.get(id)
 
     suspend fun pendingCount(today: LocalDate) = dao.pendingCount(today.toEpochDay())
 
@@ -52,6 +54,7 @@ internal class CheckInRepository(private val dao: CheckInDao) {
     suspend fun rename(id: Long, name: String) {
         require(name.isNotBlank())
         check(dao.rename(id, name.trim()) == 1)
+        onChanged(id)
     }
 
     suspend fun setPinned(id: Long, pinned: Boolean): Boolean = dao.setPinned(id, pinned) == 1
@@ -64,8 +67,10 @@ internal class CheckInRepository(private val dao: CheckInDao) {
 
     suspend fun delete(id: Long) {
         check(dao.delete(id) == 1)
+        onChanged(id)
     }
 
     suspend fun checkIn(id: Long): Boolean =
-        dao.record(CheckInRecord(id, LocalDate.now().toEpochDay())) != -1L
+        (dao.record(CheckInRecord(id, LocalDate.now().toEpochDay())) != -1L)
+            .also { if (it) onChanged(id) }
 }

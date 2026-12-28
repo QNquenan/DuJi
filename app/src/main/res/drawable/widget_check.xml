@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp" android:height="56dp"
+    android:viewportWidth="56" android:viewportHeight="56">
+    <path android:pathData="M28,1a27,27 0,1 1,0 54a27,27 0,1 1,0 -54"
+        android:fillColor="@color/widget_accent" />
+    <path android:pathData="M16,29 L24,37 L40,20" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:strokeWidth="4" android:strokeColor="@color/widget_on_accent" />
+</vector>

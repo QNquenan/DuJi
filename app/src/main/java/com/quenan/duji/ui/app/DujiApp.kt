@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -16,10 +17,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.quenan.duji.DujiApplication
+import com.quenan.duji.PageRequest
 import com.quenan.duji.R
 import com.quenan.duji.data.AppContainer
 import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.ui.theme.UiSpacing
+import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
@@ -27,7 +30,7 @@ import top.yukonga.miuix.kmp.nav.core.NavKey
 import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
 
 @Composable
-internal fun DujiApp(container: AppContainer, requestedPage: HomePage?, onPageOpened: () -> Unit) {
+internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPageOpened: () -> Unit) {
     val settingsFactory = remember(container) {
         viewModelFactory { initializer { SettingsViewModel(container.settings) } }
     }
@@ -43,6 +46,11 @@ internal fun DujiApp(container: AppContainer, requestedPage: HomePage?, onPageOp
         val context = LocalContext.current
         val settings = LocalAppSettings.current
         val notifications = settings.notifications
+        val scope = rememberCoroutineScope()
+        LifecycleResumeEffect(container) {
+            scope.launch { container.widgets.refreshDaily() }
+            onPauseOrDispose { }
+        }
         LaunchedEffect(notifications.enabled, notifications.checkIn, notifications.checkInMinutes) {
             container.reminders.refresh()
         }
@@ -90,8 +98,17 @@ internal fun DujiApp(container: AppContainer, requestedPage: HomePage?, onPageOp
                     MainPage(
                         onOpenSettings = { push(route, AppRoute.Settings) },
                         onOpenFocusStats = { push(route, AppRoute.FocusStats) },
-                        requestedPage = requestedPage,
-                        onPageOpened = onPageOpened,
+                        requestedPage = requestedPage?.takeIf { backStack.lastOrNull() == route },
+                        onPageOpened = { request ->
+                            onPageOpened()
+                            request.itemId?.let { id ->
+                                when (request.page) {
+                                    HomePage.THOSE_DAYS -> push(route, AppRoute.DayDetail(id))
+                                    HomePage.PEOPLE -> push(route, AppRoute.PersonDetail(id))
+                                    else -> Unit
+                                }
+                            }
+                        },
                         onPomodoroSettingsChange = settingsViewModel::setPomodoroSettings,
                         viewModel = dayViewModel,
                         onOpenDay = { id -> push(route, AppRoute.DayDetail(id)) },
@@ -118,7 +135,15 @@ internal fun DujiApp(container: AppContainer, requestedPage: HomePage?, onPageOp
             }
             entry<AppRoute.Widgets>(contentKey = { it.savedKey }) { route ->
                 NavigationPage {
-                    WidgetsPage(onBack = { pop(route) })
+                    WidgetsPage(
+                        onBack = { pop(route) },
+                        onChoose = { push(route, AppRoute.WidgetSelection(it)) },
+                    )
+                }
+            }
+            entry<AppRoute.WidgetSelection>(contentKey = { it.savedKey }) { route ->
+                NavigationPage {
+                    WidgetSelectionPage(container, route.style, onClose = { pop(route) })
                 }
             }
             entry<AppRoute.FocusStats>(contentKey = { it.savedKey }) { route ->

@@ -11,15 +11,17 @@ import com.quenan.duji.data.settings.SettingsRepository
 import com.quenan.duji.data.people.PersonRepository
 import com.quenan.duji.data.pomodoro.PomodoroStatsRepository
 import com.quenan.duji.notification.CheckInReminders
+import com.quenan.duji.widget.DujiWidgets
 
 internal class AppContainer(context: Context) {
     private val appContext = context.applicationContext
     private val database by lazy { DujiDatabase.create(appContext) }
-    val days by lazy { DayRepository(database.dayDao()) }
-    val people by lazy { PersonRepository(database, days, personAvatars) }
-    val checkIns by lazy { CheckInRepository(database.checkInDao()) }
+    val widgets: DujiWidgets by lazy { DujiWidgets(appContext, this) }
+    val days by lazy { DayRepository(database.dayDao(), widgets::dayChanged) }
+    val people by lazy { PersonRepository(database, days, personAvatars, widgets::personChanged) }
+    val checkIns by lazy { CheckInRepository(database.checkInDao(), widgets::checkInChanged) }
     val dayTime by lazy { DayTimeSource(appContext) }
-    val settings by lazy { SettingsRepository(appContext) }
+    val settings by lazy { SettingsRepository(appContext, widgets::pomodoroChanged) }
     val reminders by lazy { CheckInReminders(appContext, this) }
     val pomodoroStats by lazy { PomodoroStatsRepository(appContext) }
     val files by lazy { PrivateFileStore(appContext) }

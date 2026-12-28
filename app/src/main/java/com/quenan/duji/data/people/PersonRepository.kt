@@ -15,12 +15,15 @@ internal class PersonRepository(
     private val database: DujiDatabase,
     private val days: DayRepository,
     private val avatars: PersonAvatarStore,
+    private val onChanged: suspend (id: Long, birthdayId: Long?) -> Unit,
 ) {
     private val dao = database.personDao()
 
     fun observeAll(): Flow<List<Person>> = dao.observeAll()
 
     fun observe(id: Long): Flow<Person?> = dao.observe(id)
+
+    suspend fun get(id: Long) = dao.get(id)
 
     suspend fun create(draft: PersonDraft): Long = withContext(Dispatchers.Default) {
         database.withTransaction {
@@ -29,8 +32,8 @@ internal class PersonRepository(
     }
 
     suspend fun update(id: Long, draft: PersonDraft): Boolean = withContext(Dispatchers.Default) {
-        database.withTransaction {
-            val previous = dao.get(id) ?: return@withTransaction false
+        val updated = database.withTransaction {
+            val previous = dao.get(id) ?: return@withTransaction null
             val replacement = person(draft).copy(
                 id = id, createdAt = previous.createdAt,
                 linkedBirthdayId = saveBirthday(previous.linkedBirthdayId, draft),
@@ -40,8 +43,10 @@ internal class PersonRepository(
             if (previous.avatarPath != replacement.avatarPath) {
                 previous.avatarPath?.let { runCatching { avatars.delete(it) } }
             }
-            true
-        }
+            replacement
+        } ?: return@withContext false
+        onChanged(id, updated.linkedBirthdayId)
+        true
     }
 
     suspend fun setPinned(id: Long, pinned: Boolean): Boolean = dao.setPinned(id, pinned) == 1
@@ -49,6 +54,7 @@ internal class PersonRepository(
     suspend fun delete(id: Long): Boolean {
         val person = dao.get(id) ?: return false
         if (dao.delete(id) != 1) return false
+        onChanged(id, null)
         person.avatarPath?.let { runCatching { avatars.delete(it) } }
         return true
     }
