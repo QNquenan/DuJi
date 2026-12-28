@@ -201,7 +201,7 @@ private fun FocusStatsHero(totalMinutes: Int, totalRounds: Int, modifier: Modifi
                     painter = painterResource(R.drawable.kubai_solid_timer),
                     contentDescription = null,
                     tint = colors.primary,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(UiSpacing.cardFeatureIcon),
                 )
             }
         }
@@ -224,7 +224,7 @@ private fun FocusStatsMetric(
             painter = painterResource(icon),
             contentDescription = null,
             tint = colors.primary,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(UiSpacing.cardMetricIcon),
         )
         Text(
             text = label,
@@ -282,7 +282,7 @@ private fun FocusStatsChart(days: List<FocusStatsDay>, periodLabel: String, modi
                     painter = painterResource(R.drawable.kubai_solid_chart_bar),
                     contentDescription = null,
                     tint = colors.onSurfaceVariantSummary,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(UiSpacing.cardFeatureIcon),
                 )
                 Text(
                     text = stringResource(R.string.pomodoro_focus_stats_empty),

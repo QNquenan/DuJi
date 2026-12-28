@@ -3,9 +3,9 @@ package com.quenan.duji.ui
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
@@ -15,12 +15,15 @@ import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun DayMoreButton(anchor: GlassPopupAnchor, onClick: () -> Unit) {
     TopBarIconButton(
-        icon = R.drawable.kubai_line_more_horizontal,
+        icon = MiuixIcons.Symbol.More,
         contentDescription = stringResource(R.string.more),
         onClick = onClick,
         iconModifier = Modifier.glassPopupAnchorContent(anchor),
@@ -49,7 +52,7 @@ internal fun BoxScope.DayDetailMenu(
         anchor = anchor,
         anchorContent = {
             Icon(
-                painter = painterResource(R.drawable.kubai_line_more_horizontal),
+                imageVector = remember { MiuixIcons.Symbol.More.toImageVector() },
                 contentDescription = stringResource(R.string.more),
                 tint = controlColor ?: MiuixTheme.colorScheme.onSurface,
                 modifier = Modifier.size(28.dp),

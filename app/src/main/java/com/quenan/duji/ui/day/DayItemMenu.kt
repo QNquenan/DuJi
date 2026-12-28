@@ -47,6 +47,9 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
 import top.yukonga.miuix.kmp.glass.glassSurface
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.material.GlassShape
 
 internal data class DayItemMenuTarget(
@@ -174,11 +177,11 @@ internal fun DayItemMenuHost(
                     pendingAction = { onSetPinned(selected.event.id, pinned) }
                     dismiss()
                 }
-                ItemShortcutButton(R.drawable.kubai_line_pencil, stringResource(R.string.edit_day), show) {
+                ItemShortcutButton(MiuixIcons.Symbol.Edit, stringResource(R.string.edit_day), show) {
                     pendingAction = { onAction(selected.event.id, DayItemAction.EDIT) }
                     dismiss()
                 }
-                ItemShortcutButton(R.drawable.kubai_line_trash, stringResource(R.string.delete_day), show, destructive = true) {
+                ItemShortcutButton(MiuixIcons.Symbol.Delete, stringResource(R.string.delete_day), show, destructive = true) {
                     pendingAction = { onAction(selected.event.id, DayItemAction.DELETE) }
                     dismiss()
                 }

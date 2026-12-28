@@ -8,6 +8,9 @@ internal object UiSpacing {
     val section = 24.dp
     val cardGap = 12.dp
     val cardContent = 16.dp
+    val cardCompactIcon = 16.dp
+    val cardMetricIcon = 18.dp
+    val cardFeatureIcon = 24.dp
     val itemGap = 12.dp
     val inlineGap = 8.dp
     val compactGap = 4.dp

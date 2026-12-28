@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
@@ -26,6 +25,11 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -53,7 +57,7 @@ internal fun CheckInPage(
         title = stringResource(R.string.check_in),
         bottomBarPadding = bottomBarPadding,
         navigationIcon = {
-            TopBarIconButton(R.drawable.kubai_line_settings, stringResource(R.string.settings), onOpenSettings)
+            TopBarIconButton(MiuixIcons.Symbol.Settings, stringResource(R.string.settings), onOpenSettings)
         },
         actions = { if (selected != null) DayMoreButton(anchor) { expanded = true } },
         topLayer = { backdrop ->
@@ -68,7 +72,7 @@ internal fun CheckInPage(
                 backdrop = backdrop,
                 anchorContent = {
                     Icon(
-                        painter = painterResource(R.drawable.kubai_line_more_horizontal),
+                        imageVector = remember { MiuixIcons.Symbol.More.toImageVector() },
                         contentDescription = stringResource(R.string.more),
                         tint = MiuixTheme.colorScheme.onSurface,
                         modifier = Modifier.size(28.dp),
@@ -113,7 +117,7 @@ internal fun CheckInPage(
             emptyState(
                 title = R.string.check_in_empty,
                 description = R.string.check_in_empty_description,
-                icon = R.drawable.kubai_solid_clipboard_check,
+                icon = MiuixIcons.Symbol.Ok,
             )
             return@PageScaffold
         }

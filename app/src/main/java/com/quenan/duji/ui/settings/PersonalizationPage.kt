@@ -44,6 +44,8 @@ import top.yukonga.miuix.kmp.basic.ColorPalette
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme
@@ -136,7 +138,7 @@ internal fun PersonalizationPage(
                 )
             },
             DayCardItem(PersonalizationItem.THEME_COLOR.name) {
-                SettingsLink(
+                ArrowPreference(
                     title = stringResource(R.string.change_theme_color),
                     onClick = { colorPickerMounted = true; showColorPicker = true },
                 )
@@ -144,7 +146,7 @@ internal fun PersonalizationPage(
         ))
         groupedCardItems(listOf(
             DayCardItem(PersonalizationItem.HOME_PAGE.name) {
-                DayDropdownPreference(
+                GlassDropdownPreference(
                     title = stringResource(R.string.default_home_page),
                     items = homePages,
                     selectedIndex = settings.defaultHomePage.ordinal,

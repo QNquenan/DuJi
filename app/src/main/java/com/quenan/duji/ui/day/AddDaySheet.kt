@@ -46,6 +46,8 @@ import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -314,7 +316,7 @@ internal fun AddDaySheet(
             startAction = { DayCloseButton(onDismiss, enabled = !isSaving) },
             endAction = {
                 DaySheetActionButton(
-                    icon = R.drawable.kubai_line_check,
+                    symbol = MiuixIcons.Symbol.Ok,
                     contentDescription = stringResource(if (isSaving) R.string.saving_day else R.string.confirm),
                     enabled = !isSaving && saveState != DaySaveState.SAVED,
                     onClick = {

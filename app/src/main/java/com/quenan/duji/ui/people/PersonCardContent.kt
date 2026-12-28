@@ -148,7 +148,7 @@ private fun PersonCardBirthday(days: Long) {
             painter = painterResource(R.drawable.kubai_solid_cake),
             contentDescription = stringResource(R.string.person_birthday),
             tint = tint,
-            modifier = Modifier.size(28.dp),
+            modifier = Modifier.size(UiSpacing.cardFeatureIcon),
         )
         Text(
             text = when (days) {

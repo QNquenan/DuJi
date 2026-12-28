@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -21,14 +20,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
-import com.quenan.duji.R
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.DropdownArrowEndAction
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
@@ -41,11 +38,11 @@ import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.PopupLayout
 @Composable
 internal fun DayDropdownPreference(
     items: List<String>,
+    iconResIds: List<Int>,
     selectedIndex: Int,
     onSelectedIndexChange: (Int) -> Unit,
     title: String,
     backdrop: Backdrop?,
-    iconResIds: List<Int> = emptyList(),
     enabled: Boolean = true,
     renderInRootScaffold: Boolean = true,
     onExpandedChange: (Boolean) -> Unit = {},
@@ -79,12 +76,7 @@ internal fun DayDropdownPreference(
                     modifier = Modifier.padding(end = 8.dp).weight(1f, fill = false),
                     fontSize = MiuixTheme.textStyles.body2.fontSize, color = actionColor,
                 )
-                Icon(
-                    painter = painterResource(R.drawable.kubai_line_chevrons_up_down),
-                    contentDescription = null,
-                    tint = actionColor,
-                    modifier = Modifier.size(18.dp),
-                )
+                DropdownArrowEndAction(actionColor)
             }
         },
     )
@@ -105,7 +97,7 @@ internal fun DayDropdownPreference(
                 items.forEachIndexed { index, item ->
                     GlassPopupItem(
                         text = item,
-                        icon = iconResIds.getOrNull(index)?.let { ImageVector.vectorResource(it) },
+                        icon = ImageVector.vectorResource(iconResIds[index]),
                         selected = selectedIndex == index,
                         onClick = {
                             haptics.performHapticFeedback(HapticFeedbackType.Confirm)

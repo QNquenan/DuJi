@@ -75,7 +75,7 @@ private fun RowScope.CheckInMetric(@DrawableRes icon: Int, @StringRes label: Int
                 painter = painterResource(icon),
                 contentDescription = null,
                 tint = colors.primary,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(UiSpacing.cardCompactIcon),
             )
             Text(
                 text = stringResource(label),

@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
@@ -63,8 +62,16 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.squircle.squircleBackground
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
@@ -204,7 +211,7 @@ internal fun AddPersonSheet(
             },
             endAction = {
                 DaySheetActionButton(
-                    icon = R.drawable.kubai_line_check,
+                    symbol = MiuixIcons.Symbol.Ok,
                     contentDescription = stringResource(if (saveState == PersonSaveState.SAVING) R.string.saving_person else R.string.confirm),
                     enabled = show && !avatarLoading && saveState != PersonSaveState.SAVING && saveState != PersonSaveState.SAVED,
                     onClick = {
@@ -270,7 +277,7 @@ internal fun AddPersonSheet(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.kubai_line_image_plus),
+                                        imageVector = MiuixIcons.Symbol.Add.toImageVector(),
                                         contentDescription = avatarLabel,
                                         tint = MiuixTheme.colorScheme.primary,
                                         modifier = Modifier.size(24.dp),
@@ -289,7 +296,7 @@ internal fun AddPersonSheet(
                                     modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(32.dp),
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.kubai_line_trash),
+                                        imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
                                         contentDescription = stringResource(R.string.person_remove_avatar),
                                         tint = MiuixTheme.colorScheme.onPrimary,
                                         modifier = Modifier.size(19.dp),
@@ -537,7 +544,11 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
                         modifier = Modifier.size(24.dp),
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.kubai_line_minus),
+                            painter = rememberSymbolPainter(
+                                MiuixIcons.Symbol.Close1,
+                                weight = SymbolWeights.Max,
+                                defaultSize = 24.dp,
+                            ),
                             contentDescription = stringResource(R.string.person_remove_item),
                             tint = StatusColors.danger(),
                             modifier = Modifier.size(24.dp),
@@ -560,7 +571,11 @@ private fun LazyListScope.personListField(field: PersonField, draft: PersonListD
 private fun PersonAddIcon() {
     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
         Icon(
-            painter = painterResource(R.drawable.kubai_line_plus),
+            painter = rememberSymbolPainter(
+                MiuixIcons.Symbol.Add,
+                weight = SymbolWeights.Max,
+                defaultSize = 24.dp,
+            ),
             contentDescription = null,
             tint = MiuixTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp),

@@ -9,6 +9,15 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.SystemClock
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -16,6 +25,13 @@ import com.quenan.duji.MainActivity
 import com.quenan.duji.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.HomeButton
+import top.yukonga.miuix.kmp.icon.symbol.Pause
+import top.yukonga.miuix.kmp.icon.symbol.Play
+import top.yukonga.miuix.kmp.icon.symbol.Timer
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
+import top.yukonga.miuix.kmp.symbol.VariableSymbolPainter
 
 private const val CHANNEL_ID = "pomodoro_timer"
 private const val RUNNING_ID = 1
@@ -29,6 +45,10 @@ private val notificationDispatcher = Dispatchers.IO.limitedParallelism(1)
 
 internal class PomodoroNotification(private val context: Context) {
     private val manager = NotificationManagerCompat.from(context)
+    private val icon by lazy { notificationIcon(context, MiuixIcons.Symbol.Timer) }
+    private val pause by lazy { notificationIcon(context, MiuixIcons.Symbol.Pause) }
+    private val resume by lazy { notificationIcon(context, MiuixIcons.Symbol.Play) }
+    private val stop by lazy { notificationIcon(context, MiuixIcons.Symbol.HomeButton) }
 
     fun hasPermission() =
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
@@ -86,7 +106,7 @@ internal class PomodoroNotification(private val context: Context) {
         ).apply { setShowBadge(false) }
         manager.createNotificationChannel(channel)
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.kubai_line_timer)
+            .setSmallIcon(icon)
             .setContentIntent(openTimerIntent())
             .setContentTitle(title(timer))
             .setContentText(text)
@@ -139,16 +159,14 @@ internal class PomodoroNotification(private val context: Context) {
             identifier = revision
         }
         val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
-        val icon = when (command) {
-            PomodoroCommand.PAUSE -> R.drawable.kubai_solid_pause
-            PomodoroCommand.RESUME -> R.drawable.kubai_solid_play
-            PomodoroCommand.STOP -> R.drawable.kubai_solid_stop
+        val symbol = when (command) {
+            PomodoroCommand.PAUSE -> pause
+            PomodoroCommand.RESUME -> resume
+            PomodoroCommand.STOP -> stop
         }
-        return NotificationCompat.Action.Builder(
-            IconCompat.createWithResource(context, icon),
-            context.getString(command.label),
-            pending,
-        ).setShowsUserInterface(false).build()
+        return NotificationCompat.Action.Builder(symbol, context.getString(command.label), pending)
+            .setShowsUserInterface(false)
+            .build()
     }
 
     private fun openTimerIntent(): PendingIntent {
@@ -158,4 +176,16 @@ internal class PomodoroNotification(private val context: Context) {
         }
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
     }
+}
+
+private fun notificationIcon(context: Context, symbol: VariableSymbol): IconCompat {
+    val density = Density(context)
+    val pixels = (24 * density.density).toInt()
+    val bitmap = ImageBitmap(pixels, pixels)
+    val size = Size(pixels.toFloat(), pixels.toFloat())
+    val painter = VariableSymbolPainter(symbol, size.width)
+    CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), size) {
+        with(painter) { draw(size, colorFilter = ColorFilter.tint(Color.White)) }
+    }
+    return IconCompat.createWithBitmap(bitmap.asAndroidBitmap())
 }

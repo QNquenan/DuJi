@@ -47,6 +47,8 @@ import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -69,7 +71,7 @@ internal fun PersonDetailPage(
         actions = {
             if (person != null) {
                 TopBarIconButton(
-                    icon = R.drawable.kubai_line_user_round_pen,
+                    icon = MiuixIcons.Symbol.Edit,
                     contentDescription = stringResource(R.string.edit_person),
                     onClick = { viewModel.openAction(PersonItemAction.EDIT, person) },
                 )
@@ -263,7 +265,7 @@ private fun PersonDetailIcon(@DrawableRes icon: Int, tint: Color) {
     Icon(
         painter = painterResource(icon),
         contentDescription = null,
-        modifier = Modifier.padding(end = UiSpacing.compactGap).size(28.dp),
+        modifier = Modifier.padding(end = UiSpacing.compactGap).size(UiSpacing.cardFeatureIcon),
         tint = tint,
     )
 }

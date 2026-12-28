@@ -7,20 +7,19 @@ Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/co
 
 ## 图标
 
-除主页底栏外，应用提供的界面图标和番茄钟通知图标统一使用 [Kubai Icons](https://icons.kubai.design/zh/)。保留 Miuix 控件、交互及其内部未开放替换的指示器。启动图标、用户头像和日子自选表情沿用原资源。
+**Miuix 控件使用原版图标。** 仅下拉菜单里的选项图标和卡片里的业务内容图标使用 [Kubai Icons](https://icons.kubai.design/zh/)。以图标的用途区分，卡片内的控件也沿用 Miuix。
 
-| 场景 | 样式 | 示例 |
-| --- | --- | --- |
-| 导航、工具、表单、菜单、列表字段和图表标题 | 空心线性 `kubai_line_*` | 返回、搜索、排序、编辑、删除、确认、电话、地址、专注统计入口 |
-| 已生效的状态标记 | 实心 `kubai_solid_*` | 打卡标签的已置顶图钉、已开启的保持亮屏 |
-| 计时器主控制键及对应通知操作 | 实心单色 | 播放、暂停、停止，保持小尺寸下轮廓清晰 |
-| 统计指标、生日标记和空状态主图 | 实心双色 | 专注时长用计时器，连续天数用火焰，最长纪录用奖杯，生日用蛋糕 |
+| 位置与用途 | 图标与尺寸 |
+| --- | --- |
+| 返回、搜索、设置、更多、排序和视图切换按钮 | 原版 Miuix。顶栏使用 `BackNavigationIcon` 和 `TopBarIconButton`，保留 `GlassIconButton` 与 `28.dp` 图标。弹出菜单的锚点与展开时使用同一图标。 |
+| 进入箭头、下拉箭头、选中勾、添加、移除、确认、关闭 | 原版 Miuix。使用 `ArrowPreference`、`DropdownArrowEndAction`、`DayCloseButton`、`DaySheetActionButton` 等现有组件。 |
+| 下拉菜单内容 | 默认用空心线性 `kubai_line_*`。已开启的独立开关可用实心 `kubai_solid_*`，如保持亮屏。互斥选项统一用线性图标，选中状态由原版勾选标记表达。 |
+| 卡片字段和图表标题 | 空心线性。电话、地址、网站、备注等字段用 `UiSpacing.cardFeatureIcon`。 |
+| 卡片统计、生日标记与卡片内空状态 | 实心双色。连续天数用火焰，最长纪录用奖杯，生日用蛋糕。紧凑指标用 `cardCompactIcon`（16 dp），常规指标用 `cardMetricIcon`（18 dp），主图和生日标记用 `cardFeatureIcon`（24 dp）。 |
 
-- **按含义选图**。置顶、取消置顶用线性图钉和划线图钉，已置顶标记用实心图钉。保持亮屏关闭时用线性太阳，开启后用实心太阳。列表视图、日历视图等互斥选项由菜单的勾选标记表示选中，同组图标保持线性。删除等危险操作保持线性，用语义色表达风险。
-- **顶栏与弹层**。返回使用 `BackNavigationIcon`，其他顶栏按钮使用 `TopBarIconButton`，均保留 `GlassIconButton` 和 `28.dp` 图标。弹出菜单的锚点和展开时的图标使用同一资源。前进、返回箭头在矢量资源上设置 `autoMirrored`，不再叠加手动翻转。
-- **设置与表单**。设置跳转行使用 `SettingsLink`，带自定义下拉箭头的选项行使用 `DayDropdownPreference`。两者基于 Miuix `BasicComponent`，下拉菜单沿用 `GlassDropdownPopup`。
-- **资源与着色**。按需从 `kubai-icons-static@0.36.0` 的 `svg-line`、`svg-duotone-mono` 转为 `res/drawable` 下的 VectorDrawable。实心单色控制键和置顶标记填充线性图标的闭合轮廓，双色图标保留两层透明度。许可随包放在 `app/src/main/assets/licenses/Kubai-Icons.txt`。组件传递 `@DrawableRes Int`，Miuix `Icon` 使用 `painterResource`，需要 `ImageVector` 的插槽使用 `ImageVector.vectorResource`。颜色跟随 Miuix 主题或 `StatusColors`，系统通知小图标使用单色透明底的线性计时器。
-- **主页底栏**。四个标签「那些日子」「人物档案」「打卡」「番茄钟」依次保留 `MiuixIcons.Symbol.Years`、`ContactsBook`、`Ok`、`Timer`，右侧新增按钮保留 `MiuixIcons.Symbol.Add`。仅底栏继续传递 `VariableSymbol` 并调用 `toImageVector()`。
+- **菜单尺寸**。Miuix `GlassPopupItem` 的图标槽最小为 24 dp。菜单矢量图以视口中心为轴缩放至 5/6，图形按约 20 dp 展示。保留原有点击区域和菜单行高，共用资源不要重复缩放。
+- **其他位置**。长按快捷按钮、外观工具栏、页面空状态、计时控制、系统通知、主页底栏及新增按钮沿用 Miuix。底栏四个标签依次使用 `MiuixIcons.Symbol.Years`、`ContactsBook`、`Ok`、`Timer`。启动图标、头像和日子自选表情沿用原资源。
+- **资源与着色**。Miuix 图标传递 `VariableSymbol`，需要 `ImageVector` 时调用 `toImageVector()`。Kubai 按需从 `kubai-icons-static@0.36.0` 的 `svg-line`、`svg-duotone-mono` 转为 VectorDrawable，使用 `@DrawableRes Int`、`painterResource` 或 `ImageVector.vectorResource`。颜色跟随 Miuix 主题或 `StatusColors`。许可保留在 `app/src/main/assets/licenses/Kubai-Icons.txt`。
 
 ## 组件与布局
 

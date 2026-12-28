@@ -51,6 +51,8 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.squircle.addSquircleRect
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
@@ -89,7 +91,7 @@ internal fun LazyListScope.dayList(
             emptyState(
                 title = if (searchResult) R.string.days_search_empty else R.string.those_days_empty,
                 description = if (searchResult) R.string.days_search_empty_description else R.string.those_days_empty_description,
-                icon = R.drawable.kubai_solid_calendar_days,
+                icon = MiuixIcons.Symbol.Years,
             )
         }
     } else if (days.itemCount > 0) {

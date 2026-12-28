@@ -60,6 +60,8 @@ import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRowDefaults
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -122,7 +124,7 @@ internal fun PomodoroPage(
         bottomBarPadding = bottomBarPadding,
         verticalArrangement = Arrangement.Center,
         navigationIcon = {
-            TopBarIconButton(R.drawable.kubai_line_settings, stringResource(R.string.settings), onOpenSettings)
+            TopBarIconButton(MiuixIcons.Symbol.Settings, stringResource(R.string.settings), onOpenSettings)
         },
         actions = { DayMoreButton(anchor) { expanded = true } },
         backgroundContent = {
