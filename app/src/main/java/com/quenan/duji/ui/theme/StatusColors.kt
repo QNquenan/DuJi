@@ -38,14 +38,6 @@ internal object StatusColors {
     val settingsUpdates = Color(0xFF3985F5)
     val settingsAboutApp = Color(0xFF75849D)
 
-    val widgetSky = Color(0xFFA5C9FF)
-    val widgetDusk = Color(0xFFFFC6AD)
-    val widgetMist = Color(0xFFDFD3FF)
-    val widgetWave = Color(0xFF7878F2)
-    val widgetSea = Color(0xFF315BC8)
-    val widgetFoam = Color(0xFF89E7E1)
-    val widgetNight = Color(0xFF121735)
-
     @Composable
     fun eventTitleShadow(color: Color): Color =
         if (color.alpha > 0f) color.copy(alpha = color.alpha * 0.18f)

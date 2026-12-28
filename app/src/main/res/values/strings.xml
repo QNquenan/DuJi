@@ -332,8 +332,6 @@
     <string name="widget_birthday">Mia’s birthday</string>
     <string name="widget_festival">Music festival</string>
     <string name="widget_read">Read</string>
-    <string name="widget_run">Run</string>
-    <string name="widget_sleep">Sleep early</string>
     <string name="widget_streak">%1$d-day streak</string>
     <string name="widget_name">Mia</string>
     <string name="widget_friend">Friend</string>

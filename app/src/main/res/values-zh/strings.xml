@@ -303,8 +303,6 @@
     <string name="widget_birthday">小满生日</string>
     <string name="widget_festival">音乐节</string>
     <string name="widget_read">阅读</string>
-    <string name="widget_run">跑步</string>
-    <string name="widget_sleep">早睡</string>
     <string name="widget_streak">连续 %1$d 天</string>
     <string name="widget_name">小满</string>
     <string name="widget_friend">好友</string>
