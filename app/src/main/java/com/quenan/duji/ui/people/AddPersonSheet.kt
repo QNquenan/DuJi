@@ -38,13 +38,18 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
 import com.quenan.duji.data.day.DayRepeat
@@ -60,6 +65,7 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.BackdropEffectScope
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -153,6 +159,8 @@ internal fun AddPersonSheet(
     var linkBirthday by rememberSaveable { mutableStateOf(initialDraft?.linkBirthday ?: false) }
     var overlay by rememberSaveable { mutableStateOf<String?>(null) }
     var overlayVisible by rememberSaveable { mutableStateOf(false) }
+    val pickingField = overlay == "fields"
+    val displayedFields = if (pickingField) remember { fields } else fields
     val sheetScene = rememberSheetSceneBackdrop(backdrop, show)
     val sheetBackdrop = sheetScene.backdrop
     val listState = rememberLazyListState()
@@ -200,7 +208,7 @@ internal fun AddPersonSheet(
             backdrop = backdrop,
             listState = listState,
             renderInRootScaffold = false,
-            enableWindowDim = !overlayVisible,
+            enableWindowDim = pickingField || !overlayVisible,
             onDismiss = dismiss,
             onDismissFinished = {
                 if (saveState != PersonSaveState.SAVED && avatarPath != initialAvatarPath) {
@@ -359,7 +367,7 @@ internal fun AddPersonSheet(
                     )
                 },
             ))
-            fields.forEach { fieldName ->
+            displayedFields.forEach { fieldName ->
                 val field = PersonField.valueOf(fieldName)
                 when (field) {
                     PersonField.Birthday -> dayCardGroup("person_birthday", listOf(
@@ -394,7 +402,7 @@ internal fun AddPersonSheet(
                     ))
                 }
             }
-            if (fields.size < PersonField.entries.size) {
+            if (displayedFields.size < PersonField.entries.size) {
                 dayCardGroup("person_more", listOf(DayCardItem("add") {
                     BasicComponent(
                         title = stringResource(R.string.person_add_more),
@@ -411,17 +419,19 @@ internal fun AddPersonSheet(
         "fields" -> PersonFormSheet(
             show = show && overlayVisible,
             title = stringResource(R.string.person_add_more),
-            backdrop = sheetBackdrop,
+            backdrop = rememberFieldPickerBackdrop(sheetBackdrop),
             onDismiss = { overlayVisible = false },
             onDismissFinished = { overlay = null },
         ) {
-            dayCardGroup("person_available_fields", PersonField.entries.filter { it.name !in fields }.map { field ->
+            dayCardGroup("person_available_fields", PersonField.entries.filter { it.name !in displayedFields }.map { field ->
                 DayCardItem(field.name) {
                     BasicComponent(
                         title = stringResource(field.title),
                         onClick = {
-                            fields = fields + field.name
-                            overlayVisible = false
+                            if (overlayVisible) {
+                                fields = displayedFields + field.name
+                                overlayVisible = false
+                            }
                         },
                     )
                 }
@@ -488,6 +498,26 @@ internal fun AddPersonSheet(
                     }
                 },
             )
+        }
+    }
+}
+
+@Composable
+private fun rememberFieldPickerBackdrop(scene: Backdrop): Backdrop {
+    val background = MiuixTheme.colorScheme.surface
+    return remember(scene, background) {
+        object : Backdrop by scene {
+            override fun DrawScope.drawBackdrop(
+                density: Density,
+                coordinates: LayoutCoordinates?,
+                layerBlock: (GraphicsLayerScope.() -> Unit)?,
+                downscaleFactor: Float,
+            ) {
+                // Miuix 的遮罩保留透明像素，场景重绘时连同模糊采样边缘一起铺底。
+                val padding = ((density as? BackdropEffectScope)?.padding ?: 0f) / downscaleFactor
+                inset(-padding) { drawRect(background) }
+                with(scene) { drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
+            }
         }
     }
 }
