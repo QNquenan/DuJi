@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -30,8 +29,6 @@ internal fun LazyListScope.emptyState(
     title: Int,
     description: Int,
     icon: VariableSymbol,
-    actionLabel: Int? = null,
-    onAction: (() -> Unit)? = null,
 ) {
     item(key = "empty_state", contentType = "empty_state") {
         Column(
@@ -67,10 +64,6 @@ internal fun LazyListScope.emptyState(
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 textAlign = TextAlign.Center,
             )
-            if (actionLabel != null && onAction != null) {
-                Spacer(Modifier.height(UiSpacing.section))
-                TextButton(text = stringResource(actionLabel), onClick = onAction)
-            }
         }
     }
 }

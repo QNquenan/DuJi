@@ -54,7 +54,6 @@ internal fun DaySearchResults(
             countLayout = countLayout,
             viewMode = viewMode,
             scheduleError = scheduleError,
-            onAddDay = {},
             onRetrySchedule = viewModel::refresh,
             onOpenDay = onOpenDay,
             onLongPressDay = onLongPressDay,

@@ -63,7 +63,6 @@ internal fun LazyListScope.dayList(
     countLayout: DayCountLayout,
     viewMode: DayViewMode,
     scheduleError: Boolean,
-    onAddDay: () -> Unit,
     onRetrySchedule: () -> Unit,
     onOpenDay: (Long) -> Unit,
     onLongPressDay: (DayListItem, Rect) -> Unit,
@@ -93,8 +92,6 @@ internal fun LazyListScope.dayList(
                 title = if (searchResult) R.string.days_search_empty else R.string.those_days_empty,
                 description = if (searchResult) R.string.days_search_empty_description else R.string.those_days_empty_description,
                 icon = MiuixIcons.Symbol.Years,
-                actionLabel = if (searchResult) null else R.string.add_day,
-                onAction = if (searchResult) null else onAddDay,
             )
         }
     } else if (days.itemCount > 0) {

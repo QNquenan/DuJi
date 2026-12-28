@@ -110,8 +110,6 @@ internal fun CheckInPage(
                 title = R.string.check_in_empty,
                 description = R.string.check_in_empty_description,
                 icon = MiuixIcons.Symbol.Ok,
-                actionLabel = R.string.add_check_in,
-                onAction = { viewModel.openDialog(CheckInAction.CREATE) },
             )
             return@PageScaffold
         }

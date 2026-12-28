@@ -237,7 +237,6 @@ internal fun MainPage(
                         bottomBarPadding = contentPadding,
                         searchExpanded = daySearchExpanded,
                         onSearchExpandedChange = { daySearchExpanded = it },
-                        onAddDay = onAddDay,
                         onOpenSettings = onOpenSettings,
                         onOpenDay = onOpenDay,
                         onShowItemMenu = onShowMenu,
