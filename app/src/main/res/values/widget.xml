@@ -54,12 +54,33 @@
         <item name="android:letterSpacing">-0.04</item>
     </style>
 
-    <style name="WidgetText.Number.List">
+    <style name="WidgetDayCount">
         <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:baselineAligned">true</item>
+    </style>
+
+    <style name="WidgetText.Number.Day">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+
+    <style name="WidgetText.Number.List" parent="WidgetText.Number.Day">
         <item name="android:maxWidth">110dp</item>
         <item name="android:textColor">@color/widget_accent</item>
         <item name="android:textSize">24dp</item>
         <item name="android:autoSizeMaxTextSize">24dp</item>
+    </style>
+
+    <style name="WidgetText.Unit">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:text">@string/widget_preview_day_unit</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">10dp</item>
+        <item name="android:autoSizeTextType">none</item>
     </style>
 
     <style name="WidgetText.Metric">

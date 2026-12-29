@@ -64,14 +64,14 @@ internal fun Context.widgetSurface(style: WidgetPreview, color: Int): Bitmap {
     fun render(glass: Boolean) = artwork(style.width + widgetShadowInset * 2, style.height + widgetShadowInset * 2) {
         inset(widgetShadowInset.toPx()) {
             fun drawCard() {
-                val path = Path().apply { addSquircleRect(size.width, size.height, style.corner.toPx()) }
-                drawPath(path, surface.color)
                 inset(surface.border.toPx() / 2) {
                     val outline = Path().apply {
                         addSquircleRect(size.width, size.height, (style.corner - surface.border / 2).toPx())
                     }
                     drawPath(outline, surface.edge, style = Stroke(surface.border.toPx()))
                 }
+                val path = Path().apply { addSquircleRect(size.width, size.height, style.corner.toPx()) }
+                drawPath(path, surface.color)
             }
             if (glass) with(surface) { drawPanel { drawCard() } } else drawCard()
         }

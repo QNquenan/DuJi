@@ -8,10 +8,6 @@ import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ImageDecoder
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.AbsoluteSizeSpan
-import android.text.style.TypefaceSpan
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.createBitmap
@@ -31,6 +27,7 @@ private val rows = intArrayOf(R.id.widget_row_0, R.id.widget_row_1, R.id.widget_
 private val titles = intArrayOf(R.id.widget_name_0, R.id.widget_name_1, R.id.widget_name_2)
 private val dates = intArrayOf(R.id.widget_date_0, R.id.widget_date_1, R.id.widget_date_2)
 private val counts = intArrayOf(R.id.widget_count_0, R.id.widget_count_1, R.id.widget_count_2)
+private val units = intArrayOf(R.id.widget_unit_0, R.id.widget_unit_1, R.id.widget_unit_2)
 
 internal suspend fun Context.widgetViews(
     container: AppContainer,
@@ -88,10 +85,15 @@ internal suspend fun Context.widgetViews(
                     val name = if (mini || list && !day.elapsed) day.name else getString(label, day.name)
                     val title = if (list) titles[index] else R.id.widget_name
                     val count = if (list) counts[index] else R.id.widget_count
+                    val unit = if (list) units[index] else R.id.widget_unit
+                    val number = if (mini && day.elapsed) getString(R.string.widget_elapsed, day.days) else day.days.toString()
+                    val countColor = if (list) colors.accent else colors.ink
                     setTextViewText(title, name)
                     setTextColor(title, if (list) colors.ink else colors.accent)
-                    setTextViewText(count, dayCount(day, mini, list))
-                    setTextColor(count, if (list) colors.accent else colors.ink)
+                    setTextViewText(count, number)
+                    setTextViewText(unit, resources.getQuantityString(R.plurals.widget_day_unit, day.days.toInt()))
+                    setTextColor(count, countColor)
+                    setTextColor(unit, countColor)
                     if (!mini) {
                         val date = getString(R.string.solar_month_day, day.month, day.day)
                         val dateId = if (list) dates[index] else R.id.widget_date
@@ -164,17 +166,6 @@ internal suspend fun Context.widgetViews(
                 setTextViewText(R.id.widget_long, pause(R.string.pomodoro_long_break, settings.longBreakMinutes))
             }
         }
-    }
-}
-
-private fun Context.dayCount(day: WidgetDay, mini: Boolean, list: Boolean): CharSequence {
-    val number = if (mini && day.elapsed) getString(R.string.widget_elapsed, day.days) else day.days.toString()
-    val unit = resources.getQuantityString(R.plurals.widget_day_unit, day.days.toInt())
-    return SpannableString("$number\u2002$unit").apply {
-        val flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        setSpan(AbsoluteSizeSpan(8, true), number.length, number.length + 1, flags)
-        setSpan(AbsoluteSizeSpan(if (list || mini) 10 else 14, true), number.length + 1, length, flags)
-        setSpan(TypefaceSpan("sans-serif-medium"), number.length + 1, length, flags)
     }
 }
 

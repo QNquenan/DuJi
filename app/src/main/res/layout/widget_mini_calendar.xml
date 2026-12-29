@@ -9,7 +9,10 @@
         android:text="@string/widget_trip" android:textColor="@color/widget_accent"
         android:textSize="11dp" android:autoSizeMaxTextSize="11dp" android:autoSizeMinTextSize="9dp" />
 
-    <TextView android:id="@+id/widget_count" style="@style/WidgetText.Number"
-        android:text="@string/widget_preview_mini_count"
-        android:textSize="26dp" android:autoSizeMaxTextSize="26dp" />
+    <LinearLayout style="@style/WidgetDayCount">
+        <TextView android:id="@+id/widget_count" style="@style/WidgetText.Number.Day"
+            android:text="@string/widget_preview_count"
+            android:textSize="26dp" android:autoSizeMaxTextSize="26dp" />
+        <TextView android:id="@+id/widget_unit" style="@style/WidgetText.Unit" />
+    </LinearLayout>
 </LinearLayout>

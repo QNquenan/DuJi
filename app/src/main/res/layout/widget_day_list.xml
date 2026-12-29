@@ -3,6 +3,7 @@
     android:id="@+id/widget_root"
     style="@style/WidgetPanel"
     android:background="@drawable/widget_wide"
+    android:gravity="top"
     android:showDividers="middle" android:divider="@drawable/widget_rule"
     android:paddingHorizontal="24dp" android:paddingVertical="8dp">
 
@@ -16,8 +17,12 @@
             <TextView android:id="@+id/widget_date_0" style="@style/WidgetText.Caption"
                 android:text="@string/widget_preview_date" android:gravity="start" android:textSize="11dp" android:autoSizeMaxTextSize="11dp" />
         </LinearLayout>
-        <TextView android:id="@+id/widget_count_0" style="@style/WidgetText.Number.List"
-            android:text="@string/widget_preview_mini_count" />
+        <LinearLayout style="@style/WidgetDayCount">
+            <TextView android:id="@+id/widget_count_0" style="@style/WidgetText.Number.List"
+                android:text="@string/widget_preview_count" />
+            <TextView android:id="@+id/widget_unit_0" style="@style/WidgetText.Unit"
+                android:textColor="@color/widget_accent" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout android:id="@+id/widget_row_1"
@@ -30,8 +35,12 @@
             <TextView android:id="@+id/widget_date_1" style="@style/WidgetText.Caption"
                 android:text="@string/widget_preview_birthday" android:gravity="start" android:textSize="11dp" android:autoSizeMaxTextSize="11dp" />
         </LinearLayout>
-        <TextView android:id="@+id/widget_count_1" style="@style/WidgetText.Number.List"
-            android:text="@string/widget_preview_birthday_count" />
+        <LinearLayout style="@style/WidgetDayCount">
+            <TextView android:id="@+id/widget_count_1" style="@style/WidgetText.Number.List"
+                android:text="@string/widget_preview_birthday_count" />
+            <TextView android:id="@+id/widget_unit_1" style="@style/WidgetText.Unit"
+                android:textColor="@color/widget_accent" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout android:id="@+id/widget_row_2"
@@ -44,7 +53,11 @@
             <TextView android:id="@+id/widget_date_2" style="@style/WidgetText.Caption"
                 android:text="@string/widget_preview_festival" android:gravity="start" android:textSize="11dp" android:autoSizeMaxTextSize="11dp" />
         </LinearLayout>
-        <TextView android:id="@+id/widget_count_2" style="@style/WidgetText.Number.List"
-            android:text="@string/widget_preview_festival_count" />
+        <LinearLayout style="@style/WidgetDayCount">
+            <TextView android:id="@+id/widget_count_2" style="@style/WidgetText.Number.List"
+                android:text="@string/widget_preview_festival_count" />
+            <TextView android:id="@+id/widget_unit_2" style="@style/WidgetText.Unit"
+                android:textColor="@color/widget_accent" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

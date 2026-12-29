@@ -15,9 +15,14 @@
             android:autoSizeMaxTextSize="15dp" android:autoSizeMinTextSize="9dp" />
     </LinearLayout>
 
-    <TextView android:id="@+id/widget_count" style="@style/WidgetText.Number"
-        android:layout_height="0dp" android:layout_weight="1"
-        android:text="@string/widget_preview_count" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout style="@style/WidgetDayCount">
+            <TextView android:id="@+id/widget_count" style="@style/WidgetText.Number.Day"
+                android:text="@string/widget_preview_count" />
+            <TextView android:id="@+id/widget_unit" style="@style/WidgetText.Unit"
+                android:textSize="14dp" />
+        </LinearLayout>
+    </FrameLayout>
 
     <TextView android:id="@+id/widget_date" style="@style/WidgetText.Caption"
         android:text="@string/widget_preview_date" />

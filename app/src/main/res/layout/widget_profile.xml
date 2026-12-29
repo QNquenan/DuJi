@@ -6,9 +6,9 @@
     android:orientation="horizontal" android:paddingHorizontal="12dp" android:paddingVertical="0dp">
 
     <TextView android:id="@+id/widget_monogram" style="@style/WidgetText"
-        android:layout_width="44dp" android:layout_height="44dp"
+        android:layout_width="44dp" android:layout_height="44dp" android:paddingTop="1.5dp"
         android:background="@drawable/widget_avatar" android:textColor="@color/widget_on_accent"
-        android:text="@string/widget_preview_initial" android:textSize="21dp" android:autoSizeMaxTextSize="21dp" />
+        android:text="@string/widget_preview_initial" android:textSize="24dp" android:autoSizeMaxTextSize="24dp" />
 
     <ImageView android:id="@+id/widget_avatar"
         android:layout_width="44dp" android:layout_height="44dp" android:visibility="gone"
