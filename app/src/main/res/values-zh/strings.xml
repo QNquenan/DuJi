@@ -306,7 +306,6 @@
     <string name="widget_check_in_description">一眼看清今天是否已打卡，以及这项习惯已连续坚持了多少天。</string>
     <string name="widget_check_in_detail_description">除了今天的打卡状态，还能查看连续、本月和累计打卡天数。</string>
     <string name="widget_pomodoro_description">查看专注时长、轮数和长短休息时间，轻点进入番茄钟。</string>
-    <string name="widget_pin">添加到桌面</string>
     <string name="widget_choose_day">选择日子</string>
     <string name="widget_choose_days">选择日子（%1$d/3）</string>
     <string name="widget_choose_person">选择人物档案</string>

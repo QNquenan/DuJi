@@ -1,6 +1,5 @@
 package com.quenan.duji.widget
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.BroadcastReceiver
@@ -15,7 +14,6 @@ import com.quenan.duji.R
 import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.ui.showToast
 import com.quenan.duji.ui.theme.UiSpacing
-import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,28 +52,6 @@ internal enum class WidgetPreview(
     fun component(context: Context) = ComponentName(context, provider)
 
     private fun span(cells: Int) = UiSpacing.widgetCell * cells + UiSpacing.widgetCellGap * (cells - 1)
-
-    fun requestPin(context: Context, ids: List<Long> = emptyList()): Boolean {
-        val manager = AppWidgetManager.getInstance(context)
-        if (!manager.isRequestPinAppWidgetSupported) return false
-        // 桌面直接固定时会跳过配置页，只有回调才能拿到分配给这次选择的实例 ID。
-        val callback = if (this == Pomodoro) null else PendingIntent.getBroadcast(
-            context, 0,
-            Intent(context, WidgetReceiver::class.java).setAction(PIN)
-                .setIdentifier(UUID.randomUUID().toString())
-                .putExtra(STYLE, name).putExtra(ITEMS, ids.toLongArray()),
-            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_ONE_SHOT,
-        )
-        val requested = try {
-            manager.requestPinAppWidget(component(context), null, callback)
-        } catch (_: IllegalStateException) {
-            false
-        } catch (_: SecurityException) {
-            false
-        }
-        if (!requested) callback?.cancel()
-        return requested
-    }
 }
 
 class CalendarWidget : WidgetProvider()
@@ -105,25 +81,17 @@ abstract class WidgetProvider : AppWidgetProvider() {
     }
 }
 
-private const val PIN = "com.quenan.duji.widget.PIN"
-private const val STYLE = "style"
-private const val ITEMS = "items"
 internal const val MIDNIGHT = "com.quenan.duji.widget.MIDNIGHT"
 internal const val CHECK_IN = "com.quenan.duji.widget.CHECK_IN"
 internal const val ITEM_ID = "widget_item_id"
 
 class WidgetReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         receive(context) {
             when (intent.action) {
                 Intent.ACTION_MY_PACKAGE_REPLACED -> packageReplaced()
-                PIN -> {
-                    val style = WidgetPreview.entries.firstOrNull { it.name == intent.getStringExtra(STYLE) }
-                    val ids = intent.getLongArrayExtra(ITEMS)?.toList()
-                    if (style != null && ids != null) configure(widgetId, style, ids)
-                }
                 CHECK_IN -> {
+                    val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
                     val id = intent.getLongExtra(ITEM_ID, 0)
                     val message = checkIn(widgetId, id)
                     withContext(Dispatchers.Main) { context.showToast(context.getString(message)) }

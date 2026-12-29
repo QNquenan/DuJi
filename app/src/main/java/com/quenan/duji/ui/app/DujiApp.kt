@@ -135,15 +135,7 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
             }
             entry<AppRoute.Widgets>(contentKey = { it.savedKey }) { route ->
                 NavigationPage {
-                    WidgetsPage(
-                        onBack = { pop(route) },
-                        onChoose = { push(route, AppRoute.WidgetSelection(it)) },
-                    )
-                }
-            }
-            entry<AppRoute.WidgetSelection>(contentKey = { it.savedKey }) { route ->
-                NavigationPage {
-                    WidgetSelectionPage(container, route.style, onClose = { pop(route) })
+                    WidgetsPage(onBack = { pop(route) })
                 }
             }
             entry<AppRoute.FocusStats>(contentKey = { it.savedKey }) { route ->

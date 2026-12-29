@@ -101,9 +101,9 @@ private fun AppContainer.choices(page: HomePage): Flow<List<WidgetChoice>> = whe
 internal fun WidgetSelectionPage(
     container: AppContainer,
     style: WidgetPreview,
-    widgetId: Int? = null,
+    widgetId: Int,
     onClose: () -> Unit,
-    onConfigured: () -> Unit = onClose,
+    onConfigured: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -113,7 +113,6 @@ internal fun WidgetSelectionPage(
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var retry by remember { mutableIntStateOf(0) }
-    var showGuide by rememberSaveable { mutableStateOf(false) }
     var offerExactAlarm by remember { mutableStateOf(false) }
     if (style.daily) {
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -128,7 +127,7 @@ internal fun WidgetSelectionPage(
         failed = false
         try {
             val saved = withContext(Dispatchers.IO) {
-                widgetId?.let(container.widgets::selection).orEmpty()
+                container.widgets.selection(widgetId)
             }
             container.choices(style.page).flowOn(Dispatchers.Default).collect { items ->
                 val available = withContext(Dispatchers.Default) { items.mapTo(HashSet()) { it.id } }
@@ -173,28 +172,23 @@ internal fun WidgetSelectionPage(
                 enabled = !saving && !failed && ids.isNotEmpty() && content != null,
             ) {
                 if (saving) return@DaySheetActionButton
-                if (widgetId == null) {
-                    if (style.requestPin(context, ids)) onConfigured() else showGuide = true
-                } else {
-                    saving = true
-                    scope.launch {
-                        val configured = try {
-                            container.widgets.configure(widgetId, style, ids)
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (_: Exception) {
-                            false
-                        }
-                        if (configured) onConfigured()
-                        else {
-                            saving = false
-                            context.showToast(context.getString(R.string.widget_failed))
-                        }
+                saving = true
+                scope.launch {
+                    val configured = try {
+                        container.widgets.configure(widgetId, style, ids)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        false
+                    }
+                    if (configured) onConfigured()
+                    else {
+                        saving = false
+                        context.showToast(context.getString(R.string.widget_failed))
                     }
                 }
             }
         },
-        topLayer = { WidgetGuideDialog(showGuide, it, onDismiss = { showGuide = false }) },
     ) {
         val entries = choices
         when {

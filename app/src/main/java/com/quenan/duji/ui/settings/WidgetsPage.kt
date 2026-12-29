@@ -1,6 +1,5 @@
 package com.quenan.duji.ui
 
-import android.appwidget.AppWidgetManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,7 +38,6 @@ import androidx.compose.ui.graphics.LayerOutsets
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -67,8 +65,6 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Help
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
@@ -78,19 +74,12 @@ private const val MaxFlipBlurDp = 8
 private val FlipOutsets = LayerOutsets(all = (MaxFlipBlurDp * 3).dp)
 
 @Composable
-internal fun WidgetsPage(onBack: () -> Unit, onChoose: (WidgetPreview) -> Unit) {
-    val context = LocalContext.current
-    val canPin = remember(context) { AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported }
+internal fun WidgetsPage(onBack: () -> Unit) {
     val pager = rememberPagerState { WidgetPreview.entries.size }
     var showGuide by rememberSaveable { mutableStateOf(false) }
     PageScaffold(
         title = stringResource(R.string.widgets),
         navigationIcon = { BackNavigationIcon(onBack) },
-        actions = {
-            if (canPin) {
-                TopBarIconButton(MiuixIcons.Symbol.Help, stringResource(R.string.widget_how_to_add), { showGuide = true })
-            }
-        },
         bottomBar = {
             Box(
                 modifier = Modifier.fillMaxWidth().background(MiuixTheme.colorScheme.surface)
@@ -100,15 +89,8 @@ internal fun WidgetsPage(onBack: () -> Unit, onChoose: (WidgetPreview) -> Unit) 
                 contentAlignment = Alignment.Center,
             ) {
                 TextButton(
-                    text = stringResource(if (canPin) R.string.widget_pin else R.string.widget_how_to_add),
-                    onClick = {
-                        val style = WidgetPreview.entries[pager.currentPage]
-                        when {
-                            !canPin -> showGuide = true
-                            style != WidgetPreview.Pomodoro -> onChoose(style)
-                            !style.requestPin(context) -> showGuide = true
-                        }
-                    },
+                    text = stringResource(R.string.widget_how_to_add),
+                    onClick = { showGuide = true },
                     modifier = Modifier.widthIn(max = WidgetPreview.DayList.width).fillMaxWidth(),
                     colors = ButtonDefaults.textButtonColorsPrimary(),
                     textStyle = MiuixTheme.textStyles.button.copy(textAlign = TextAlign.Center),
@@ -176,7 +158,7 @@ private fun WidgetPageText(
 }
 
 @Composable
-internal fun WidgetGuideDialog(show: Boolean, backdrop: Backdrop?, onDismiss: () -> Unit) {
+private fun WidgetGuideDialog(show: Boolean, backdrop: Backdrop?, onDismiss: () -> Unit) {
     GlassDialog(
         show = show,
         backdrop = backdrop,

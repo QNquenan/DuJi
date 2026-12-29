@@ -335,7 +335,6 @@
     <string name="widget_check_in_description">Track one habit. The check mark shows whether you checked in today, with your current streak below.</string>
     <string name="widget_check_in_detail_description">See today’s status, your current streak, and how many days you’ve checked in this month and overall.</string>
     <string name="widget_pomodoro_description">See your focus duration, rounds, and break lengths. Tap to open Pomodoro.</string>
-    <string name="widget_pin">Add to home screen</string>
     <string name="widget_choose_day">Choose a day</string>
     <string name="widget_choose_days">Choose days (%1$d/3)</string>
     <string name="widget_choose_person">Choose a profile</string>
