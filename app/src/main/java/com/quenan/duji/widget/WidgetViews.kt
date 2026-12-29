@@ -25,7 +25,6 @@ import com.quenan.duji.data.AppContainer
 import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.ui.personMonogram
 import com.quenan.duji.ui.theme.StatusColors
-import com.quenan.duji.ui.theme.UiSpacing
 import java.io.IOException
 import kotlin.math.roundToInt
 
@@ -77,7 +76,7 @@ internal suspend fun Context.widgetViews(
     }
     return RemoteViews(packageName, layout).apply {
         setInt(R.id.widget_root, "setBackgroundResource", 0)
-        fun tint(id: Int) = setColorStateList(id, "setImageTintList", ColorStateList.valueOf(colors.accent))
+        fun tint(id: Int, color: Int = colors.accent) = setColorStateList(id, "setImageTintList", ColorStateList.valueOf(color))
         when (content) {
             is WidgetContent.Days -> {
                 val list = style == WidgetPreview.DayList
@@ -86,22 +85,23 @@ internal suspend fun Context.widgetViews(
                 if (list) rows.forEachIndexed { index, row ->
                     setViewVisibility(row, if (index < content.items.size) View.VISIBLE else View.GONE)
                 }
-                if (style == WidgetPreview.Calendar) tint(R.id.widget_icon)
                 content.items.forEachIndexed { index, day ->
+                    val accent = day.accent ?: colors.accent
                     val label = if (day.elapsed) R.string.day_detail_elapsed else R.string.day_detail_remaining
                     val name = if (mini || list && !day.elapsed) day.name else getString(label, day.name)
                     val title = if (list) titles[index] else R.id.widget_name
                     val number = if (mini && day.elapsed) getString(R.string.widget_elapsed, day.days) else day.days.toString()
                     val unit = resources.getQuantityString(R.plurals.widget_day_unit, day.days.toInt())
                     setTextViewText(title, name)
-                    setTextColor(title, day.titleColor ?: if (list) colors.ink else colors.accent)
+                    setTextColor(title, if (list) colors.ink else accent)
                     if (list) {
                         setTextViewText(counts[index], number)
                         setTextViewText(units[index], unit)
-                        setTextColor(counts[index], colors.accent)
-                        setTextColor(units[index], colors.accent)
+                        setTextColor(counts[index], accent)
+                        setTextColor(units[index], accent)
                         setOnClickPendingIntent(rows[index], open(day.id))
                     } else {
+                        if (!mini) tint(R.id.widget_icon, accent)
                         setTextViewText(R.id.widget_count, calendarCount(number, unit, mini))
                         setTextColor(R.id.widget_count, colors.ink)
                     }
@@ -137,8 +137,11 @@ internal suspend fun Context.widgetViews(
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 setOnClickPendingIntent(R.id.widget_action, PendingIntent.getBroadcast(this@widgetViews, widgetId, action, FLAGS))
                 setContentDescription(R.id.widget_action, getString(if (content.done) R.string.check_in_done else R.string.check_in_today))
-                val diameter = if (style == WidgetPreview.CheckIn) UiSpacing.widgetCheckSize else UiSpacing.widgetDetailCheckSize
-                setImageViewBitmap(R.id.widget_action, widgetCheckMark(diameter, content.done, colors.accent, colors.onAccent))
+                val mark = WidgetCheckMark(content.done, Color(colors.accent))
+                val markTint = ColorStateList.valueOf(mark.tint.toArgb())
+                setImageViewResource(R.id.widget_action, mark.icon)
+                setColorStateList(R.id.widget_action, "setImageTintList", markTint)
+                setColorStateList(R.id.widget_action, "setBackgroundTintList", markTint)
                 setTextViewText(R.id.widget_name, content.name)
                 setTextColor(R.id.widget_name, colors.ink)
                 if (style == WidgetPreview.CheckIn) {

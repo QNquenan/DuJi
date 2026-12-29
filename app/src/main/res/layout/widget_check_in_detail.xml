@@ -17,7 +17,9 @@
         </LinearLayout>
         <ImageView android:layout_width="48dp" android:layout_height="48dp"
             android:id="@+id/widget_action"
-            android:src="@drawable/widget_check" android:scaleType="fitCenter"
+            android:background="@drawable/widget_check" android:padding="9.12dp"
+            android:src="@drawable/kubai_solid_calendar_check" android:tint="@color/widget_accent"
+            android:scaleType="fitCenter"
             android:contentDescription="@string/check_in_done" />
     </LinearLayout>
 

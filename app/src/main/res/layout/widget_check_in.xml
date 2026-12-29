@@ -9,7 +9,9 @@
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <ImageView android:id="@+id/widget_action"
             android:layout_width="60dp" android:layout_height="60dp" android:layout_gravity="center"
-            android:src="@drawable/widget_check" android:scaleType="fitCenter"
+            android:background="@drawable/widget_check" android:padding="11.4dp"
+            android:src="@drawable/kubai_solid_calendar_check" android:tint="@color/widget_accent"
+            android:scaleType="fitCenter"
             android:contentDescription="@string/check_in_done" />
     </FrameLayout>
 

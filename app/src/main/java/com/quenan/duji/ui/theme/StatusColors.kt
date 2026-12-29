@@ -17,6 +17,7 @@ internal object StatusColors {
         if (1.05f / (background.compositeOver(surface).luminance() + 0.05f) >= 3f) Color.White else Color.Black
 
     val dayCardShadow = Color.Black.copy(alpha = 0.08f)
+    val widgetPendingIcon = Color(0xFFF57C00)
     fun widgetPending(onSurface: Color) = onSurface.copy(alpha = 0.55f)
     fun dayCardTextShadow(text: Color): Color =
         if (text.luminance() > 0.5f) Color.Black.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.35f)

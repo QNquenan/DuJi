@@ -16,7 +16,7 @@ internal data class WidgetDay(
     val month: Int,
     val day: Int,
     val elapsed: Boolean = false,
-    val titleColor: Int? = null,
+    val accent: Int? = null,
 )
 
 internal fun widgetTitleColor(color: Int?): Int? = color?.takeIf { it ushr 24 != 0 }

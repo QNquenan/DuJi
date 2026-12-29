@@ -35,6 +35,7 @@ import com.quenan.duji.R
 import com.quenan.duji.data.files.PersonAvatarStore
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
+import com.quenan.duji.widget.WidgetCheckMark
 import com.quenan.duji.widget.WidgetContent
 import com.quenan.duji.widget.WidgetDay
 import com.quenan.duji.widget.WidgetPreview
@@ -47,10 +48,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.VerticalDivider
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.squircle.squircleBackground
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -127,15 +125,14 @@ private fun SampleText(
 @Composable
 private fun CalendarSample(event: WidgetDay, mini: Boolean) {
     val title = event.name
-    val accent = MiuixTheme.colorScheme.primary
-    val titleColor = event.titleColor?.let { Color(it) } ?: accent
+    val accent = event.accent?.let { Color(it) } ?: MiuixTheme.colorScheme.primary
     Column(
         modifier = Modifier.fillMaxSize().padding(if (mini) UiSpacing.compactGap else UiSpacing.cardContent),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = if (mini) Arrangement.Center else Arrangement.SpaceBetween,
     ) {
         if (mini) {
-            SampleText(title, 11, FontWeight.SemiBold, titleColor, minSize = 9)
+            SampleText(title, 11, FontWeight.SemiBold, accent, minSize = 9)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -144,7 +141,7 @@ private fun CalendarSample(event: WidgetDay, mini: Boolean) {
                 )
                 Spacer(Modifier.width(UiSpacing.compactGap))
                 val label = if (event.elapsed) R.string.day_detail_elapsed else R.string.day_detail_remaining
-                SampleText(stringResource(label, title), 15, FontWeight.SemiBold, titleColor, minSize = 9)
+                SampleText(stringResource(label, title), 15, FontWeight.SemiBold, accent, minSize = 9)
             }
         }
         DayNumber(event, if (mini) 26 else 58, mini = mini)
@@ -183,13 +180,13 @@ private fun DayListSample(days: List<WidgetDay>) {
             Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     val name = if (event.elapsed) stringResource(R.string.day_detail_elapsed, event.name) else event.name
-                    SampleText(name, 15, FontWeight.SemiBold, event.titleColor?.let { Color(it) } ?: colors.onSurface)
+                    SampleText(name, 15, FontWeight.SemiBold)
                     SampleText(
                         stringResource(R.string.solar_month_day, event.month, event.day), 11,
                         color = colors.onSurfaceSecondary,
                     )
                 }
-                DayNumber(event, 24, colors.primary)
+                DayNumber(event, 24, event.accent?.let { Color(it) } ?: colors.primary)
             }
         }
     }
@@ -251,21 +248,14 @@ private fun CheckInDetailSample(item: WidgetContent.CheckIn) {
 
 @Composable
 private fun CheckMark(size: Dp, done: Boolean) {
-    val colors = MiuixTheme.colorScheme
-    val fill = if (done) colors.primary else colors.primary.copy(alpha = 0.1f)
-    Box(Modifier.size(size).squircleBackground(fill, size / 2), contentAlignment = Alignment.Center) {
-        val modifier = Modifier.size(size * UiSpacing.widgetMarkScale)
-        if (done) {
-            Icon(
-                imageVector = remember { MiuixIcons.Symbol.Ok.toImageVector() },
-                contentDescription = stringResource(R.string.check_in_marked), tint = colors.onPrimary, modifier = modifier,
-            )
-        } else {
-            Icon(
-                painterResource(R.drawable.kubai_solid_calendar_check),
-                contentDescription = stringResource(R.string.check_in_today), tint = colors.primary, modifier = modifier,
-            )
-        }
+    val mark = WidgetCheckMark(done, MiuixTheme.colorScheme.primary)
+    Box(Modifier.size(size).squircleBackground(mark.tint.copy(alpha = 0.1f), size / 2), contentAlignment = Alignment.Center) {
+        Icon(
+            painterResource(mark.icon),
+            contentDescription = stringResource(if (done) R.string.check_in_marked else R.string.check_in_today),
+            tint = mark.tint,
+            modifier = Modifier.size(size * UiSpacing.widgetMarkScale),
+        )
     }
 }
 

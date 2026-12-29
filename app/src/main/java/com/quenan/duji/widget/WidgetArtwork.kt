@@ -5,29 +5,24 @@ import android.graphics.Bitmap
 import android.graphics.Picture
 import android.util.Log
 import android.util.LruCache
+import androidx.annotation.DrawableRes
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.StatusColors
-import com.quenan.duji.ui.theme.UiSpacing
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
 import top.yukonga.miuix.kmp.material.GlassShadow
@@ -35,7 +30,6 @@ import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.drawGlassEdge
 import top.yukonga.miuix.kmp.material.drawGlassShadow
 import top.yukonga.miuix.kmp.squircle.addSquircleRect
-import top.yukonga.miuix.kmp.symbol.VariableSymbolPainter
 
 internal class WidgetSurface(private val corner: Dp, val color: Color) {
     private val dark = color.luminance() < 0.5f
@@ -93,23 +87,10 @@ internal fun Context.widgetSurface(style: WidgetPreview, color: Int): Bitmap {
     return bitmap
 }
 
-internal fun Context.widgetCheckMark(diameter: Dp, done: Boolean, accent: Int, onAccent: Int): Bitmap =
-    artwork(diameter, diameter) {
-        val primary = Color(accent)
-        drawCircle(if (done) primary else primary.copy(alpha = 0.1f))
-        inset(size.width * (1f - UiSpacing.widgetMarkScale) / 2) {
-            if (done) {
-                with(VariableSymbolPainter(MiuixIcons.Symbol.Ok, size.width)) {
-                    draw(size, colorFilter = ColorFilter.tint(Color(onAccent)))
-                }
-            } else {
-                val icon = requireNotNull(getDrawable(R.drawable.kubai_solid_calendar_check)).mutate()
-                icon.setTint(accent)
-                icon.setBounds(0, 0, size.width.toInt(), size.height.toInt())
-                drawIntoCanvas { icon.draw(it.nativeCanvas) }
-            }
-        }
-    }
+internal class WidgetCheckMark(done: Boolean, accent: Color) {
+    @DrawableRes val icon = if (done) R.drawable.kubai_solid_calendar_check else R.drawable.kubai_solid_calendar_clock
+    val tint = if (done) accent else StatusColors.widgetPendingIcon
+}
 
 private fun Context.artwork(width: Dp, height: Dp, draw: DrawScope.() -> Unit): Bitmap {
     val density = Density(resources.displayMetrics.density)
