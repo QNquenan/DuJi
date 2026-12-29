@@ -64,6 +64,7 @@ internal fun SettingsPage(
     onBack: () -> Unit,
     onNotifications: () -> Unit,
     onWidgets: () -> Unit,
+    onImportExport: () -> Unit,
     onPersonalization: (PersonalizationItem?) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -80,6 +81,9 @@ internal fun SettingsPage(
             }, onWidgets = {
                 expanded = false
                 onWidgets()
+            }, onImportExport = {
+                expanded = false
+                onImportExport()
             }) {
                 expanded = false
                 onPersonalization(it)
@@ -98,7 +102,10 @@ internal fun SettingsPage(
             settingsItem("personalization", R.string.personalization, R.drawable.kubai_mono_wand, StatusColors.settingsPersonalization) {
                 onPersonalization(null)
             },
-            settingsItem("import_export", R.string.import_export, R.drawable.kubai_mono_arrow_left_right, StatusColors.settingsImportExport),
+            settingsItem(
+                "import_export", R.string.import_export, R.drawable.kubai_mono_arrow_left_right,
+                StatusColors.settingsImportExport, onImportExport,
+            ),
         ))
         groupedCardItems(listOf(
             settingsItem("updates", R.string.updates, R.drawable.kubai_mono_circle_arrow_up, StatusColors.settingsUpdates),
@@ -130,6 +137,7 @@ private fun SettingsSearchResults(
     behavior: ScrollBehavior,
     onNotifications: () -> Unit,
     onWidgets: () -> Unit,
+    onImportExport: () -> Unit,
     onSelect: (PersonalizationItem?) -> Unit,
 ) {
     val entries = PersonalizationItem.entries.map {
@@ -140,9 +148,12 @@ private fun SettingsSearchResults(
     val notificationTerms = NotificationItem.entries.map { stringResource(it.title) }.joinToString(" ")
     val widgets = stringResource(R.string.widgets)
     val widgetTerms = WidgetPreview.entries.map { stringResource(it.title) }.joinToString(" ")
+    val importExport = stringResource(R.string.import_export)
+    val backupTerms = "$importExport ${stringResource(R.string.backup_import)} ${stringResource(R.string.backup_export)}"
     val terms = remember(query) { query.trim().split(Regex("\\s+")).filter(String::isNotBlank) }
     val showNotifications = terms.all { "$notifications $notificationTerms".contains(it, ignoreCase = true) }
     val showWidgets = terms.all { "$widgets $widgetTerms".contains(it, ignoreCase = true) }
+    val showImportExport = terms.all { backupTerms.contains(it, ignoreCase = true) }
     val matches = remember(terms, entries, personalization) {
         entries.filter { (_, title, summary) -> terms.all { term ->
             "$personalization $title $summary".contains(term, ignoreCase = true)
@@ -175,7 +186,12 @@ private fun SettingsSearchResults(
                 ArrowPreference(title = title, summary = personalization, onClick = { onSelect(item) })
             }
         }
-        if (matches.isEmpty() && !showNotifications && !showWidgets) {
+        if (showImportExport) {
+            settingsCard("import_export") {
+                ArrowPreference(title = importExport, onClick = onImportExport)
+            }
+        }
+        if (matches.isEmpty() && !showNotifications && !showWidgets && !showImportExport) {
             emptyState(R.string.settings_no_results, R.string.settings_no_results_summary, MiuixIcons.Symbol.Search)
         }
         item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }

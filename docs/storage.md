@@ -1,6 +1,18 @@
 # 本地存储
 
-日子、人物档案和打卡共用一个 Room 数据库，设置写入 Preferences DataStore，背景图片保存在应用私有目录。当前没有云同步或应用内完整备份。
+日子、人物档案和打卡共用一个 Room 数据库，设置和专注统计分别写入 Preferences DataStore，壁纸和头像保存在应用私有目录。支持手动导入导出，当前没有云同步。
+
+## 导入导出
+
+「设置 → 导入导出」通过系统文件选择器读写未加密的 ZIP 备份。备份包含日子及外观、人物档案、壁纸与头像、打卡项与打卡记录、专注统计。应用偏好、系统授权、桌面小部件配置和正在运行的计时器不随备份迁移。
+
+[BackupArchive](../app/src/main/java/com/quenan/duji/data/backup/BackupArchive.kt) 在应用缓存中暂存文件。版本 1 的清单为 `duji.json`，图片按日子或人物 ID 命名。压缩包及解压总量各限 512 MiB，清单限 64 MiB，单张图片限 16 MiB。日子、人物和打卡项合计最多 10 万条，每条文本总长不超过 262,144 个 UTF-16 代码单元，打卡记录最多 50 万条。
+
+[BackupRepository](../app/src/main/java/com/quenan/duji/data/backup/BackupRepository.kt) 读取清单并核对文件列表，用户确认后合并数据。
+
+- 日子和人物按创建时间与名称匹配，保留本机版本。新记录重新分配 ID，按映射恢复生日关联，按本机日期重算下次发生时间。图片用新文件名写入私有目录。
+- 打卡项按名称匹配，同名多项按 ID 顺序一一对应。每项只补齐缺失日期。日子、人物和打卡在同一 Room 事务中写入，失败时清理本次新建的图片。
+- 专注统计按日期补缺，已有日期保留本机分钟数和轮数。专注统计单独写入 DataStore，失败时明确提示，可再次导入同一份备份。
 
 ## 入口与设置
 
@@ -107,11 +119,11 @@
 
 [番茄钟](../app/src/main/java/com/quenan/duji/ui/pomodoro/PomodoroPage.kt) 将三种模式各自的时长、每组专注轮数（1 至 99 轮）和亮屏偏好写入设置。仅在番茄钟页面处于前台并计时期间保持亮屏。左上角进入应用设置。
 
-[PomodoroTimer](../app/src/main/java/com/quenan/duji/ui/pomodoro/PomodoroTimer.kt) 使用 `elapsedRealtime` 计算截止时间，暂停时保留剩余毫秒。当前模式、已完成轮数和计时进度随主页状态恢复。每组最后一轮专注完成后进入长休息，其余轮次完成后进入短休息。下一段由用户手动开始。应用进入后台后，返回主页时按截止时间校准。当前没有后台到点通知或专注历史记录。
+[PomodoroTimer](../app/src/main/java/com/quenan/duji/ui/pomodoro/PomodoroTimer.kt) 使用 `elapsedRealtime` 计算截止时间，暂停时保留剩余毫秒。当前模式、已完成轮数和计时进度随主页状态恢复。每组最后一轮专注完成后进入长休息，其余轮次完成后进入短休息。下一段由用户手动开始。应用进入后台后，返回主页时按截止时间校准。[PomodoroStatsRepository](../app/src/main/java/com/quenan/duji/data/pomodoro/PomodoroStatsRepository.kt) 按天保存专注分钟数和轮数，完成新一轮时保留最近 365 天的统计。
 
 「重置轮数」清空本组已完成的专注轮数，保留每组轮数、当前模式、倒计时和暂停状态。在休息期间重置后，下一次专注从第 1 轮开始。调低每组轮数时，超出新上限的当前轮次按最后一轮计算。
 
-后续如需保存历史记录，沿用以下存储设想。
+后续如需保存单次专注的明细，沿用以下存储设想。
 
 - 番茄钟会话按开始时间索引，在状态变化时写盘。同次开机的计时使用 `elapsedRealtime`，真实发生时间单独保存。
 - 历史列表复用每页 50 条、预取 10 条的配置，统计通过 SQL 聚合，避免加载所有历史。

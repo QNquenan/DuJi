@@ -14,6 +14,12 @@ internal class PrivateFileStore(context: Context) {
     private val appContext = context.applicationContext
     private val directory: File get() = File(appContext.filesDir, "attachments")
 
+    fun newImageFile(): File {
+        val root = directory
+        if (!root.isDirectory && !root.mkdirs()) throw IOException("Cannot create attachments directory")
+        return File(root, "${UUID.randomUUID()}.webp")
+    }
+
     suspend fun importFrom(source: Uri): String = withContext(Dispatchers.IO) {
         val root = directory
         if (!root.isDirectory && !root.mkdirs()) throw IOException("Cannot create attachments directory")

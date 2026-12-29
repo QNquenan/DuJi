@@ -1,6 +1,7 @@
 package com.quenan.duji.data
 
 import android.content.Context
+import com.quenan.duji.data.backup.BackupRepository
 import com.quenan.duji.data.checkin.CheckInRepository
 import com.quenan.duji.data.day.DayRepository
 import com.quenan.duji.data.day.DayTimeSource
@@ -27,4 +28,5 @@ internal class AppContainer(context: Context) {
     val files by lazy { PrivateFileStore(appContext) }
     val dayBackgrounds by lazy { DayBackgroundStore(appContext, files) }
     val personAvatars by lazy { PersonAvatarStore(appContext, files) }
+    val backups by lazy { BackupRepository(appContext, database, days, files, pomodoroStats, widgets::checkInsImported) }
 }

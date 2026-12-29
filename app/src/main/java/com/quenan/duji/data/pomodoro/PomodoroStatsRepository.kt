@@ -12,6 +12,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.pomodoroStatsDataStore by preferencesDataStore(name = "pomodoro_stats")
@@ -31,6 +32,24 @@ internal class PomodoroStatsRepository(context: Context) {
         }
         .map { decode(it[HistoryKey]) }
         .distinctUntilChanged()
+
+    suspend fun snapshot(): List<PomodoroFocusDay> = decode(store.data.first()[HistoryKey])
+
+    suspend fun importMissing(days: List<PomodoroFocusDay>): Int {
+        if (days.isEmpty()) return 0
+        var added = 0
+        store.edit { preferences ->
+            val current = decode(preferences[HistoryKey])
+            val existing = current.mapTo(mutableSetOf()) { it.epochDay }
+            val missing = days.filter { existing.add(it.epochDay) }
+            added = missing.size
+            if (added > 0) {
+                preferences[HistoryKey] = (current + missing).sortedBy { it.epochDay }
+                    .joinToString(separator = ",", transform = ::encode)
+            }
+        }
+        return added
+    }
 
     suspend fun recordFocus(minutes: Int) {
         if (minutes <= 0) return

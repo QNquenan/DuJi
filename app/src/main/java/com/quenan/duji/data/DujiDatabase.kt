@@ -9,6 +9,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.quenan.duji.data.backup.BackupDao
 import com.quenan.duji.data.checkin.CheckInDao
 import com.quenan.duji.data.checkin.CheckInItem
 import com.quenan.duji.data.checkin.CheckInRecord
@@ -36,6 +37,7 @@ internal abstract class DujiDatabase : RoomDatabase() {
     abstract fun dayDao(): DayDao
     abstract fun personDao(): PersonDao
     abstract fun checkInDao(): CheckInDao
+    abstract fun backupDao(): BackupDao
 
     @DeleteColumn(tableName = "day_events", columnName = "appearance_opacity")
     class RemoveCardOpacity : AutoMigrationSpec
