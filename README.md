@@ -53,4 +53,4 @@
 
 ## 许可协议
 
-嘟记的原创代码和文档采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。Miuix 示例沿用 [Apache-2.0](example/android/LICENSE)，[Kubai Icons](app/src/main/assets/licenses/Kubai-Icons.txt) 等第三方内容遵循各自的原始许可。
+嘟记的原创代码和文档采用 [MIT 许可证](LICENSE)。Miuix 示例沿用 [Apache-2.0](example/android/LICENSE)，[Kubai Icons](app/src/main/assets/licenses/Kubai-Icons.txt) 等第三方内容遵循各自的原始许可。

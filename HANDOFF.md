@@ -2,11 +2,12 @@
 
 ## 1. 当前总目标与验收标准
 
-复刻 NexioSchedule Android 端通过 Gitee / GitHub Releases 获取更新的流程，同一数字版本按日期后缀比较，保留现有短版号、日志卡和翻转。用户明确要求先留空两个仓库地址。此时自动检查不联网，手动检查提示未配置。配置后应能从检查、提醒、下载、校验走到安装。
+嘟记从 Gitee 或 GitHub 的 `QNquenan/DuJi` Releases 检查更新，同一数字版本按日期后缀比较，保留短版号、日志卡和翻转。发布新版后，应能从检查、提醒、下载、校验走到安装。
 
 ## 2. 已完成改动清单
 
-- `gradle.properties`、`app/build.gradle.kts`、`gradle/libs.versions.toml` 提供两个空仓库配置、BuildConfig 字段、Shizuku 依赖和 AIDL。
+- `gradle.properties` 中的 `duji.update.gitee` 与 `duji.update.github` 均为 `QNquenan/DuJi`。`app/build.gradle.kts` 和 `gradle/libs.versions.toml` 配置 BuildConfig 字段、Shizuku 依赖和 AIDL。
+- GitHub 是主仓库，Gitee 通过 Pull 镜像同步分支、提交和标签。根目录 `LICENSE` 和 `README.md` 采用标准 MIT 许可，第三方内容保留原许可。
 - `app/src/main/AndroidManifest.xml`、`app/src/main/res/xml/update_paths.xml` 加入联网、安装权限和 Provider，FileProvider 只共享已校验 APK 目录。
 - `app/src/main/aidl/com/quenan/duji/data/update/IUpdateInstaller.aidl` 提供安装和销毁接口。
 - `app/src/main/res/values/updates.xml`、`app/src/main/res/values-zh/updates.xml` 为更新操作和设置提供英文、中文文案。
@@ -23,13 +24,15 @@
 
 - 初次安装接口编译报 `Unresolved reference 'identifier' on receiver of type 'UserHandle'`，已改用系统当前用户参数。随后 Kotlin 编译通过。
 - 使用 JDK 21 执行 `.\gradlew.bat :app:processDebugResources :app:compileDebugKotlin --console=plain`，输出 `BUILD SUCCESSFUL in 12s`，合并清单含联网权限、安装权限和两个 Provider。Git 差异检查通过。
-- 未跑测试、未打包、未安装。空仓库配置下未联调远端请求、APK 校验、系统安装或 Shizuku，未验证真机动画和弹窗。
+- 接入仓库后执行 `.\gradlew.bat :app:generateReleaseBuildConfig :app:processDebugResources :app:compileDebugKotlin --console=plain` 成功，Debug 与 Release 生成的两个仓库字段均为 `QNquenan/DuJi`。
+- 首次镜像完成后，两个远端的 `master` 均指向 `5792a2a`。核对时 Gitee 匿名接口返回 HTTP 200 和空列表，GitHub 匿名请求因限流返回 HTTP 403，已授权接口返回空列表。
+- 未跑测试、未打包、未安装。尚无新版 APK 可用于验证提醒、下载、校验、系统安装和 Shizuku。
 
 ## 4. 未完成事项与下一步第一条指令
 
-1. 先执行 `git status --short --branch` 和 `git log -1 --oneline`。当前用户要求的空配置实现已经完成，无需自行建仓或发布。
-2. 用户提供发版地址后，再将 `gradle.properties` 中 `duji.update.gitee` 和 `duji.update.github` 分别填为 `账号/仓库名`，编译时生效。不要关联同名的装备管理项目。
-3. 发版时保持包名、签名一致，递增 `versionCode`（当前为 1），Release 标签与 APK 的 `versionName` 对应，上传签名 APK。用正文提供新版日志，历史日志仍随应用内置。
+1. 下次发版前先执行 `git status --short --branch` 和 `git log -1 --oneline`，确认起点。保持包名和签名一致，递增 `versionCode`（当前为 1），并将 `versionName` 提升到高于 `v0.1.0-261230` 的版本。
+2. 正式版在 GitHub 和 Gitee 分别发布 Release，标签与 APK 的 `versionName` 一致，正文填写新版日志并附上同一份签名 APK。镜像只负责 Git 数据。
+3. 由用户在已包含更新源的旧版上分别选择两个来源，验证检查、提醒、下载、校验和安装。
 
 ## 5. 关键约束与已排雷结论
 
