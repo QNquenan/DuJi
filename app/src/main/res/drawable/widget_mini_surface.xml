@@ -1,7 +1,14 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="67dp" android:height="67dp"
     android:viewportWidth="67" android:viewportHeight="67">
-    <path android:fillColor="@color/widget_surface" android:strokeColor="@color/widget_edge"
+    <path android:fillColor="@color/widget_surface"
         android:strokeWidth="1.5"
-        android:pathData="M22,0.75 H45 C58.66,0.75 66.25,8.34 66.25,22 V45 C66.25,58.66 58.66,66.25 45,66.25 H22 C8.34,66.25 0.75,58.66 0.75,45 V22 C0.75,8.34 8.34,0.75 22,0.75 Z" />
+        android:pathData="M22,0.75 H45 C58.66,0.75 66.25,8.34 66.25,22 V45 C66.25,58.66 58.66,66.25 45,66.25 H22 C8.34,66.25 0.75,58.66 0.75,45 V22 C0.75,8.34 8.34,0.75 22,0.75 Z">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:startX="0" android:startY="0" android:endX="67" android:endY="67"
+                android:startColor="@color/widget_highlight" android:centerColor="@color/widget_edge"
+                android:endColor="@color/widget_highlight" />
+        </aapt:attr>
+    </path>
 </vector>

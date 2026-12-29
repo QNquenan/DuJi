@@ -50,7 +50,6 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.squircle.squircleBackground
-import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -85,7 +84,6 @@ internal fun WidgetSample(
     GlassCard(
         modifier = Modifier.size(preview.width, preview.height)
             .drawWithContent { with(panel) { drawPanel { drawContent() } } }
-            .squircleBorder(panel.border, panel.edge, preview.corner)
             .semantics(mergeDescendants = true) {},
         colors = GlassCardDefaults.colors(color = surface),
         cornerRadius = preview.corner,
@@ -162,7 +160,10 @@ private fun CalendarSample(event: WidgetDay, mini: Boolean) {
 private fun DayNumber(event: WidgetDay, size: Int, color: Color = MiuixTheme.colorScheme.onSurface, mini: Boolean = false) {
     val days = if (mini && event.elapsed) stringResource(R.string.widget_elapsed, event.days) else event.days.toString()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        SampleText(days, size, FontWeight.SemiBold, color, Modifier.weight(1f, fill = false).alignByBaseline(), minSize = 12)
+        SampleText(
+            days, size, FontWeight.SemiBold, color,
+            Modifier.weight(1f, fill = false).alignByBaseline(), minSize = if (mini) 8 else 12,
+        )
         SampleText(
             pluralStringResource(R.plurals.widget_day_unit, event.days.toInt()), if (size > 32) 14 else 10, color = color,
             modifier = Modifier.alignByBaseline().padding(start = UiSpacing.compactGap),

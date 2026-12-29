@@ -6,6 +6,7 @@ import android.graphics.Picture
 import android.util.Log
 import android.util.LruCache
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -34,22 +35,31 @@ import top.yukonga.miuix.kmp.material.drawGlassShadow
 import top.yukonga.miuix.kmp.squircle.addSquircleRect
 import top.yukonga.miuix.kmp.symbol.VariableSymbolPainter
 
-internal class WidgetSurface(corner: Dp, val color: Color) {
-    // 加法高光在纯白上会饱和，着色器和描边需使用相同的略暗底色。
-    val edge = StatusColors.dayCardShadow.compositeOver(color)
-    val border = 1.5.dp
+internal class WidgetSurface(private val corner: Dp, val color: Color) {
     private val dark = color.luminance() < 0.5f
     private val shape = GlassShape(corner)
     private val shadow = GlassShadow(StatusColors.dayCardShadow, 0f, 6f, 24f, 0.5f)
-    private val stroke = if (dark) GlassEdgeStrokes.MiddleDark else GlassEdgeStrokes.MiddleLight.run {
-        copy(color = this.color.copy(alpha = 0.02f))
+    private val border = 2.dp
+    private val outline = Path()
+    private val edge = (if (dark) Color.White.copy(alpha = 0.08f) else StatusColors.dayCardShadow.copy(alpha = 0.16f))
+        .compositeOver(color)
+    private val highlight = Color.White.copy(alpha = if (dark) 0.28f else 0.9f).compositeOver(color)
+    private val rim = Brush.linearGradient(listOf(highlight, edge, highlight))
+    private val stroke = GlassEdgeStrokes.forTheme(dark).run {
+        copy(width = 1.2.dp, bevel = 1.8.dp, color = this.color.copy(alpha = if (dark) 0.1f else 0.05f))
     }
     private val style = GlassDefaults.style(dark)
 
-    inline fun DrawScope.drawPanel(content: () -> Unit) {
-        drawGlassShadow(shape, shadow, 1f)
+    inline fun DrawScope.drawPanel(glass: Boolean = true, content: () -> Unit) {
+        if (glass) drawGlassShadow(shape, shadow, 1f)
         content()
-        drawGlassEdge(shape, stroke, style, edge, if (dark) 0.5f else 0.8f)
+        // 纯白卡面会让加法高光饱和，先在内沿留出明暗过渡。
+        inset(border.toPx() / 2) {
+            outline.rewind()
+            outline.addSquircleRect(size.width, size.height, (corner - border / 2).toPx())
+            drawPath(outline, rim, style = Stroke(border.toPx()))
+        }
+        if (glass) drawGlassEdge(shape, stroke, style, edge, if (dark) 0.8f else 1f)
     }
 }
 
@@ -63,17 +73,12 @@ internal fun Context.widgetSurface(style: WidgetPreview, color: Int): Bitmap {
     val surface = WidgetSurface(style.corner, Color(color))
     fun render(glass: Boolean) = artwork(style.width + widgetShadowInset * 2, style.height + widgetShadowInset * 2) {
         inset(widgetShadowInset.toPx()) {
-            fun drawCard() {
-                inset(surface.border.toPx() / 2) {
-                    val outline = Path().apply {
-                        addSquircleRect(size.width, size.height, (style.corner - surface.border / 2).toPx())
-                    }
-                    drawPath(outline, surface.edge, style = Stroke(surface.border.toPx()))
+            with(surface) {
+                drawPanel(glass) {
+                    val path = Path().apply { addSquircleRect(size.width, size.height, style.corner.toPx()) }
+                    drawPath(path, surface.color)
                 }
-                val path = Path().apply { addSquircleRect(size.width, size.height, style.corner.toPx()) }
-                drawPath(path, surface.color)
             }
-            if (glass) with(surface) { drawPanel { drawCard() } } else drawCard()
         }
     }
     val bitmap = try {

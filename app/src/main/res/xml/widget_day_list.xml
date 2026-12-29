@@ -7,6 +7,7 @@
     android:description="@string/widget_day_list_description"
     android:initialLayout="@layout/widget_empty"
     android:previewLayout="@layout/widget_day_list"
+    android:previewImage="@drawable/widget_day_list_preview"
     android:resizeMode="horizontal"
     android:updatePeriodMillis="0"
     android:configure="com.quenan.duji.WidgetConfigureActivity"

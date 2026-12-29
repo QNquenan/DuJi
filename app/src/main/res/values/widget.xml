@@ -7,7 +7,8 @@
     <color name="widget_on_accent">#FFFFFF</color>
     <color name="widget_rule">#17000000</color>
     <color name="widget_divider">#E0E0E0</color>
-    <color name="widget_edge">#14000000</color>
+    <color name="widget_edge">#20000000</color>
+    <color name="widget_highlight">#FFFFFF</color>
 
     <style name="WidgetPanel">
         <item name="android:layout_width">match_parent</item>
@@ -63,11 +64,15 @@
     </style>
 
     <style name="WidgetText.Number.Day">
-        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">0dp</item>
         <item name="android:layout_weight">1</item>
+        <item name="android:ellipsize">none</item>
+        <item name="android:autoSizeStepGranularity">1px</item>
     </style>
 
-    <style name="WidgetText.Number.List" parent="WidgetText.Number.Day">
+    <style name="WidgetText.Number.List">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_weight">1</item>
         <item name="android:maxWidth">110dp</item>
         <item name="android:textColor">@color/widget_accent</item>
         <item name="android:textSize">24dp</item>

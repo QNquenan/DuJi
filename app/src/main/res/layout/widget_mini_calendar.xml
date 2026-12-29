@@ -6,13 +6,11 @@
     android:paddingHorizontal="4dp" android:paddingVertical="4dp">
 
     <TextView android:id="@+id/widget_name" style="@style/WidgetText"
+        android:layout_height="0dp" android:layout_weight="1" android:gravity="bottom|center_horizontal"
         android:text="@string/widget_trip" android:textColor="@color/widget_accent"
         android:textSize="11dp" android:autoSizeMaxTextSize="11dp" android:autoSizeMinTextSize="9dp" />
 
-    <LinearLayout style="@style/WidgetDayCount">
-        <TextView android:id="@+id/widget_count" style="@style/WidgetText.Number.Day"
-            android:text="@string/widget_preview_count"
-            android:textSize="26dp" android:autoSizeMaxTextSize="26dp" />
-        <TextView android:id="@+id/widget_unit" style="@style/WidgetText.Unit" />
-    </LinearLayout>
+    <TextView android:id="@+id/widget_count" style="@style/WidgetText.Number.Day"
+        android:layout_weight="2" android:text="@string/widget_preview_mini_count"
+        android:textSize="26dp" android:autoSizeMaxTextSize="26dp" android:autoSizeMinTextSize="8dp" />
 </LinearLayout>

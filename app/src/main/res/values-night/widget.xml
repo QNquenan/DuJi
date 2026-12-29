@@ -6,4 +6,6 @@
     <color name="widget_accent">#277AF7</color>
     <color name="widget_rule">#17F2F2F2</color>
     <color name="widget_divider">#393939</color>
+    <color name="widget_edge">#38FFFFFF</color>
+    <color name="widget_highlight">#70FFFFFF</color>
 </resources>
