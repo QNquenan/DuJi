@@ -360,8 +360,6 @@
     <string name="backup_load">导入</string>
     <string name="backup_import_json">从 JSON 导入</string>
     <string name="backup_import_zip">从 ZIP 导入</string>
-    <string name="backup_import_days_matter">从倒数日导入</string>
-    <string name="backup_unavailable">暂未开放</string>
     <string name="backup_export_json">导出为 JSON</string>
     <string name="backup_export_zip">导出为 ZIP</string>
     <string name="backup_json_privacy">JSON 文件不含壁纸和头像，个人资料未经加密。要保留图片，请导出为 ZIP。</string>

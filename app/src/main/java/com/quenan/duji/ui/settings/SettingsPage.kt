@@ -153,7 +153,6 @@ private fun SettingsSearchResults(
         importExport, stringResource(R.string.backup_import), stringResource(R.string.backup_export),
         stringResource(R.string.backup_import_json), stringResource(R.string.backup_import_zip),
         stringResource(R.string.backup_export_json), stringResource(R.string.backup_export_zip),
-        stringResource(R.string.backup_import_days_matter),
     ).joinToString(" ")
     val terms = remember(query) { query.trim().split(Regex("\\s+")).filter(String::isNotBlank) }
     val showNotifications = terms.all { "$notifications $notificationTerms".contains(it, ignoreCase = true) }

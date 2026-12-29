@@ -393,8 +393,6 @@
     <string name="backup_load">Import</string>
     <string name="backup_import_json">Import from JSON</string>
     <string name="backup_import_zip">Import from ZIP</string>
-    <string name="backup_import_days_matter">Import from Days Matter</string>
-    <string name="backup_unavailable">Unavailable</string>
     <string name="backup_export_json">Export as JSON</string>
     <string name="backup_export_zip">Export as ZIP</string>
     <string name="backup_json_privacy">JSON contains unencrypted personal data and excludes wallpapers and avatars. Choose ZIP to include images.</string>

@@ -183,22 +183,6 @@ internal fun ImportExportPage(viewModel: ImportExportViewModel, onBack: () -> Un
                     )
                 })
             }
-            if (!exporting) {
-                add(DayCardItem("days_matter") {
-                    ArrowPreference(
-                        title = stringResource(R.string.backup_import_days_matter),
-                        enabled = false,
-                        onClick = null,
-                        endActions = {
-                            Text(
-                                text = stringResource(R.string.backup_unavailable),
-                                style = MiuixTheme.textStyles.body2,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            )
-                        },
-                    )
-                })
-            }
         })
         if (exporting) item(key = "overview") {
             GlassCard(
