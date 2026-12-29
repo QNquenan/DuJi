@@ -7,12 +7,14 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.util.Log
 import androidx.annotation.StringRes
 import com.quenan.duji.DujiApplication
 import com.quenan.duji.R
 import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.ui.showToast
+import com.quenan.duji.ui.theme.UiSpacing
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -44,9 +46,14 @@ internal enum class WidgetPreview(
         HomePage.PEOPLE, ProfileWidget::class.java);
 
     val dimensions = "$columns × $rows"
+    val width = span(columns)
+    val height = span(rows)
+    val corner = if (rows == 1) UiSpacing.widgetSmallCorner else UiSpacing.widgetCorner
     val limit get() = if (this == DayList) 3 else 1
     val daily get() = page == HomePage.THOSE_DAYS || page == HomePage.CHECK_IN
     fun component(context: Context) = ComponentName(context, provider)
+
+    private fun span(cells: Int) = UiSpacing.widgetCell * cells + UiSpacing.widgetCellGap * (cells - 1)
 
     fun requestPin(context: Context, ids: List<Long> = emptyList()): Boolean {
         val manager = AppWidgetManager.getInstance(context)
@@ -80,6 +87,10 @@ class PomodoroWidget : WidgetProvider()
 class ProfileWidget : WidgetProvider()
 
 abstract class WidgetProvider : AppWidgetProvider() {
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        onUpdate(context, manager, intArrayOf(appWidgetId))
+    }
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         val style = WidgetPreview.entries.first { it.provider == javaClass }
         receive(context) { update(style, appWidgetIds) }
@@ -106,6 +117,7 @@ class WidgetReceiver : BroadcastReceiver() {
         val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         receive(context) {
             when (intent.action) {
+                Intent.ACTION_MY_PACKAGE_REPLACED -> packageReplaced()
                 PIN -> {
                     val style = WidgetPreview.entries.firstOrNull { it.name == intent.getStringExtra(STYLE) }
                     val ids = intent.getLongArrayExtra(ITEMS)?.toList()

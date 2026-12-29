@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_surface">#FAFFFFFF</color>
-    <color name="widget_ink">#18191E</color>
-    <color name="widget_caption">#62656E</color>
-    <color name="widget_accent">#0067D6</color>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_ink">#000000</color>
+    <color name="widget_caption">#CC000000</color>
+    <color name="widget_accent">#3482FF</color>
     <color name="widget_on_accent">#FFFFFF</color>
-    <color name="widget_rule">#1A151821</color>
-    <color name="widget_edge">#16000000</color>
+    <color name="widget_rule">#17000000</color>
+    <color name="widget_divider">#E0E0E0</color>
+    <color name="widget_edge">#14000000</color>
 
     <style name="WidgetPanel">
         <item name="android:layout_width">match_parent</item>
@@ -14,41 +15,62 @@
         <item name="android:background">@drawable/widget_surface</item>
         <item name="android:orientation">vertical</item>
         <item name="android:gravity">center</item>
-        <item name="android:paddingHorizontal">12dp</item>
-        <item name="android:paddingVertical">12dp</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:paddingVertical">16dp</item>
     </style>
 
+    <!-- 演示使用 fontScale = 1，桌面随整张卡片统一缩放。 -->
     <style name="WidgetText">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/widget_ink</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">16dp</item>
         <item name="android:autoSizeTextType">uniform</item>
-        <item name="android:autoSizeMinTextSize">11sp</item>
-        <item name="android:autoSizeMaxTextSize">16sp</item>
-        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:autoSizeMinTextSize">11dp</item>
+        <item name="android:autoSizeMaxTextSize">16dp</item>
+        <item name="android:autoSizeStepGranularity">1dp</item>
     </style>
 
     <style name="WidgetText.Caption">
         <item name="android:textColor">@color/widget_caption</item>
-        <item name="android:fontFamily">sans-serif</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:autoSizeMaxTextSize">13sp</item>
-        <item name="android:autoSizeMinTextSize">9sp</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">13dp</item>
+        <item name="android:autoSizeMaxTextSize">13dp</item>
+        <item name="android:autoSizeMinTextSize">9dp</item>
     </style>
 
     <style name="WidgetText.Number">
-        <item name="android:layout_height">0dp</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:textSize">56sp</item>
-        <item name="android:autoSizeMaxTextSize">56sp</item>
-        <item name="android:autoSizeMinTextSize">12sp</item>
+        <item name="android:textSize">58dp</item>
+        <item name="android:autoSizeMaxTextSize">58dp</item>
+        <item name="android:autoSizeMinTextSize">12dp</item>
         <item name="android:letterSpacing">-0.04</item>
-        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="WidgetText.Number.List">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:maxWidth">110dp</item>
+        <item name="android:textColor">@color/widget_accent</item>
+        <item name="android:textSize">24dp</item>
+        <item name="android:autoSizeMaxTextSize">24dp</item>
+    </style>
+
+    <style name="WidgetText.Metric">
+        <item name="android:textSize">17dp</item>
+        <item name="android:autoSizeMaxTextSize">17dp</item>
+    </style>
+
+    <style name="WidgetText.Caption.Label">
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textSize">12dp</item>
+        <item name="android:autoSizeMaxTextSize">12dp</item>
+        <item name="android:autoSizeMinTextSize">10dp</item>
     </style>
 </resources>

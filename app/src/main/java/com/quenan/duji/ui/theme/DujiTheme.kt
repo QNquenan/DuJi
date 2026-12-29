@@ -3,16 +3,20 @@ package com.quenan.duji.ui
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.LocalActivity
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.quenan.duji.DujiApplication
 import com.quenan.duji.data.settings.ThemeMode
 import com.quenan.duji.data.settings.AppSettings
+import com.quenan.duji.widget.WidgetPalette
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
@@ -53,7 +57,12 @@ internal fun DujiTheme(viewModel: SettingsViewModel, systemBarAppearance: Boolea
     }
     CompositionLocalProvider(LocalAppSettings provides settings) {
         AppBackNavigation(settings.predictiveBackEnabled) {
-            MiuixTheme(controller = controller, content = content)
+            MiuixTheme(controller = controller) {
+                val app = LocalContext.current.applicationContext as DujiApplication
+                val palette = WidgetPalette(MiuixTheme.colorScheme)
+                LaunchedEffect(app, palette) { app.container.widgets.updatePalette(palette) }
+                content()
+            }
         }
     }
 }

@@ -319,6 +319,14 @@
     <plurals name="widget_day_unit">
         <item quantity="other">天</item>
     </plurals>
+    <string name="widget_preview_title">去看海还有</string>
+    <string name="widget_preview_count">12<font size="14"> 天</font></string>
+    <string name="widget_preview_mini_count">12<font size="10"> 天</font></string>
+    <string name="widget_preview_birthday_count">18<font size="10"> 天</font></string>
+    <string name="widget_preview_festival_count">28<font size="10"> 天</font></string>
+    <string name="widget_preview_current">16 天</string>
+    <string name="widget_preview_month">9 天</string>
+    <string name="widget_preview_total">128 天</string>
     <string name="widget_preview_date">6月21日</string>
     <string name="widget_preview_birthday">6月27日</string>
     <string name="widget_preview_festival">7月7日</string>

@@ -19,10 +19,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -35,11 +33,11 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.quenan.duji.R
 import com.quenan.duji.data.files.PersonAvatarStore
-import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import com.quenan.duji.widget.WidgetContent
 import com.quenan.duji.widget.WidgetDay
 import com.quenan.duji.widget.WidgetPreview
+import com.quenan.duji.widget.WidgetSurface
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
@@ -51,12 +49,6 @@ import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Ok
-import top.yukonga.miuix.kmp.material.GlassDefaults
-import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
-import top.yukonga.miuix.kmp.material.GlassShadow
-import top.yukonga.miuix.kmp.material.GlassShape
-import top.yukonga.miuix.kmp.material.drawGlassEdge
-import top.yukonga.miuix.kmp.material.drawGlassShadow
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -87,31 +79,16 @@ internal fun WidgetSample(
     content: WidgetContent?,
     avatarStore: PersonAvatarStore?,
 ) {
-    val corner = if (preview.rows == 1) UiSpacing.widgetSmallCorner else UiSpacing.widgetCorner
     val colors = MiuixTheme.colorScheme
     val surface = colors.surfaceContainer.copy(alpha = 1f)
-    val dark = surface.luminance() < 0.5f
-    // 加法高光在纯白上会饱和，着色器和描边需使用相同的略暗底色。
-    val edgeBase = StatusColors.dayCardShadow.compositeOver(surface)
+    val panel = remember(preview, surface) { WidgetSurface(preview.corner, surface) }
     GlassCard(
         modifier = Modifier.size(preview.width, preview.height)
-            .drawWithCache {
-                val shape = GlassShape(corner)
-                val shadow = GlassShadow(StatusColors.dayCardShadow, 0f, 6f, 24f, 0.5f)
-                val stroke = if (dark) GlassEdgeStrokes.MiddleDark else GlassEdgeStrokes.MiddleLight.run {
-                    copy(color = color.copy(alpha = 0.02f))
-                }
-                val style = GlassDefaults.style(dark)
-                onDrawWithContent {
-                    drawGlassShadow(shape, shadow, 1f)
-                    drawContent()
-                    drawGlassEdge(shape, stroke, style, edgeBase, if (dark) 0.5f else 0.8f)
-                }
-            }
-            .squircleBorder(1.5.dp, edgeBase, corner)
+            .drawWithContent { with(panel) { drawPanel { drawContent() } } }
+            .squircleBorder(panel.border, panel.edge, preview.corner)
             .semantics(mergeDescendants = true) {},
         colors = GlassCardDefaults.colors(color = surface),
-        cornerRadius = corner,
+        cornerRadius = preview.corner,
         insideMargin = PaddingValues(),
     ) {
         when (content) {
@@ -224,7 +201,7 @@ private fun CheckInSample(item: WidgetContent.CheckIn) {
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         SampleText(item.name, 17, FontWeight.SemiBold, minSize = 11)
-        CheckMark(size = 60.dp, done = item.done)
+        CheckMark(size = UiSpacing.widgetCheckSize, done = item.done)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painterResource(R.drawable.kubai_solid_flame), contentDescription = null,
@@ -249,7 +226,7 @@ private fun CheckInDetailSample(item: WidgetContent.CheckIn) {
                 val status = if (item.done) R.string.check_in_done else R.string.check_in_today
                 SampleText(stringResource(status), 13, color = colors.primary)
             }
-            CheckMark(size = 48.dp, done = item.done)
+            CheckMark(size = UiSpacing.widgetDetailCheckSize, done = item.done)
         }
         Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
             val metrics = listOf(
@@ -278,7 +255,7 @@ private fun CheckMark(size: Dp, done: Boolean) {
             imageVector = remember(done) { (if (done) MiuixIcons.Symbol.Ok else MiuixIcons.Symbol.Add).toImageVector() },
             contentDescription = stringResource(if (done) R.string.check_in_marked else R.string.check_in_today),
             tint = if (done) colors.onPrimary else colors.primary,
-            modifier = Modifier.size(size * 0.62f),
+            modifier = Modifier.size(size * UiSpacing.widgetMarkScale),
         )
     }
 }

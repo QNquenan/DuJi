@@ -77,10 +77,6 @@ import top.yukonga.miuix.kmp.utils.springAnimateToPage
 private const val MaxFlipBlurDp = 8
 private val FlipOutsets = LayerOutsets(all = (MaxFlipBlurDp * 3).dp)
 
-private fun span(cells: Int) = UiSpacing.widgetCell * cells + UiSpacing.widgetCellGap * (cells - 1)
-internal val WidgetPreview.width get() = span(columns)
-internal val WidgetPreview.height get() = span(rows)
-
 @Composable
 internal fun WidgetsPage(onBack: () -> Unit, onChoose: (WidgetPreview) -> Unit) {
     val context = LocalContext.current

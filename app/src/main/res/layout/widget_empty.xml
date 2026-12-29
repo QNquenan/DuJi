@@ -2,9 +2,9 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     style="@style/WidgetPanel"
-    android:padding="4dp">
+    android:paddingHorizontal="4dp" android:paddingVertical="4dp">
 
-    <TextView style="@style/WidgetText.Caption"
+    <TextView android:id="@+id/widget_name" style="@style/WidgetText.Caption"
         android:text="@string/widget_choose_again" android:textColor="@color/widget_accent"
         android:maxLines="2" />
 </LinearLayout>

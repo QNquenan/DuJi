@@ -5,7 +5,9 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.util.Log
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.edit
 import com.quenan.duji.R
 import com.quenan.duji.data.AppContainer
@@ -18,11 +20,61 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.theme.Colors
+import top.yukonga.miuix.kmp.theme.lightColorScheme
+
+internal data class WidgetPalette(
+    val surface: Int,
+    val ink: Int,
+    val caption: Int,
+    val accent: Int,
+    val onAccent: Int,
+) {
+    constructor(colors: Colors) : this(
+        colors.surfaceContainer.copy(alpha = 1f).toArgb(), colors.onSurface.toArgb(),
+        colors.onSurfaceSecondary.toArgb(), colors.primary.toArgb(), colors.onPrimary.toArgb(),
+    )
+}
+
+private fun SharedPreferences.widgetPalette(): WidgetPalette {
+    val defaults = WidgetPalette(lightColorScheme())
+    return WidgetPalette(
+        getInt("surface", defaults.surface), getInt("ink", defaults.ink), getInt("caption", defaults.caption),
+        getInt("accent", defaults.accent), getInt("on_accent", defaults.onAccent),
+    )
+}
 
 internal class DujiWidgets(private val context: Context, private val container: AppContainer) {
     private val manager = AppWidgetManager.getInstance(context)
     private val preferences = context.getSharedPreferences("widgets", Context.MODE_PRIVATE)
     private val mutex = Mutex()
+    private var palette: WidgetPalette? = null
+
+    suspend fun updatePalette(colors: WidgetPalette) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            if (colors == (palette ?: preferences.widgetPalette())) return@withLock
+            palette = colors
+            preferences.edit {
+                putInt("surface", colors.surface)
+                putInt("ink", colors.ink)
+                putInt("caption", colors.caption)
+                putInt("accent", colors.accent)
+                putInt("on_accent", colors.onAccent)
+            }
+            withContext(NonCancellable) { renderAll() }
+        }
+    }
+
+    private suspend fun renderAll() {
+        for (style in WidgetPreview.entries) {
+            for (id in installedIds(style)) render(style, id, selection(id))
+        }
+    }
+
+    suspend fun packageReplaced() = mutex.withLock {
+        scheduleMidnight()
+        renderAll()
+    }
 
     fun styleFor(widgetId: Int): WidgetPreview? {
         val component = manager.getAppWidgetInfo(widgetId)?.provider ?: return null
@@ -116,7 +168,10 @@ internal class DujiWidgets(private val context: Context, private val container: 
             if (configuring && (content == null || content is WidgetContent.Days && content.items.size != ids.size)) {
                 return false
             }
-            manager.updateAppWidget(widgetId, context.widgetViews(container, style, widgetId, content))
+            val colors = palette ?: preferences.widgetPalette().also { palette = it }
+            val views = context.widgetViews(container, style, widgetId, content, colors)
+            val options = manager.getAppWidgetOptions(widgetId)
+            manager.updateAppWidget(widgetId, context.widgetFrame(style, options, colors, views))
             true
         } catch (error: CancellationException) {
             throw error

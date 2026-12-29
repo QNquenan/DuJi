@@ -25,6 +25,9 @@ internal object UiSpacing {
     val widgetCellGap = 24.dp
     val widgetCorner = 32.dp
     val widgetSmallCorner = 20.dp
+    val widgetCheckSize = 60.dp
+    val widgetDetailCheckSize = 48.dp
+    const val widgetMarkScale = 0.62f
     val widgetPageStep = 26.dp
     val widgetPageDot = 6.dp
     val dayItemVertical = 10.dp

@@ -349,6 +349,14 @@
         <item quantity="one">day</item>
         <item quantity="other">days</item>
     </plurals>
+    <string name="widget_preview_title">Beach trip · remaining</string>
+    <string name="widget_preview_count">12<font size="14"> days</font></string>
+    <string name="widget_preview_mini_count">12<font size="10"> days</font></string>
+    <string name="widget_preview_birthday_count">18<font size="10"> days</font></string>
+    <string name="widget_preview_festival_count">28<font size="10"> days</font></string>
+    <string name="widget_preview_current">16 days</string>
+    <string name="widget_preview_month">9 days</string>
+    <string name="widget_preview_total">128 days</string>
     <string name="widget_preview_date">6/21</string>
     <string name="widget_preview_birthday">6/27</string>
     <string name="widget_preview_festival">7/7</string>

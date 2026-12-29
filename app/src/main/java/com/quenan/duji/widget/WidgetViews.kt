@@ -4,12 +4,14 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ImageDecoder
 import android.text.SpannableString
 import android.text.Spanned
-import android.text.style.RelativeSizeSpan
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.TypefaceSpan
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.createBitmap
@@ -20,6 +22,7 @@ import com.quenan.duji.WidgetConfigureActivity
 import com.quenan.duji.data.AppContainer
 import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.ui.personMonogram
+import com.quenan.duji.ui.theme.UiSpacing
 import java.io.IOException
 import kotlin.math.roundToInt
 
@@ -34,6 +37,7 @@ internal suspend fun Context.widgetViews(
     style: WidgetPreview,
     widgetId: Int,
     content: WidgetContent?,
+    colors: WidgetPalette,
 ): RemoteViews {
     fun open(itemId: Long = 0): PendingIntent {
         val action = when (style.page) {
@@ -62,10 +66,14 @@ internal suspend fun Context.widgetViews(
             .setAction(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
         return RemoteViews(packageName, R.layout.widget_empty).apply {
+            setInt(R.id.widget_root, "setBackgroundResource", 0)
+            setTextColor(R.id.widget_name, colors.accent)
             setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(this@widgetViews, widgetId, intent, FLAGS))
         }
     }
     return RemoteViews(packageName, layout).apply {
+        setInt(R.id.widget_root, "setBackgroundResource", 0)
+        fun tint(id: Int) = setColorStateList(id, "setImageTintList", ColorStateList.valueOf(colors.accent))
         when (content) {
             is WidgetContent.Days -> {
                 val list = style == WidgetPreview.DayList
@@ -74,14 +82,21 @@ internal suspend fun Context.widgetViews(
                 if (list) rows.forEachIndexed { index, row ->
                     setViewVisibility(row, if (index < content.items.size) View.VISIBLE else View.GONE)
                 }
+                if (style == WidgetPreview.Calendar) tint(R.id.widget_icon)
                 content.items.forEachIndexed { index, day ->
                     val label = if (day.elapsed) R.string.day_detail_elapsed else R.string.day_detail_remaining
                     val name = if (mini || list && !day.elapsed) day.name else getString(label, day.name)
-                    setTextViewText(if (list) titles[index] else R.id.widget_name, name)
-                    setTextViewText(if (list) counts[index] else R.id.widget_count, dayCount(day, mini, list))
+                    val title = if (list) titles[index] else R.id.widget_name
+                    val count = if (list) counts[index] else R.id.widget_count
+                    setTextViewText(title, name)
+                    setTextColor(title, if (list) colors.ink else colors.accent)
+                    setTextViewText(count, dayCount(day, mini, list))
+                    setTextColor(count, if (list) colors.accent else colors.ink)
                     if (!mini) {
                         val date = getString(R.string.solar_month_day, day.month, day.day)
-                        setTextViewText(if (list) dates[index] else R.id.widget_date, date)
+                        val dateId = if (list) dates[index] else R.id.widget_date
+                        setTextViewText(dateId, date)
+                        setTextColor(dateId, colors.caption)
                     }
                     if (list) setOnClickPendingIntent(rows[index], open(day.id))
                 }
@@ -89,13 +104,19 @@ internal suspend fun Context.widgetViews(
             is WidgetContent.Profile -> {
                 setOnClickPendingIntent(R.id.widget_root, open(content.id))
                 setTextViewText(R.id.widget_name, content.name)
+                setTextColor(R.id.widget_name, colors.ink)
                 setTextViewText(R.id.widget_relationship, content.relationship)
+                setTextColor(R.id.widget_relationship, colors.caption)
                 setViewVisibility(R.id.widget_relationship, if (content.relationship.isBlank()) View.GONE else View.VISIBLE)
                 val photo = content.avatar?.let { widgetAvatar(container, it) }
                 setViewVisibility(R.id.widget_avatar, if (photo == null) View.GONE else View.VISIBLE)
                 setViewVisibility(R.id.widget_monogram, if (photo == null) View.VISIBLE else View.GONE)
                 if (photo != null) setImageViewBitmap(R.id.widget_avatar, photo)
-                else setTextViewText(R.id.widget_monogram, personMonogram(content.name))
+                else {
+                    setTextViewText(R.id.widget_monogram, personMonogram(content.name))
+                    setTextColor(R.id.widget_monogram, colors.onAccent)
+                    setColorStateList(R.id.widget_monogram, "setBackgroundTintList", ColorStateList.valueOf(colors.accent))
+                }
             }
             is WidgetContent.CheckIn -> {
                 setOnClickPendingIntent(R.id.widget_root, open(content.id))
@@ -105,24 +126,37 @@ internal suspend fun Context.widgetViews(
                 setOnClickPendingIntent(R.id.widget_action, PendingIntent.getBroadcast(this@widgetViews, widgetId, action, FLAGS))
                 val state = getString(if (content.done) R.string.check_in_done else R.string.check_in_today)
                 setContentDescription(R.id.widget_action, state)
-                setImageViewResource(R.id.widget_action, if (content.done) R.drawable.widget_check else R.drawable.widget_check_pending)
+                val diameter = if (style == WidgetPreview.CheckIn) UiSpacing.widgetCheckSize else UiSpacing.widgetDetailCheckSize
+                setImageViewBitmap(R.id.widget_action, widgetCheckMark(diameter, content.done, colors.accent, colors.onAccent))
                 setTextViewText(R.id.widget_name, content.name)
+                setTextColor(R.id.widget_name, colors.ink)
                 if (style == WidgetPreview.CheckIn) {
+                    tint(R.id.widget_icon)
                     setTextViewText(R.id.widget_streak, getString(R.string.widget_streak, content.streak))
+                    setTextColor(R.id.widget_streak, colors.ink)
                 } else {
-                    fun metric(id: Int, count: Int) {
+                    fun metric(id: Int, label: Int, count: Int) {
                         setTextViewText(id, resources.getQuantityString(R.plurals.check_in_days, count, count))
+                        setTextColor(id, colors.ink)
+                        setTextColor(label, colors.caption)
                     }
                     setTextViewText(R.id.widget_status, state)
-                    metric(R.id.widget_streak, content.streak)
-                    metric(R.id.widget_this_month, content.month)
-                    metric(R.id.widget_total, content.total)
+                    setTextColor(R.id.widget_status, colors.accent)
+                    metric(R.id.widget_streak, R.id.widget_streak_label, content.streak)
+                    metric(R.id.widget_this_month, R.id.widget_month_label, content.month)
+                    metric(R.id.widget_total, R.id.widget_total_label, content.total)
                 }
             }
             is WidgetContent.Pomodoro -> {
                 val settings = content.settings
                 val rounds = settings.focusRounds
                 setOnClickPendingIntent(R.id.widget_root, open())
+                tint(R.id.widget_ring)
+                setTextColor(R.id.widget_duration, colors.ink)
+                setTextColor(R.id.widget_focus, colors.caption)
+                setTextColor(R.id.widget_rounds, colors.ink)
+                setTextColor(R.id.widget_short, colors.caption)
+                setTextColor(R.id.widget_long, colors.caption)
                 setTextViewText(R.id.widget_duration, getString(R.string.widget_minutes, settings.focusMinutes))
                 setTextViewText(R.id.widget_rounds, resources.getQuantityString(R.plurals.pomodoro_rounds, rounds, rounds))
                 fun pause(title: Int, minutes: Int) = getString(R.string.widget_break, getString(title), minutes)
@@ -136,14 +170,17 @@ internal suspend fun Context.widgetViews(
 private fun Context.dayCount(day: WidgetDay, mini: Boolean, list: Boolean): CharSequence {
     val number = if (mini && day.elapsed) getString(R.string.widget_elapsed, day.days) else day.days.toString()
     val unit = resources.getQuantityString(R.plurals.widget_day_unit, day.days.toInt())
-    return SpannableString("$number $unit").apply {
-        setSpan(RelativeSizeSpan(if (list || mini) 0.48f else 0.3f), number.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    return SpannableString("$number\u2002$unit").apply {
+        val flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        setSpan(AbsoluteSizeSpan(8, true), number.length, number.length + 1, flags)
+        setSpan(AbsoluteSizeSpan(if (list || mini) 10 else 14, true), number.length + 1, length, flags)
+        setSpan(TypefaceSpan("sans-serif-medium"), number.length + 1, length, flags)
     }
 }
 
 private suspend fun Context.widgetAvatar(container: AppContainer, path: String): Bitmap? {
     val file = container.files.resolve(path) ?: return null
-    val pixels = (resources.displayMetrics.density * 42).roundToInt().coerceIn(1, 192)
+    val pixels = (resources.displayMetrics.density * 44).roundToInt().coerceIn(1, 192)
     return try {
         val image = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, _, _ ->
             decoder.setTargetSize(pixels, pixels)
