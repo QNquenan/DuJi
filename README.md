@@ -1,5 +1,7 @@
 # 嘟记 · Duji
 
+[GitHub 主仓库](https://github.com/QNquenan/DuJi) · [Gitee 镜像](https://gitee.com/QNquenan/DuJi)
+
 嘟记是一款用 Kotlin、Jetpack Compose 和 Miuix 编写的 Android 应用。日子、人物档案和打卡记录保存在本机，人物生日可以关联到「那些日子」。
 
 ## 功能与源码入口
@@ -48,3 +50,7 @@
 ```
 
 开发前阅读 [AGENTS.md](AGENTS.md)，修改 UI 前阅读 [UI 规范](docs/ui.md)，变更数据库结构时查阅 [Room 迁移记录](app/schemas/README.md)。按仓库约定，自动化助手不运行测试，打包和真机验收由用户执行。
+
+## 许可协议
+
+嘟记的原创代码和文档采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。Miuix 示例沿用 [Apache-2.0](example/android/LICENSE)，[Kubai Icons](app/src/main/assets/licenses/Kubai-Icons.txt) 等第三方内容遵循各自的原始许可。
