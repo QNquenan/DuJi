@@ -70,7 +70,7 @@ internal val changelog = listOf(
 
 internal val currentRelease = changelog.firstOrNull { it.version == BuildConfig.VERSION_NAME }
 
-internal fun LazyListScope.currentReleaseNotes(release: ChangelogEntry, changes: Array<String>, margin: Dp) {
+internal fun LazyListScope.currentReleaseNotes(version: String, date: String, changes: List<String>, margin: Dp) {
     item { Spacer(Modifier.height(UiSpacing.cardGap)) }
     groupedCardItems(
         horizontalPadding = margin,
@@ -83,11 +83,11 @@ internal fun LazyListScope.currentReleaseNotes(release: ChangelogEntry, changes:
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = release.version, modifier = Modifier.weight(1f),
+                        text = version, modifier = Modifier.weight(1f),
                         fontSize = 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp,
                     )
                     Text(
-                        text = release.date, color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        text = date, color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         fontSize = 12.sp, letterSpacing = 0.3.sp,
                     )
                 }

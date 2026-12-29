@@ -33,6 +33,7 @@ import com.quenan.duji.PageRequest
 import com.quenan.duji.R
 import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.data.settings.PomodoroSettings
+import com.quenan.duji.data.update.UpdateRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -70,6 +71,8 @@ private enum class MainTab(val title: Int, val icon: VariableSymbol) {
 
 @Composable
 internal fun MainPage(
+    updates: UpdateRepository,
+    onOpenUpdates: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenFocusStats: () -> Unit,
     requestedPage: PageRequest?,
@@ -211,6 +214,10 @@ internal fun MainPage(
                 }
             },
         ) { contentPadding ->
+            UpdateReminder(
+                updates, backdrop, onOpenUpdates,
+                enabled = !daySearchExpanded && !peopleSearchExpanded && !showAddSheet && checkInSelection == null,
+            )
             PersonActionOverlays(peopleViewModel, backdrop)
             if (addSheetMounted) {
                 AddDaySheet(

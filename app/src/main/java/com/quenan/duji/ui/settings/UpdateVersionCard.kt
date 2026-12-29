@@ -6,6 +6,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,7 +61,7 @@ import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun UpdateVersionCard(dark: Boolean, onChangelog: () -> Unit, modifier: Modifier = Modifier) {
+internal fun UpdateVersionCard(dark: Boolean, status: String, onChangelog: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MiuixTheme.colorScheme
     val ink = colors.onSurface
     val surface = lerp(colors.surfaceContainer, colors.primary, if (dark) 0.12f else 0.08f)
@@ -97,7 +98,7 @@ internal fun UpdateVersionCard(dark: Boolean, onChangelog: () -> Unit, modifier:
                 currentRelease?.let { VersionSummary(it, ink) }
             }
             Spacer(Modifier.weight(1f))
-            VersionFooter(cardBackdrop, dark, onChangelog)
+            VersionFooter(cardBackdrop, dark, status, onChangelog)
         }
     }
 }
@@ -178,26 +179,29 @@ private fun VersionNumber(number: String, ink: Color) {
 }
 
 @Composable
-private fun VersionFooter(backdrop: Backdrop?, dark: Boolean, onChangelog: () -> Unit) {
+private fun VersionFooter(backdrop: Backdrop?, dark: Boolean, status: String, onChangelog: () -> Unit) {
     val ink = MiuixTheme.colorScheme.onSurface
     val secondary = MiuixTheme.colorScheme.onSurfaceVariantSummary
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
         Row(
-            modifier = Modifier.updateGlass(backdrop, StatusColors.updateStatusFill(dark), if (dark) 0.45f else 0.55f)
+            modifier = Modifier.weight(1f, fill = false)
+                .updateGlass(backdrop, StatusColors.updateStatusFill(dark), if (dark) 0.45f else 0.55f)
                 .padding(horizontal = UiSpacing.updateStatusHorizontal, vertical = UiSpacing.inlineGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(5.dp).squircleBackground(ink.copy(alpha = 0.30f), 2.5.dp))
             Spacer(Modifier.width(7.dp))
             Text(
-                text = stringResource(R.string.update_status_none),
+                text = status,
                 color = ink.copy(alpha = 0.85f),
                 fontWeight = FontWeight.Normal,
                 fontSize = 14.sp,
                 maxLines = 1,
             )
         }
-        Spacer(Modifier.weight(1f))
         Row(
             modifier = Modifier.squircleSurface(Color.Transparent, UiSpacing.itemGap)
                 .clickable(role = Role.Button, onClick = onChangelog)

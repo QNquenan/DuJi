@@ -68,6 +68,7 @@ private val OpenMotion = NavMotion(programmatic = Open, commit = Close, cancel =
 private val CloseMotion = NavMotion(programmatic = Close, commit = Close, cancel = Open)
 
 internal class ChangelogFlip(private val opening: () -> Boolean) : NavTransition {
+    var showingLog by mutableStateOf(false)
     var bounds by mutableStateOf(Rect.Zero)
     var face by mutableStateOf<GraphicsLayer?>(null)
     override val motion get() = if (opening()) OpenMotion else CloseMotion
@@ -112,9 +113,11 @@ private fun GraphicsLayerScope.backBend(curve: Float): Float {
 @Composable
 internal fun UpdateFlipBackground(flip: ChangelogFlip, dark: Boolean, content: @Composable (Modifier) -> Unit) {
     val nav = LocalNavTransitionScope.current
-    val rotation = remember(nav) { computedStateOf { nav.flipRotation(nav.relativeDepth) } }
+    val rotation = remember(nav, flip) {
+        computedStateOf { if (flip.showingLog) nav.flipRotation(nav.relativeDepth) else 0f }
+    }
     val lifted by remember(rotation) { computedStateOf { rotation.value > 0f } }
-    val covered by remember(nav) { computedStateOf { nav.relativeDepth >= 1f } }
+    val covered by remember(nav, flip) { computedStateOf { flip.showingLog && nav.relativeDepth >= 1f } }
     val dim = StatusColors.updateFlipDim(dark)
     val surface = MiuixTheme.colorScheme.surface
     val face = rememberGraphicsLayer()
@@ -194,6 +197,10 @@ private class CardPosition {
 
 @Composable
 internal fun ChangelogFlipLayer(flip: ChangelogFlip, screenCorner: Dp, content: @Composable () -> Unit) {
+    DisposableEffect(flip) {
+        flip.showingLog = true
+        onDispose { flip.showingLog = false }
+    }
     val nav = LocalNavTransitionScope.current
     val frontRotation by remember(nav) {
         computedStateOf { nav.flipRotation(nav.relativeDepth + 1f).coerceAtMost(0.5f) }

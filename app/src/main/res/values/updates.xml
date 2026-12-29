@@ -1,0 +1,30 @@
+<resources>
+    <string name="update_no_source">No source</string>
+    <string name="update_channel">Update channel</string>
+    <string name="update_stable">Stable</string>
+    <string name="update_source">Download source</string>
+    <string name="update_beta_source">Beta releases use Gitee only</string>
+    <string name="update_auto">Check daily for updates</string>
+    <string name="update_remind">Notify me about new versions</string>
+    <string name="update_found">New version %1$s</string>
+    <string name="update_ignore">Skip version</string>
+    <string name="update_open">View update</string>
+    <string name="update_now">Update now</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_available">Update available</string>
+    <string name="update_install">Install now</string>
+    <string name="update_installing">Installing…</string>
+    <string name="update_download">Downloading…</string>
+    <string name="update_progress">Downloading %1$d%%</string>
+    <string name="update_verify">Verifying…</string>
+    <string name="update_latest">Up to date</string>
+    <string name="update_not_configured">This update source is not configured</string>
+    <string name="update_failed">Could not check for updates. Try again later.</string>
+    <string name="update_missing">No APK available for this release. Check again later.</string>
+    <string name="update_invalid">APK verification failed. Check the version and signing certificate.</string>
+    <string name="update_download_failed">Download failed. Try again.</string>
+    <string name="update_save_failed">Could not save update settings</string>
+    <string name="update_install_failed">Could not open the installer</string>
+    <string name="update_allow">Allow Duji to install apps and try again</string>
+    <string name="update_store_failed">Could not open the app store</string>
+</resources>

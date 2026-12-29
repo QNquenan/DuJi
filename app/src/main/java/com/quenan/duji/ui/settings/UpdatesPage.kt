@@ -1,6 +1,8 @@
 package com.quenan.duji.ui
 
 import android.os.Build
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -26,11 +28,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.quenan.duji.data.update.UpdateRepository
+import com.quenan.duji.data.update.UpdateStage
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quenan.duji.R
@@ -40,7 +41,6 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
@@ -60,10 +60,17 @@ import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun UpdatesPage(flip: ChangelogFlip, onBack: () -> Unit, onChangelog: () -> Unit) {
+internal fun UpdatesPage(
+    updates: UpdateRepository,
+    onPreferences: () -> Unit,
+    flip: ChangelogFlip,
+    onBack: () -> Unit,
+    onChangelog: () -> Unit,
+) {
+    UpdateFeedback(updates)
     UpdatePageTheme { dark ->
         UpdateFlipBackground(flip, dark) { cardModifier ->
-            UpdateContent(dark, onBack, onChangelog, cardModifier)
+            UpdateContent(updates, onPreferences, dark, onBack, onChangelog, cardModifier)
         }
     }
 }
@@ -96,7 +103,19 @@ internal fun UpdateBackButton(onBack: () -> Unit) {
 }
 
 @Composable
-private fun UpdateContent(dark: Boolean, onBack: () -> Unit, onChangelog: () -> Unit, cardModifier: Modifier) {
+private fun UpdateContent(
+    updates: UpdateRepository, onPreferences: () -> Unit, dark: Boolean,
+    onBack: () -> Unit, onChangelog: () -> Unit, cardModifier: Modifier,
+) {
+    val context = LocalContext.current
+    val state by updates.state.collectAsStateWithLifecycle()
+    val remote = state.release
+    val status = stringResource(when {
+        state.stage == UpdateStage.CHECKING -> R.string.update_checking
+        remote != null -> R.string.update_available
+        state.options.effectiveSource.repository.isEmpty() -> R.string.update_no_source
+        else -> R.string.update_status_none
+    })
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val margin = if (wide) UiSpacing.updateWideHorizontal else UiSpacing.updatePageHorizontal
     val topGap = if (wide) UiSpacing.section else UiSpacing.cardGap
@@ -139,42 +158,42 @@ private fun UpdateContent(dark: Boolean, onBack: () -> Unit, onChangelog: () -> 
                         modifier = Modifier.size(23.dp),
                     )
                 },
-                entries = listOf(DropdownEntry(listOf(DropdownItem(text = stringResource(R.string.update_preferences))))),
+                entries = listOf(DropdownEntry(buildList {
+                    if (remote != null && !state.busy) add(DropdownItem(
+                        text = stringResource(R.string.check_for_updates),
+                        onClick = { menuOpen = false; updates.check(manual = true) },
+                    ))
+                    add(DropdownItem(
+                        text = stringResource(R.string.update_preferences),
+                        onClick = { menuOpen = false; onPreferences() },
+                    ))
+                })),
             )
         },
         bottomBar = {
-            Box(
+            UpdateAction(
+                updates, state, backdrop, dark,
                 modifier = Modifier.fillMaxWidth().horizontalCutoutPadding().navigationBarsPadding()
                     .padding(horizontal = margin + UiSpacing.cardContent)
                     .padding(bottom = UiSpacing.updateActionBottom)
-                    .height(UiSpacing.updateActionHeight)
-                    .updateGlass(backdrop, StatusColors.updateActionFill(dark), if (dark) 0.55f else 0.65f)
-                    .semantics(mergeDescendants = true) {
-                        role = Role.Button
-                        disabled()
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.check_for_updates),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = StatusColors.updateActionText(dark),
-                    maxLines = 1,
-                )
-            }
+                    .height(UiSpacing.updateActionHeight),
+            )
         },
     ) {
         item { Spacer(Modifier.height(topGap - TopAppBarDefaults.LargeTitleBottomPadding)) }
         item(key = "version") {
             Box(Modifier.fillMaxWidth().padding(horizontal = margin), contentAlignment = Alignment.TopCenter) {
                 UpdateVersionCard(
-                    dark, onChangelog,
+                    dark, status, onChangelog,
                     Modifier.widthIn(max = UiSpacing.updateCardMaxWidth).fillMaxWidth().then(cardModifier),
                 )
             }
         }
-        if (release != null && changes != null) currentReleaseNotes(release, changes, margin)
+        if (remote != null && remote.notes.isNotEmpty()) {
+            currentReleaseNotes(remote.tag, remote.date, remote.notes, margin)
+        } else if (release != null && changes != null) {
+            currentReleaseNotes(release.version, release.date, changes.asList(), margin)
+        }
         if (showStore) {
             item(key = "store") {
                 Card(
@@ -183,7 +202,11 @@ private fun UpdateContent(dark: Boolean, onBack: () -> Unit, onChangelog: () -> 
                     insideMargin = PaddingValues(),
                     cornerRadius = UiSpacing.updateCardCorner,
                 ) {
-                    ArrowPreference(title = stringResource(R.string.update_store), onClick = null)
+                    ArrowPreference(title = stringResource(R.string.update_store), onClick = {
+                        val uri = Uri.parse("market://details?id=${context.packageName}")
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                            .onFailure { context.showToast(context.getString(R.string.update_store_failed)) }
+                    })
                 }
             }
         }

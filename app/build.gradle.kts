@@ -21,9 +21,17 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "v0.1.0-261230"
+        for (source in listOf("gitee", "github")) {
+            val repository = providers.gradleProperty("duji.update.$source").orNull.orEmpty().trim()
+            require(repository.isEmpty() || repository.matches(Regex("[A-Za-z0-9_-]+/[A-Za-z0-9_-][A-Za-z0-9_.-]*"))) {
+                "duji.update.$source must be owner/repository"
+            }
+            buildConfigField("String", "${source.uppercase()}_REPOSITORY", "\"$repository\"")
+        }
     }
 
     buildFeatures {
+        aidl = true
         buildConfig = true
         compose = true
     }
@@ -53,6 +61,8 @@ room {
 }
 
 dependencies {
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)

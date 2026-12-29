@@ -9,6 +9,7 @@ import com.quenan.duji.data.files.PrivateFileStore
 import com.quenan.duji.data.files.DayBackgroundStore
 import com.quenan.duji.data.files.PersonAvatarStore
 import com.quenan.duji.data.settings.SettingsRepository
+import com.quenan.duji.data.update.UpdateRepository
 import com.quenan.duji.data.people.PersonRepository
 import com.quenan.duji.data.pomodoro.PomodoroStatsRepository
 import com.quenan.duji.notification.CheckInReminders
@@ -23,6 +24,7 @@ internal class AppContainer(context: Context) {
     val checkIns by lazy { CheckInRepository(database.checkInDao(), widgets::checkInChanged) }
     val dayTime by lazy { DayTimeSource(appContext) }
     val settings by lazy { SettingsRepository(appContext, widgets::pomodoroChanged) }
+    val updates by lazy { UpdateRepository(appContext) }
     val reminders by lazy { CheckInReminders(appContext, this) }
     val pomodoroStats by lazy { PomodoroStatsRepository(appContext) }
     val files by lazy { PrivateFileStore(appContext) }

@@ -48,6 +48,7 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
         val notifications = settings.notifications
         val scope = rememberCoroutineScope()
         LifecycleResumeEffect(container) {
+            container.updates.check()
             scope.launch { container.widgets.refreshDaily() }
             onPauseOrDispose { }
         }
@@ -99,6 +100,8 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
                 val checkInViewModel: CheckInViewModel = viewModel(factory = checkInFactory)
                 NavigationPage {
                     MainPage(
+                        updates = container.updates,
+                        onOpenUpdates = { push(route, AppRoute.Updates) },
                         onOpenSettings = { push(route, AppRoute.Settings) },
                         onOpenFocusStats = { push(route, AppRoute.FocusStats) },
                         requestedPage = requestedPage?.takeIf { backStack.lastOrNull() == route },
@@ -155,10 +158,17 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
             entry<AppRoute.Updates>(contentKey = { it.savedKey }) { route ->
                 NavigationPage {
                     UpdatesPage(
+                        updates = container.updates,
+                        onPreferences = { push(route, AppRoute.UpdatePreferences) },
                         flip = changelogFlip,
                         onBack = { pop(route) },
                         onChangelog = { push(route, AppRoute.Changelog) },
                     )
+                }
+            }
+            entry<AppRoute.UpdatePreferences>(contentKey = { it.savedKey }) { route ->
+                NavigationPage {
+                    UpdatePreferencesPage(container.updates, onBack = { pop(route) })
                 }
             }
             entry<AppRoute.Changelog>(contentKey = { it.savedKey }, transition = changelogFlip) { route ->
