@@ -4,12 +4,14 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quenan.duji.R
+import com.quenan.duji.data.backup.BackupFormat
 import com.quenan.duji.data.backup.BackupPreview
 import com.quenan.duji.data.backup.BackupRepository
 import com.quenan.duji.data.backup.BackupSummary
 import com.quenan.duji.data.backup.BackupTooLarge
 import com.quenan.duji.data.backup.ImportResult
 import com.quenan.duji.data.backup.InvalidBackup
+import com.quenan.duji.data.backup.NoLegacyRecords
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -51,13 +53,13 @@ internal class ImportExportViewModel(private val repository: BackupRepository) :
         refresh.value++
     }
 
-    fun export(uri: Uri) = runTransfer(TransferState.Exporting) {
-        repository.export(uri)
+    fun export(uri: Uri, format: BackupFormat) = runTransfer(TransferState.Exporting) {
+        repository.export(uri, format)
         R.string.backup_exported
     }
 
-    fun read(uri: Uri) = runTransfer(TransferState.Reading) {
-        val result = repository.importBackup(uri) { backup ->
+    fun read(uri: Uri, format: BackupFormat) = runTransfer(TransferState.Reading) {
+        val result = repository.importBackup(uri, format) { backup ->
             val preview = TransferState.Preview(backup)
             transfer.value = preview
             preview.decision.await().also { if (it) transfer.value = TransferState.Importing }
@@ -79,6 +81,8 @@ internal class ImportExportViewModel(private val repository: BackupRepository) :
                 throw error
             } catch (_: BackupTooLarge) {
                 R.string.backup_too_large
+            } catch (_: NoLegacyRecords) {
+                R.string.backup_legacy_empty
             } catch (_: InvalidBackup) {
                 R.string.backup_invalid
             } catch (_: Exception) {

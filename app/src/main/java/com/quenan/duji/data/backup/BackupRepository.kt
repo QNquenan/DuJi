@@ -21,7 +21,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-internal data class BackupPreview(val createdAt: Long, val summary: BackupSummary)
+internal data class BackupPreview(
+    val createdAt: Long?,
+    val summary: BackupSummary,
+    val legacy: LegacyBackupInfo?,
+)
 
 internal enum class ImportResult { IMPORTED, UNCHANGED, FOCUS_FAILED }
 
@@ -31,7 +35,7 @@ internal class BackupRepository(
     private val days: DayRepository,
     files: PrivateFileStore,
     private val stats: PomodoroStatsRepository,
-    private val onCheckInsImported: suspend () -> Unit,
+    private val onImported: suspend (Boolean, Boolean) -> Unit,
 ) {
     private val dao = database.backupDao()
     private val archive = BackupArchive(context, files, days)
@@ -40,43 +44,63 @@ internal class BackupRepository(
         BackupSummary(counts, history.size)
     }
 
-    suspend fun export(uri: Uri) = withContext(Dispatchers.IO) {
+    suspend fun export(uri: Uri, format: BackupFormat) = withContext(Dispatchers.IO) {
         require(uri.scheme == ContentResolver.SCHEME_CONTENT)
         val focus = stats.snapshot()
         val data = database.withTransaction {
             BackupManifest(System.currentTimeMillis(), dao.days(), dao.people(), dao.items(), dao.records(), focus)
         }
-        archive.export(uri, data)
+        archive.export(uri, data, format)
     }
 
     suspend fun importBackup(
         uri: Uri,
+        format: BackupFormat,
         confirm: suspend (BackupPreview) -> Boolean,
     ): ImportResult? = withContext(Dispatchers.IO) {
         require(uri.scheme == ContentResolver.SCHEME_CONTENT)
-        archive.read(uri) { data, zip ->
-            if (!confirm(BackupPreview(data.createdAt, data.summary))) return@read null
+        archive.read(uri, format) { data, zip ->
+            if (!confirm(BackupPreview(data.createdAt, data.summary, data.legacy))) return@read null
             imports.withLock { merge(data, zip) }
         }
     }
 
-    private suspend fun merge(data: BackupManifest, zip: ZipFile): ImportResult {
-        val existingDays = dao.dayIdentities().groupIds({ it.createdAt to it.name }, { it.id })
-        val existingPeople = dao.personIdentities().groupIds({ it.createdAt to it.name }, { it.id })
-        val dayIds = mutableMapOf<Long, Long>()
-        val newDays = data.days.filter { day ->
-            val id = existingDays[day.createdAt to day.draft.name]?.removeFirstOrNull()
-            if (id != null) dayIds[day.id] = id
-            id == null
+    private suspend fun merge(data: BackupManifest, zip: ZipFile?): ImportResult {
+        val legacy = data.legacy != null
+        val existingDays = dao.dayIdentities().groupMatches {
+            Triple(it.createdAt, it.name, it.targetEpochDay.takeIf { legacy })
         }
-        val newPeople = data.people.filter { existingPeople[it.createdAt to it.name]?.removeFirstOrNull() == null }
+        val existingPeople = dao.personIdentities().groupMatches { it.createdAt to it.name }
+        val dayIds = mutableMapOf<Long, Long>()
+        val backgrounds = mutableMapOf<Long, String>()
+        val avatars = mutableMapOf<Long, String>()
+        val newDays = data.days.filter { day ->
+            val key = Triple(day.createdAt, day.draft.name, day.draft.targetEpochDay.takeIf { legacy })
+            val local = existingDays[key]?.removeFirstOrNull() ?: return@filter true
+            dayIds[day.id] = local.id
+            if (local.image == null && day.backgroundPath != null && local.targetEpochDay == day.draft.targetEpochDay) {
+                backgrounds[local.id] = day.backgroundPath
+            }
+            false
+        }
+        val newPeople = data.people.filter { person ->
+            val local = existingPeople[person.createdAt to person.name]?.removeFirstOrNull() ?: return@filter true
+            if (local.image == null && person.avatarPath != null) avatars[local.id] = person.avatarPath
+            false
+        }
         val images = mutableMapOf<String, File>()
+        fun imagePath(name: String) = "attachments/${images.getValue(name).name}"
         var committed = false
         try {
-            val names = newDays.mapNotNull { it.backgroundPath } + newPeople.mapNotNull { it.avatarPath }
+            val names = buildList {
+                newDays.mapNotNullTo(this) { it.backgroundPath }
+                newPeople.mapNotNullTo(this) { it.avatarPath }
+                addAll(backgrounds.values)
+                addAll(avatars.values)
+            }
             for (name in names) {
                 currentCoroutineContext().ensureActive()
-                images[name] = archive.extractImage(zip, name)
+                images[name] = archive.extractImage(requireNotNull(zip), name)
             }
             currentCoroutineContext().ensureActive()
             return withContext(NonCancellable) {
@@ -91,15 +115,17 @@ internal class BackupRepository(
                             )
                         }
                         dayIds[day.id] = database.dayDao().insert(current.copy(
-                            id = 0, backgroundPath = day.backgroundPath?.let { "attachments/${images.getValue(it).name}" },
+                            id = 0, backgroundPath = day.backgroundPath?.let(::imagePath),
                         ))
                     }
                     for (person in newPeople) {
                         database.personDao().insert(person.copy(
                             id = 0, linkedBirthdayId = person.linkedBirthdayId?.let(dayIds::getValue),
-                            avatarPath = person.avatarPath?.let { "attachments/${images.getValue(it).name}" },
+                            avatarPath = person.avatarPath?.let(::imagePath),
                         ))
                     }
+                    for ((id, name) in backgrounds) check(dao.restoreBackground(id, imagePath(name)) == 1)
+                    for ((id, name) in avatars) check(dao.restoreAvatar(id, imagePath(name)) == 1)
                     mergeCheckIns(data)
                 }
                 committed = true
@@ -110,10 +136,11 @@ internal class BackupRepository(
                 } catch (_: Exception) {
                     null
                 }
-                if (checkInsChanged) runCatching { onCheckInsImported() }
+                val imagesChanged = backgrounds.isNotEmpty() || avatars.isNotEmpty()
+                if (imagesChanged || checkInsChanged) runCatching { onImported(imagesChanged, checkInsChanged) }
                 when {
                     focusDays == null -> ImportResult.FOCUS_FAILED
-                    newDays.isEmpty() && newPeople.isEmpty() && !checkInsChanged && focusDays == 0 ->
+                    newDays.isEmpty() && newPeople.isEmpty() && !imagesChanged && !checkInsChanged && focusDays == 0 ->
                         ImportResult.UNCHANGED
                     else -> ImportResult.IMPORTED
                 }
@@ -125,10 +152,10 @@ internal class BackupRepository(
 
     private suspend fun mergeCheckIns(data: BackupManifest): Boolean {
         if (data.items.isEmpty()) return false
-        val existing = dao.items().groupIds({ it.name }, { it.id })
+        val existing = dao.items().groupMatches { it.name }
         var changed = false
         val itemIds = data.items.associate { item ->
-            val id = existing[item.name]?.removeFirstOrNull()
+            val id = existing[item.name]?.removeFirstOrNull()?.id
                 ?: database.checkInDao().insert(item.copy(id = 0)).also { changed = true }
             item.id to id
         }
@@ -140,8 +167,8 @@ internal class BackupRepository(
     }
 }
 
-private fun <T, K> List<T>.groupIds(key: (T) -> K, id: (T) -> Long): Map<K, ArrayDeque<Long>> {
-    val groups = mutableMapOf<K, ArrayDeque<Long>>()
-    for (row in this) groups.getOrPut(key(row)) { ArrayDeque(1) }.add(id(row))
+private fun <T, K> List<T>.groupMatches(key: (T) -> K): Map<K, ArrayDeque<T>> {
+    val groups = mutableMapOf<K, ArrayDeque<T>>()
+    for (row in this) groups.getOrPut(key(row)) { ArrayDeque(1) }.add(row)
     return groups
 }

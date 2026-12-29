@@ -35,12 +35,23 @@ internal class BackupArchive(
 ) {
     private val resolver get() = context.contentResolver
 
-    suspend fun export(uri: Uri, data: BackupManifest) = temporaryFile { file ->
+    suspend fun export(uri: Uri, data: BackupManifest, format: BackupFormat) = temporaryFile { file ->
+        when (format) {
+            BackupFormat.JSON -> file.outputStream().use { data.write(it, format) }
+            BackupFormat.ZIP -> writeZip(file, data)
+        }
+        if (file.length() > format.maxSize) throw BackupTooLarge()
+        val output = resolver.openOutputStream(uri, "wt") ?: throw IOException("Cannot open destination")
+        output.use { file.inputStream().use { input -> input.copyTo(it) } }
+        Unit
+    }
+
+    private suspend fun writeZip(file: File, data: BackupManifest) {
         var total = 0L
         ZipOutputStream(file.outputStream().buffered()).use { zip ->
             val manifest = ZipEntry(ManifestName)
             zip.putNextEntry(manifest)
-            data.write(zip)
+            data.write(zip, BackupFormat.ZIP)
             zip.closeEntry()
             total += manifest.size
             if (total > MaxManifest) throw BackupTooLarge()
@@ -57,17 +68,24 @@ internal class BackupArchive(
                 zip.closeEntry()
             }
         }
-        if (file.length() > MaxArchive) throw BackupTooLarge()
-        val output = resolver.openOutputStream(uri, "wt") ?: throw IOException("Cannot open destination")
-        output.use { file.inputStream().use { input -> input.copyTo(it) } }
-        Unit
     }
 
-    suspend fun <T> read(uri: Uri, block: suspend (BackupManifest, ZipFile) -> T): T = temporaryFile { file ->
+    suspend fun <T> read(
+        uri: Uri,
+        format: BackupFormat,
+        block: suspend (BackupManifest, ZipFile?) -> T,
+    ): T = temporaryFile { file ->
         val input = resolver.openInputStream(uri) ?: throw IOException("Cannot open backup")
         input.use {
-            val source = LimitedInput(it, MaxArchive, currentCoroutineContext())
+            val source = LimitedInput(it, format.maxSize, currentCoroutineContext())
             file.outputStream().use { output -> source.copyTo(output) }
+        }
+        if (format == BackupFormat.JSON) {
+            val manifest = parseBackup {
+                file.inputStream().use { readManifest(it, days, format) }
+                    .also { require(it.images.isEmpty()) }
+            }
+            return@temporaryFile block(manifest, null)
         }
         val archive = try {
             ZipFile(file)
@@ -75,8 +93,8 @@ internal class BackupArchive(
             throw InvalidBackup(error)
         }
         archive.use { zip ->
-            val manifest = try {
-                val data = zip.readChecked(ManifestName, MaxManifest) { readManifest(it, days) }
+            val manifest = parseBackup {
+                val data = zip.readChecked(ManifestName, MaxManifest) { readManifest(it, days, format) }
                 val expected = data.images.keys.toMutableSet()
                 expected.add(ManifestName)
                 var total = 0L
@@ -90,12 +108,6 @@ internal class BackupArchive(
                 }
                 require(expected.isEmpty())
                 data
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: BackupTooLarge) {
-                throw error
-            } catch (error: Exception) {
-                throw InvalidBackup(error)
             }
             block(manifest, zip)
         }
@@ -120,12 +132,23 @@ internal class BackupArchive(
     }
 
     private suspend inline fun <T> temporaryFile(block: (File) -> T): T {
-        val file = File.createTempFile("duji-", ".zip", context.cacheDir)
+        val file = File.createTempFile("duji-", ".tmp", context.cacheDir)
         return try {
             block(file)
         } finally {
             file.delete()
         }
+    }
+}
+
+private val BackupFormat.maxSize get() = if (this == BackupFormat.JSON) MaxManifest else MaxArchive
+
+private inline fun <T> parseBackup(read: () -> T): T = try {
+    read()
+} catch (error: Exception) {
+    when (error) {
+        is CancellationException, is BackupTooLarge, is NoLegacyRecords -> throw error
+        else -> throw InvalidBackup(error)
     }
 }
 

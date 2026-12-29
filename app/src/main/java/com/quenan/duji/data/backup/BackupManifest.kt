@@ -18,18 +18,20 @@ import java.io.InputStreamReader
 import java.io.OutputStream
 import java.time.LocalDate
 
-private const val FormatVersion = 1
-private const val MaxItems = 100_000
-private const val MaxRecords = 500_000
+internal enum class BackupFormat(val version: Int) { JSON(5), ZIP(1) }
+
+internal const val MaxItems = 100_000
+internal const val MaxRecords = 500_000
 private const val MaxTextLength = 256 * 1024
 
 internal class BackupManifest(
-    val createdAt: Long,
+    val createdAt: Long?,
     val days: List<DayEvent>,
     val people: List<Person>,
     val items: List<CheckInItem>,
     val records: List<CheckInRecord>,
     val focus: List<PomodoroFocusDay>,
+    val legacy: LegacyBackupInfo? = null,
 ) {
     val images = buildMap {
         days.forEach { day -> day.backgroundPath?.let { put("days/${day.id}.webp", it) } }
@@ -40,7 +42,7 @@ internal class BackupManifest(
     )
 
     init {
-        require(!summary.empty && createdAt > 0)
+        require(!summary.empty && (legacy != null || (createdAt ?: 0) > 0))
         if (days.size + people.size + items.size > MaxItems || records.size > MaxRecords) throw BackupTooLarge()
         require(days.uniqueIds { it.id } && people.uniqueIds { it.id } && items.uniqueIds { it.id })
         if (days.any { it.draft.name.length + it.draft.emoji.orEmpty().length > MaxTextLength } ||
@@ -52,15 +54,16 @@ internal class BackupManifest(
         require(focus.all { validDate(it.epochDay) && it.minutes in 1..100_000 && it.rounds in 1..100_000 })
     }
 
-    fun write(output: OutputStream) {
+    fun write(output: OutputStream, format: BackupFormat) {
         val dayIds = days.mapTo(hashSetOf()) { it.id }
+        val includeImages = format == BackupFormat.ZIP
         val json = JsonWriter(output.bufferedWriter())
         with(json) {
             beginObject()
-            name("version").value(FormatVersion)
-            name("createdAt").value(createdAt)
-            array("days", days) { writeDay(it) }
-            array("people", people) { writePerson(it, it.linkedBirthdayId?.takeIf(dayIds::contains)) }
+            name("version").value(format.version)
+            name("createdAt").value(requireNotNull(createdAt))
+            array("days", days) { writeDay(it, includeImages) }
+            array("people", people) { writePerson(it, it.linkedBirthdayId?.takeIf(dayIds::contains), includeImages) }
             array("items", items) {
                 beginObject()
                 name("id").value(it.id)
@@ -93,7 +96,7 @@ private inline fun <T> JsonWriter.array(key: String, rows: List<T>, write: JsonW
     endArray()
 }
 
-private fun JsonWriter.writeDay(day: DayEvent) {
+private fun JsonWriter.writeDay(day: DayEvent, includeImages: Boolean) {
     beginObject()
     name("id").value(day.id)
     name("createdAt").value(day.createdAt)
@@ -125,7 +128,7 @@ private fun JsonWriter.writeDay(day: DayEvent) {
         name("edge").value(edge)
         name("rim").value(rim)
     }
-    name("hasBackground").value(day.backgroundPath != null)
+    name("hasBackground").value(includeImages && day.backgroundPath != null)
     name("scale").value(day.backgroundScale)
     name("offsetX").value(day.backgroundOffsetX)
     name("offsetY").value(day.backgroundOffsetY)
@@ -135,13 +138,13 @@ private fun JsonWriter.writeDay(day: DayEvent) {
     endObject()
 }
 
-private fun JsonWriter.writePerson(person: Person, birthdayId: Long?) = with(person) {
+private fun JsonWriter.writePerson(person: Person, birthdayId: Long?, includeImages: Boolean) = with(person) {
     beginObject()
     name("id").value(id)
     name("name").value(name)
     name("gender").value(gender)
     name("color").value(color)
-    name("hasAvatar").value(avatarPath != null)
+    name("hasAvatar").value(includeImages && avatarPath != null)
     name("phone").value(phone)
     name("address").value(address)
     name("appellation").value(appellation)
@@ -160,12 +163,15 @@ private fun JsonWriter.writePerson(person: Person, birthdayId: Long?) = with(per
     endObject()
 }
 
-internal fun readManifest(input: InputStream, repository: DayRepository): BackupManifest {
+internal fun readManifest(input: InputStream, repository: DayRepository, format: BackupFormat): BackupManifest {
     val today = LocalDate.now()
     val json = JsonReader(InputStreamReader(input, Charsets.UTF_8.newDecoder()))
     return with(json) {
         beginObject()
-        require(nextName() == "version" && nextInt() == FormatVersion)
+        require(nextName() == "version")
+        val version = nextInt()
+        if (format == BackupFormat.JSON && version in 1..4) return readLegacyBackup(repository, version, today)
+        require(version == format.version)
         require(nextName() == "createdAt")
         val createdAt = nextLong()
         val days = array("days", MaxItems) { Fields(this).day(repository, today) }
@@ -197,6 +203,10 @@ internal fun readManifest(input: InputStream, repository: DayRepository): Backup
 
 private inline fun <T> JsonReader.array(key: String, limit: Int, read: JsonReader.() -> T): List<T> {
     require(nextName() == key)
+    return rows(limit, read)
+}
+
+internal inline fun <T> JsonReader.rows(limit: Int, read: JsonReader.() -> T): List<T> {
     beginArray()
     val rows = buildList {
         while (hasNext()) {
@@ -208,7 +218,7 @@ private inline fun <T> JsonReader.array(key: String, limit: Int, read: JsonReade
     return rows
 }
 
-private class Fields(reader: JsonReader) {
+internal class Fields(reader: JsonReader, legacy: Boolean = false) {
     private val values = buildMap<String, Any?> {
         reader.beginObject()
         while (reader.hasNext()) {
@@ -218,6 +228,10 @@ private class Fields(reader: JsonReader) {
                 JsonToken.STRING -> reader.nextString().also { if (it.length > MaxTextLength) throw BackupTooLarge() }
                 JsonToken.NUMBER -> reader.nextString().let { it.toLongOrNull() ?: it.toDouble() }
                 JsonToken.BOOLEAN -> reader.nextBoolean()
+                JsonToken.BEGIN_ARRAY -> {
+                    require(legacy && (key == "weekDays" || key == "monthDays"))
+                    reader.rows(if (key == "weekDays") 7 else 31) { nextInt() }
+                }
                 JsonToken.NULL -> {
                     reader.nextNull()
                     null
@@ -229,6 +243,10 @@ private class Fields(reader: JsonReader) {
     }
 
     fun text(key: String) = values.getValue(key) as String
+    fun textOr(key: String, default: String) = values[key] as? String ?: default
+    fun flagOrFalse(key: String) = values[key] as? Boolean ?: false
+    fun longOr(key: String, default: Long) = values[key] as? Long ?: default
+    fun numbers(key: String) = (values[key] as? List<*>)?.map { it as Int }.orEmpty()
     fun flag(key: String) = values.getValue(key) as Boolean
     fun long(key: String) = values.getValue(key) as Long
     fun optionalInt(key: String) = (values.getValue(key) as Long?)?.let(Math::toIntExact)

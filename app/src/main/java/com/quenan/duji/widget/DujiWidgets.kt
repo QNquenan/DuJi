@@ -125,7 +125,13 @@ internal class DujiWidgets(private val context: Context, private val container: 
 
     suspend fun checkInChanged(id: Long) = refresh(HomePage.CHECK_IN, id)
 
-    suspend fun checkInsImported() = refresh(HomePage.CHECK_IN, null)
+    suspend fun dataImported(imagesChanged: Boolean, checkInsChanged: Boolean) {
+        if (imagesChanged) {
+            refresh(HomePage.THOSE_DAYS, null)
+            refresh(HomePage.PEOPLE, null)
+        }
+        if (checkInsChanged) refresh(HomePage.CHECK_IN, null)
+    }
 
     suspend fun pomodoroChanged() = refresh(HomePage.POMODORO, null)
 

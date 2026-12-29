@@ -22,7 +22,13 @@ internal data class BackupSummary(val counts: RecordCounts, val focusDays: Int) 
     val empty get() = counts.days == 0 && counts.people == 0 && counts.items == 0 && focusDays == 0
 }
 
-internal data class BackupIdentity(val id: Long, val createdAt: Long, val name: String)
+internal data class BackupIdentity(
+    val id: Long,
+    val createdAt: Long,
+    val name: String,
+    val targetEpochDay: Long?,
+    val image: String?,
+)
 
 @Dao
 internal interface BackupDao {
@@ -47,11 +53,17 @@ internal interface BackupDao {
     @Query("SELECT * FROM duji_check_in_days ORDER BY itemId, epochDay")
     suspend fun records(): List<CheckInRecord>
 
-    @Query("SELECT id, createdAt, name FROM day_events ORDER BY id")
+    @Query("SELECT id, createdAt, name, targetEpochDay, backgroundPath AS image FROM day_events ORDER BY id")
     suspend fun dayIdentities(): List<BackupIdentity>
 
-    @Query("SELECT id, createdAt, name FROM people ORDER BY id")
+    @Query("SELECT id, createdAt, name, NULL AS targetEpochDay, avatarPath AS image FROM people ORDER BY id")
     suspend fun personIdentities(): List<BackupIdentity>
+
+    @Query("UPDATE day_events SET backgroundPath = :path WHERE id = :id AND backgroundPath IS NULL")
+    suspend fun restoreBackground(id: Long, path: String): Int
+
+    @Query("UPDATE people SET avatarPath = :path WHERE id = :id AND avatarPath IS NULL")
+    suspend fun restoreAvatar(id: Long, path: String): Int
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertRecords(records: List<CheckInRecord>): List<Long>

@@ -10,7 +10,7 @@
 | 日子详情 | 年、月、周、日视图，精确到秒的计时，壁纸与卡片外观编辑 | [DayDetailPage](app/src/main/java/com/quenan/duji/ui/day/DayDetailPage.kt) · [外观编辑](app/src/main/java/com/quenan/duji/ui/day/appearance/) |
 | 人物档案 | 搜索、姓名排序、置顶、增删改、联系方式与偏好、生日倒计时及关联 | [PeoplePage](app/src/main/java/com/quenan/duji/ui/people/PeoplePage.kt) · [PersonDetailPage](app/src/main/java/com/quenan/duji/ui/people/PersonDetailPage.kt) |
 | 设置 | 搜索并定位个性化选项，切换深浅模式、莫奈取色、主题色、默认主页和预测性返回 | [SettingsPage](app/src/main/java/com/quenan/duji/ui/settings/SettingsPage.kt) · [PersonalizationPage](app/src/main/java/com/quenan/duji/ui/settings/PersonalizationPage.kt) |
-| 导入导出 | 导出本地 ZIP 备份，预览并合并日子、人物、图片、打卡与专注统计 | [ImportExportPage](app/src/main/java/com/quenan/duji/ui/settings/ImportExportPage.kt) · [BackupRepository](app/src/main/java/com/quenan/duji/data/backup/BackupRepository.kt) |
+| 导入导出 | 在「导入」「导出」标签中选择 JSON 或含图片的 ZIP，支持旧版嘟记 JSON 迁移与合并预览 | [ImportExportPage](app/src/main/java/com/quenan/duji/ui/settings/ImportExportPage.kt) · [BackupRepository](app/src/main/java/com/quenan/duji/data/backup/BackupRepository.kt) |
 | 通知 | 管理番茄钟实时通知、每日打卡提醒，发送测试通知并检查系统权限 | [NotificationSettingsPage](app/src/main/java/com/quenan/duji/ui/settings/NotificationSettingsPage.kt) · [CheckInReminders](app/src/main/java/com/quenan/duji/notification/CheckInReminders.kt) |
 | 打卡 | 按标签切换打卡项，记录今日打卡，查看当月日历、本月和累计天数，支持置顶、组内拖动排序、添加、改名和删除 | [CheckInPage](app/src/main/java/com/quenan/duji/ui/checkin/CheckInPage.kt) · [CheckInViewModel](app/src/main/java/com/quenan/duji/ui/checkin/CheckInViewModel.kt) |
 | 番茄钟 | 专注、短休息和长休息，支持暂停、继续、重置、分模式调整时长和计时亮屏 | [PomodoroPage](app/src/main/java/com/quenan/duji/ui/pomodoro/PomodoroPage.kt) · [PomodoroTimer](app/src/main/java/com/quenan/duji/ui/pomodoro/PomodoroTimer.kt) |

@@ -28,5 +28,5 @@ internal class AppContainer(context: Context) {
     val files by lazy { PrivateFileStore(appContext) }
     val dayBackgrounds by lazy { DayBackgroundStore(appContext, files) }
     val personAvatars by lazy { PersonAvatarStore(appContext, files) }
-    val backups by lazy { BackupRepository(appContext, database, days, files, pomodoroStats, widgets::checkInsImported) }
+    val backups by lazy { BackupRepository(appContext, database, days, files, pomodoroStats, widgets::dataImported) }
 }
