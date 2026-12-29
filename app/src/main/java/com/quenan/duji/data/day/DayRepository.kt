@@ -16,7 +16,7 @@ internal class DayRepository(private val dao: DayDao, private val onChanged: sus
     private val writes = Mutex()
     private var refreshedFor: LocalDate? = null
 
-    fun observeDays(query: String = "", sort: DaySort = DaySort()): Flow<PagingData<DayListItem>> {
+    private fun listQuery(query: String, sort: DaySort): RoomRawQuery {
         val column = when (sort.field) {
             DaySortField.NAME -> "name COLLATE LOCALIZED"
             DaySortField.DATE -> "nextOccurrenceEpochDay"
@@ -25,7 +25,7 @@ internal class DayRepository(private val dao: DayDao, private val onChanged: sus
             DaySortDirection.ASCENDING -> "ASC"
             DaySortDirection.DESCENDING -> "DESC"
         }
-        val sql = RoomRawQuery(
+        return RoomRawQuery(
             sql = """
                 SELECT id, name, nextOccurrenceEpochDay, isLunar, hideYear, pinned,
                        emoji, includeStartDay, preciseTime, color, nameBackgroundColor
@@ -38,6 +38,10 @@ internal class DayRepository(private val dao: DayDao, private val onChanged: sus
                 it.bindText(2, query)
             },
         )
+    }
+
+    fun observeDays(query: String = "", sort: DaySort = DaySort()): Flow<PagingData<DayListItem>> {
+        val sql = listQuery(query, sort)
         return Pager(
             config = PagingConfig(
                 pageSize = 50,
@@ -52,7 +56,7 @@ internal class DayRepository(private val dao: DayDao, private val onChanged: sus
 
     suspend fun get(id: Long): DayEvent? = dao.get(id)
 
-    fun observeChoices() = dao.observeChoices()
+    fun observeChoices(sort: DaySort) = dao.observeChoices(listQuery("", sort))
 
     fun observe(id: Long): Flow<DayEvent?> = dao.observe(id)
 

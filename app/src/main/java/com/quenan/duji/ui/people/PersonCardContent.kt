@@ -84,7 +84,12 @@ internal fun PersonAvatar(
 }
 
 @Composable
-internal fun PersonCardContent(item: PersonListItem, avatarStore: PersonAvatarStore) {
+internal fun PersonCardContent(
+    item: PersonListItem,
+    avatarStore: PersonAvatarStore,
+    titleColor: Color,
+    endAction: (@Composable () -> Unit)?,
+) {
     val person = item.person
     val colors = MiuixTheme.colorScheme
     val accent = StatusColors.eventColor(person.color)
@@ -112,13 +117,17 @@ internal fun PersonCardContent(item: PersonListItem, avatarStore: PersonAvatarSt
                 textColor = ink,
             )
         },
-        endActions = item.daysUntilBirthday?.let { days ->
-            { PersonCardBirthday(days) }
-        },
+        endActions = if (item.daysUntilBirthday != null || endAction != null) {
+            {
+                item.daysUntilBirthday?.let { PersonCardBirthday(it) }
+                endAction?.invoke()
+            }
+        } else null,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = person.name,
+                color = titleColor,
                 modifier = Modifier.weight(1f, fill = false),
                 style = MiuixTheme.textStyles.title4,
                 fontWeight = FontWeight.SemiBold,

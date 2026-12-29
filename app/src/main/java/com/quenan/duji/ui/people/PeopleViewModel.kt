@@ -44,20 +44,30 @@ internal fun Person.daysUntilBirthday(today: LocalDate): Long? {
     return DayOccurrences.nextYearly(date, lunar, today).toEpochDay() - today.toEpochDay()
 }
 
-internal class PeopleViewModel(
-    private val people: PersonRepository,
-    timeSource: DayTimeSource,
-    avatarStore: PersonAvatarStore,
-) : PersonActionViewModel(people, avatarStore) {
-    val pinAction = ItemPinAction(viewModelScope, people::setPinned)
-    val profiles = combine(people.observeAll(), timeSource.observe()) { profiles, environment ->
+internal fun PersonRepository.observeProfiles(timeSource: DayTimeSource): Flow<List<PersonListItem>> =
+    combine(observeAll(), timeSource.observe()) { profiles, environment ->
         val characters = BreakIterator.getCharacterInstance()
         profiles.map { person ->
             characters.setText(person.name)
             val monogram = person.name.take(characters.next().coerceAtLeast(0))
             PersonListItem(person, monogram, person.daysUntilBirthday(environment.today))
         }
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.flowOn(Dispatchers.Default)
+
+internal fun personListOrder(ascending: Boolean): Comparator<PersonListItem> {
+    val byName = compareBy<PersonListItem, String>(String.CASE_INSENSITIVE_ORDER) { it.person.name }
+    return compareByDescending<PersonListItem> { it.person.pinned }
+        .then(if (ascending) byName else byName.reversed())
+}
+
+internal class PeopleViewModel(
+    private val people: PersonRepository,
+    timeSource: DayTimeSource,
+    avatarStore: PersonAvatarStore,
+) : PersonActionViewModel(people, avatarStore) {
+    val pinAction = ItemPinAction(viewModelScope, people::setPinned)
+    val profiles = people.observeProfiles(timeSource)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun observeProfile(id: Long): Flow<Person?> = people.observe(id)
 }

@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -23,29 +23,40 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.quenan.duji.R
 import com.quenan.duji.data.AppContainer
+import com.quenan.duji.data.checkin.CheckInItem
+import com.quenan.duji.data.day.DayEnvironment
+import com.quenan.duji.data.day.DayListItem
 import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.ui.theme.UiSpacing
 import com.quenan.duji.widget.WidgetContent
 import com.quenan.duji.widget.WidgetPreview
 import com.quenan.duji.widget.widgetContent
+import com.quenan.duji.widget.widgetTitleColor
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -65,27 +76,24 @@ import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-private data class WidgetChoice(
-    val id: Long,
-    val name: String,
-    val date: LocalDate? = null,
-    val hideYear: Boolean = false,
-    val detail: String = "",
-    val avatar: String? = null,
-)
+private sealed class WidgetChoice(val id: Long, val pinned: Boolean) {
+    data class Day(val event: DayListItem, val environment: DayEnvironment) : WidgetChoice(event.id, event.pinned)
+    data class Profile(val item: PersonListItem) : WidgetChoice(item.person.id, item.person.pinned)
+    data class CheckIn(val item: CheckInItem) : WidgetChoice(item.id, item.pinned)
+}
 
+@OptIn(ExperimentalCoroutinesApi::class)
 private fun AppContainer.choices(page: HomePage): Flow<List<WidgetChoice>> = when (page) {
-    HomePage.THOSE_DAYS -> days.observeChoices().map { items ->
-        items.map {
-            WidgetChoice(it.id, it.name, LocalDate.ofEpochDay(it.nextOccurrenceEpochDay), it.hideYear)
-        }
+    HomePage.THOSE_DAYS -> combine(
+        dayTime.observe(), settings.settings.map { it.daySort }.distinctUntilChanged(),
+    ) { environment, sort -> environment to sort }.flatMapLatest { (environment, sort) ->
+        days.refreshOccurrences(environment.today)
+        days.observeChoices(sort).map { items -> items.map { WidgetChoice.Day(it, environment) } }
     }
-    HomePage.PEOPLE -> people.observeAll().map { items ->
-        items.sortedByDescending { it.pinned }.map {
-            WidgetChoice(it.id, it.name, detail = it.relationship.ifBlank { it.appellation }, avatar = it.avatarPath)
-        }
+    HomePage.PEOPLE -> people.observeProfiles(dayTime).map { items ->
+        items.sortedWith(personListOrder(ascending = true)).map { WidgetChoice.Profile(it) }
     }
-    HomePage.CHECK_IN -> checkIns.observeItems().map { items -> items.map { WidgetChoice(it.id, it.name) } }
+    HomePage.CHECK_IN -> checkIns.observeItems().map { items -> items.map { WidgetChoice.CheckIn(it) } }
     HomePage.POMODORO -> error("Pomodoro uses app settings")
 }
 
@@ -99,6 +107,7 @@ internal fun WidgetSelectionPage(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val countLayout = if (style.page == HomePage.THOSE_DAYS) rememberDayCountLayout() else null
     var selection by rememberSaveable { mutableStateOf<List<Long>?>(null) }
     var choices by remember { mutableStateOf<List<WidgetChoice>?>(null) }
     var saving by remember { mutableStateOf(false) }
@@ -119,7 +128,6 @@ internal fun WidgetSelectionPage(
         failed = false
         try {
             val saved = withContext(Dispatchers.IO) {
-                if (style.page == HomePage.THOSE_DAYS) container.days.refreshOccurrences(LocalDate.now())
                 widgetId?.let(container.widgets::selection).orEmpty()
             }
             container.choices(style.page).flowOn(Dispatchers.Default).collect { items ->
@@ -225,11 +233,12 @@ internal fun WidgetSelectionPage(
                         )
                     }))
                 }
-                items(entries, key = { it.id }, contentType = { "widget_choice" }) { entry ->
+                itemsIndexed(entries, key = { _, entry -> entry.id }, contentType = { _, _ -> style.page }) { index, entry ->
+                    if (index > 0 && !entry.pinned && entries[index - 1].pinned) PinnedDivider()
                     val position = ids.indexOf(entry.id)
                     val multi = style.limit > 1
                     val enabled = !saving && (!multi || position >= 0 || ids.size < style.limit)
-                    WidgetChoiceRow(entry, container, style, position, enabled) {
+                    WidgetChoiceRow(entry, container, countLayout, multi, position, enabled) {
                         selection = when {
                             !multi -> listOf(entry.id)
                             position >= 0 -> ids - entry.id
@@ -246,65 +255,71 @@ internal fun WidgetSelectionPage(
 private fun WidgetChoiceRow(
     entry: WidgetChoice,
     container: AppContainer,
-    style: WidgetPreview,
+    countLayout: DayCountLayout?,
+    multi: Boolean,
     position: Int,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
-    val multi = style.limit > 1
     val isSelected = position >= 0
-    GlassCard(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
-            .padding(bottom = UiSpacing.cardGap),
-        insideMargin = PaddingValues(),
-    ) {
-        BasicComponent(
-            modifier = Modifier.semantics { selected = isSelected },
-            role = if (multi) Role.Checkbox else Role.RadioButton,
-            enabled = enabled,
-            onClick = onClick,
-            startAction = if (style == WidgetPreview.Profile) {
-                {
-                    PersonAvatar(
-                        entry.avatar, container.personAvatars, personMonogram(entry.name),
-                        Modifier.size(40.dp), 20.dp, colors.primary, colors.onPrimary,
-                    )
+    val choiceRole = if (multi) Role.Checkbox else Role.RadioButton
+    val modifier = Modifier.semantics {
+        selected = isSelected
+        role = choiceRole
+        if (!enabled) disabled()
+    }.then(if (enabled) Modifier else Modifier.alpha(0.45f))
+    val indicator: @Composable () -> Unit = {
+        Box(Modifier.padding(start = UiSpacing.inlineGap).size(UiSpacing.cardFeatureIcon), contentAlignment = Alignment.Center) {
+            if (isSelected && multi) {
+                Box(
+                    Modifier.size(UiSpacing.cardFeatureIcon).squircleBackground(colors.primary, UiSpacing.cardFeatureIcon / 2),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text((position + 1).toString(), color = colors.onPrimary, style = MiuixTheme.textStyles.body2)
                 }
-            } else null,
-            endActions = {
-                if (isSelected && multi) {
-                    Box(
-                        Modifier.size(UiSpacing.cardFeatureIcon).squircleBackground(colors.primary, UiSpacing.cardFeatureIcon / 2),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text((position + 1).toString(), color = colors.onPrimary, style = MiuixTheme.textStyles.body2)
-                    }
-                } else if (isSelected) {
-                    Icon(
-                        imageVector = remember { MiuixIcons.Symbol.Ok.toImageVector() },
-                        contentDescription = null, modifier = Modifier.size(UiSpacing.cardFeatureIcon), tint = colors.primary,
-                    )
-                }
-            },
-        ) {
-            Text(
-                entry.name, style = MiuixTheme.textStyles.main, fontWeight = FontWeight.Medium,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                color = when {
-                    isSelected -> colors.primary
-                    enabled -> colors.onSurface
-                    else -> colors.disabledOnSecondaryVariant
-                },
-            )
-            val summary = entry.date?.let {
-                if (entry.hideYear) stringResource(R.string.solar_month_day, it.monthValue, it.dayOfMonth)
-                else stringResource(R.string.solar_full_date, it.year, it.monthValue, it.dayOfMonth)
-            } ?: entry.detail
-            if (summary.isNotBlank()) {
+            } else if (isSelected) {
+                Icon(
+                    imageVector = remember { MiuixIcons.Symbol.Ok.toImageVector() },
+                    contentDescription = null, modifier = Modifier.size(UiSpacing.cardFeatureIcon), tint = colors.primary,
+                )
+            }
+        }
+    }
+    val spacing = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal).padding(bottom = UiSpacing.cardGap)
+    when (entry) {
+        is WidgetChoice.Day -> DayEventCard(
+            event = entry.event,
+            environment = entry.environment,
+            countLayout = requireNotNull(countLayout),
+            onOpenDay = if (enabled) { _ -> onClick() } else null,
+            onLongPressDay = null,
+            modifier = spacing.then(modifier),
+            titleColor = widgetTitleColor(entry.event.color)?.let { Color(it) } ?: colors.onSurface,
+            endAction = indicator,
+        )
+        is WidgetChoice.Profile -> PersonCard(
+            item = entry.item,
+            avatarStore = container.personAvatars,
+            onClick = if (enabled) onClick else null,
+            modifier = modifier,
+            titleColor = widgetTitleColor(entry.item.person.color)?.let { Color(it) } ?: colors.onSurface,
+            endAction = indicator,
+        )
+        is WidgetChoice.CheckIn -> GlassCard(modifier = spacing, insideMargin = PaddingValues()) {
+            BasicComponent(
+                modifier = Modifier.semantics { selected = isSelected },
+                role = choiceRole, enabled = enabled, onClick = onClick,
+                endActions = { indicator() },
+            ) {
                 Text(
-                    summary, style = MiuixTheme.textStyles.body2, color = colors.onSurfaceVariantSummary,
-                    modifier = Modifier.padding(top = UiSpacing.compactGap), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    entry.item.name, style = MiuixTheme.textStyles.main, fontWeight = FontWeight.Medium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = when {
+                        isSelected -> colors.primary
+                        enabled -> colors.onSurface
+                        else -> colors.disabledOnSecondaryVariant
+                    },
                 )
             }
         }

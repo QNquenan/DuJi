@@ -328,6 +328,7 @@
     <string name="widget_mini_calendar">Mini calendar</string>
     <string name="widget_day_list">Day list</string>
     <string name="widget_check_in">Quick check-in</string>
+    <string name="widget_check_in_pending">Not checked in today</string>
     <string name="widget_calendar_description">Count down to a trip, birthday, or anniversary in large digits, with the date underneath.</string>
     <string name="widget_mini_calendar_description">See the event name and days left in the space of a single app icon.</string>
     <string name="widget_day_list_description">Compare three upcoming events at once. Each row shows the name, date, and days left.</string>

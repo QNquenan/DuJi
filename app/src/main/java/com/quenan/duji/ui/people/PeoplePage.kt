@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -175,12 +176,9 @@ private fun LazyListScope.peopleListItems(
     onOpenPerson: (Long) -> Unit,
     onLongPress: (PersonListItem, Rect) -> Unit,
 ) {
-    val byName = compareBy<PersonListItem, String>(String.CASE_INSENSITIVE_ORDER) { it.person.name }
-    val comparator = compareByDescending<PersonListItem> { it.person.pinned }
-        .then(if (ascending) byName else byName.reversed())
     val filtered = profiles.asSequence()
         .filter { query.isBlank() || it.person.name.contains(query.trim(), ignoreCase = true) }
-        .sortedWith(comparator)
+        .sortedWith(personListOrder(ascending))
         .toList()
     if (filtered.isEmpty()) {
         emptyState(
@@ -207,13 +205,15 @@ private fun LazyListScope.peopleListItems(
 }
 
 @Composable
-private fun PersonCard(
+internal fun PersonCard(
     item: PersonListItem,
     avatarStore: PersonAvatarStore,
     onClick: (() -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     listItem: Boolean = true,
+    titleColor: Color = Color.Unspecified,
+    endAction: (@Composable () -> Unit)? = null,
 ) {
     Card(
         modifier = (if (listItem) Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
@@ -224,7 +224,7 @@ private fun PersonCard(
         onClick = onClick,
         onLongPress = onLongPress,
     ) {
-        PersonCardContent(item, avatarStore)
+        PersonCardContent(item, avatarStore, titleColor, endAction)
     }
 }
 

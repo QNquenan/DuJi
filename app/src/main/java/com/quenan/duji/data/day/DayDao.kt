@@ -14,12 +14,8 @@ internal interface DayDao {
     @RawQuery(observedEntities = [DayEvent::class])
     fun pagingSource(query: RoomRawQuery): PagingSource<Int, DayListItem>
 
-    @Query("""
-        SELECT id, name, nextOccurrenceEpochDay, isLunar, hideYear, pinned,
-               emoji, includeStartDay, preciseTime, color, nameBackgroundColor
-        FROM day_events ORDER BY pinned DESC, nextOccurrenceEpochDay, id DESC
-    """)
-    fun observeChoices(): Flow<List<DayListItem>>
+    @RawQuery(observedEntities = [DayEvent::class])
+    fun observeChoices(query: RoomRawQuery): Flow<List<DayListItem>>
 
     @Query("SELECT * FROM day_events WHERE id = :id")
     suspend fun get(id: Long): DayEvent?

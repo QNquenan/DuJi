@@ -15,16 +15,18 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.quenan.duji.R
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
@@ -95,11 +97,16 @@ internal fun Context.widgetCheckMark(diameter: Dp, done: Boolean, accent: Int, o
     artwork(diameter, diameter) {
         val primary = Color(accent)
         drawCircle(if (done) primary else primary.copy(alpha = 0.1f))
-        val symbol = if (done) MiuixIcons.Symbol.Ok else MiuixIcons.Symbol.Add
-        val tint = ColorFilter.tint(if (done) Color(onAccent) else primary)
         inset(size.width * (1f - UiSpacing.widgetMarkScale) / 2) {
-            with(VariableSymbolPainter(symbol, size.width)) {
-                draw(size, colorFilter = tint)
+            if (done) {
+                with(VariableSymbolPainter(MiuixIcons.Symbol.Ok, size.width)) {
+                    draw(size, colorFilter = ColorFilter.tint(Color(onAccent)))
+                }
+            } else {
+                val icon = requireNotNull(getDrawable(R.drawable.kubai_solid_calendar_check)).mutate()
+                icon.setTint(accent)
+                icon.setBounds(0, 0, size.width.toInt(), size.height.toInt())
+                drawIntoCanvas { icon.draw(it.nativeCanvas) }
             }
         }
     }

@@ -14,6 +14,8 @@ import android.text.style.AbsoluteSizeSpan
 import android.text.style.TypefaceSpan
 import android.view.View
 import android.widget.RemoteViews
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
 import com.quenan.duji.MainActivity
@@ -22,6 +24,7 @@ import com.quenan.duji.WidgetConfigureActivity
 import com.quenan.duji.data.AppContainer
 import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.ui.personMonogram
+import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import java.io.IOException
 import kotlin.math.roundToInt
@@ -91,7 +94,7 @@ internal suspend fun Context.widgetViews(
                     val number = if (mini && day.elapsed) getString(R.string.widget_elapsed, day.days) else day.days.toString()
                     val unit = resources.getQuantityString(R.plurals.widget_day_unit, day.days.toInt())
                     setTextViewText(title, name)
-                    setTextColor(title, if (list) colors.ink else colors.accent)
+                    setTextColor(title, day.titleColor ?: if (list) colors.ink else colors.accent)
                     if (list) {
                         setTextViewText(counts[index], number)
                         setTextViewText(units[index], unit)
@@ -113,7 +116,7 @@ internal suspend fun Context.widgetViews(
             is WidgetContent.Profile -> {
                 setOnClickPendingIntent(R.id.widget_root, open(content.id))
                 setTextViewText(R.id.widget_name, content.name)
-                setTextColor(R.id.widget_name, colors.ink)
+                setTextColor(R.id.widget_name, content.titleColor ?: colors.ink)
                 setTextViewText(R.id.widget_relationship, content.relationship)
                 setTextColor(R.id.widget_relationship, colors.caption)
                 setViewVisibility(R.id.widget_relationship, if (content.relationship.isBlank()) View.GONE else View.VISIBLE)
@@ -133,8 +136,7 @@ internal suspend fun Context.widgetViews(
                     .setIdentifier(content.id.toString()).putExtra(ITEM_ID, content.id)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 setOnClickPendingIntent(R.id.widget_action, PendingIntent.getBroadcast(this@widgetViews, widgetId, action, FLAGS))
-                val state = getString(if (content.done) R.string.check_in_done else R.string.check_in_today)
-                setContentDescription(R.id.widget_action, state)
+                setContentDescription(R.id.widget_action, getString(if (content.done) R.string.check_in_done else R.string.check_in_today))
                 val diameter = if (style == WidgetPreview.CheckIn) UiSpacing.widgetCheckSize else UiSpacing.widgetDetailCheckSize
                 setImageViewBitmap(R.id.widget_action, widgetCheckMark(diameter, content.done, colors.accent, colors.onAccent))
                 setTextViewText(R.id.widget_name, content.name)
@@ -149,8 +151,8 @@ internal suspend fun Context.widgetViews(
                         setTextColor(id, colors.ink)
                         setTextColor(label, colors.caption)
                     }
-                    setTextViewText(R.id.widget_status, state)
-                    setTextColor(R.id.widget_status, colors.accent)
+                    setTextViewText(R.id.widget_status, getString(if (content.done) R.string.check_in_done else R.string.widget_check_in_pending))
+                    setTextColor(R.id.widget_status, if (content.done) colors.accent else StatusColors.widgetPending(Color(colors.ink)).toArgb())
                     metric(R.id.widget_streak, R.id.widget_streak_label, content.streak)
                     metric(R.id.widget_this_month, R.id.widget_month_label, content.month)
                     metric(R.id.widget_total, R.id.widget_total_label, content.total)

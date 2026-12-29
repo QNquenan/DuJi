@@ -179,10 +179,12 @@ internal fun DayEventCard(
     event: DayListItem,
     environment: DayEnvironment,
     countLayout: DayCountLayout,
-    onOpenDay: (Long) -> Unit,
-    onLongPressDay: (DayListItem, Rect) -> Unit,
+    onOpenDay: ((Long) -> Unit)?,
+    onLongPressDay: ((DayListItem, Rect) -> Unit)?,
     modifier: Modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
         .padding(bottom = UiSpacing.cardGap),
+    titleColor: Color = MiuixTheme.colorScheme.onSurface,
+    endAction: (@Composable () -> Unit)? = null,
 ) {
     var bounds by remember(event.id) { mutableStateOf(Rect.Zero) }
     val difference = event.nextOccurrenceEpochDay - environment.today.toEpochDay()
@@ -202,13 +204,13 @@ internal fun DayEventCard(
     }
     Card(
         modifier = modifier
-            .dayItemMenuSource(event.id)
-            .onGloballyPositioned { bounds = it.boundsInWindow() }
+            .then(if (onLongPressDay != null) Modifier.dayItemMenuSource(event.id)
+                .onGloballyPositioned { bounds = it.boundsInWindow() } else Modifier)
             .semantics(mergeDescendants = true) {},
         insideMargin = PaddingValues(0.dp),
-        pressFeedbackType = PressFeedbackType.Sink,
-        onClick = { onOpenDay(event.id) },
-        onLongPress = { onLongPressDay(event, bounds) },
+        pressFeedbackType = if (onOpenDay != null) PressFeedbackType.Sink else PressFeedbackType.None,
+        onClick = onOpenDay?.let { open -> { open(event.id) } },
+        onLongPress = onLongPressDay?.let { press -> { press(event, bounds) } },
     ) {
         Row(
             modifier = Modifier.fillMaxWidth()
@@ -253,7 +255,7 @@ internal fun DayEventCard(
                         modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
                         style = textStyle,
                         fontWeight = FontWeight.SemiBold,
-                        color = MiuixTheme.colorScheme.onSurface,
+                        color = titleColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -268,6 +270,7 @@ internal fun DayEventCard(
                 }
             }
             DayCount(count, countLayout)
+            endAction?.invoke()
         }
     }
 }

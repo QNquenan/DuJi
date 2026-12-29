@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.quenan.duji.R
 import com.quenan.duji.data.files.PersonAvatarStore
+import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import com.quenan.duji.widget.WidgetContent
 import com.quenan.duji.widget.WidgetDay
@@ -47,7 +48,6 @@ import top.yukonga.miuix.kmp.basic.VerticalDivider
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -128,13 +128,14 @@ private fun SampleText(
 private fun CalendarSample(event: WidgetDay, mini: Boolean) {
     val title = event.name
     val accent = MiuixTheme.colorScheme.primary
+    val titleColor = event.titleColor?.let { Color(it) } ?: accent
     Column(
         modifier = Modifier.fillMaxSize().padding(if (mini) UiSpacing.compactGap else UiSpacing.cardContent),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = if (mini) Arrangement.Center else Arrangement.SpaceBetween,
     ) {
         if (mini) {
-            SampleText(title, 11, FontWeight.SemiBold, accent, minSize = 9)
+            SampleText(title, 11, FontWeight.SemiBold, titleColor, minSize = 9)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -143,7 +144,7 @@ private fun CalendarSample(event: WidgetDay, mini: Boolean) {
                 )
                 Spacer(Modifier.width(UiSpacing.compactGap))
                 val label = if (event.elapsed) R.string.day_detail_elapsed else R.string.day_detail_remaining
-                SampleText(stringResource(label, title), 15, FontWeight.SemiBold, accent, minSize = 9)
+                SampleText(stringResource(label, title), 15, FontWeight.SemiBold, titleColor, minSize = 9)
             }
         }
         DayNumber(event, if (mini) 26 else 58, mini = mini)
@@ -182,7 +183,7 @@ private fun DayListSample(days: List<WidgetDay>) {
             Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     val name = if (event.elapsed) stringResource(R.string.day_detail_elapsed, event.name) else event.name
-                    SampleText(name, 15, FontWeight.SemiBold)
+                    SampleText(name, 15, FontWeight.SemiBold, event.titleColor?.let { Color(it) } ?: colors.onSurface)
                     SampleText(
                         stringResource(R.string.solar_month_day, event.month, event.day), 11,
                         color = colors.onSurfaceSecondary,
@@ -224,8 +225,9 @@ private fun CheckInDetailSample(item: WidgetContent.CheckIn) {
         Row(Modifier.fillMaxWidth().padding(horizontal = UiSpacing.inlineGap), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 SampleText(item.name, 20, FontWeight.SemiBold, minSize = 12)
-                val status = if (item.done) R.string.check_in_done else R.string.check_in_today
-                SampleText(stringResource(status), 13, color = colors.primary)
+                val status = if (item.done) R.string.check_in_done else R.string.widget_check_in_pending
+                val tint = if (item.done) colors.primary else StatusColors.widgetPending(colors.onSurface)
+                SampleText(stringResource(status), 13, color = tint)
             }
             CheckMark(size = UiSpacing.widgetDetailCheckSize, done = item.done)
         }
@@ -252,12 +254,18 @@ private fun CheckMark(size: Dp, done: Boolean) {
     val colors = MiuixTheme.colorScheme
     val fill = if (done) colors.primary else colors.primary.copy(alpha = 0.1f)
     Box(Modifier.size(size).squircleBackground(fill, size / 2), contentAlignment = Alignment.Center) {
-        Icon(
-            imageVector = remember(done) { (if (done) MiuixIcons.Symbol.Ok else MiuixIcons.Symbol.Add).toImageVector() },
-            contentDescription = stringResource(if (done) R.string.check_in_marked else R.string.check_in_today),
-            tint = if (done) colors.onPrimary else colors.primary,
-            modifier = Modifier.size(size * UiSpacing.widgetMarkScale),
-        )
+        val modifier = Modifier.size(size * UiSpacing.widgetMarkScale)
+        if (done) {
+            Icon(
+                imageVector = remember { MiuixIcons.Symbol.Ok.toImageVector() },
+                contentDescription = stringResource(R.string.check_in_marked), tint = colors.onPrimary, modifier = modifier,
+            )
+        } else {
+            Icon(
+                painterResource(R.drawable.kubai_solid_calendar_check),
+                contentDescription = stringResource(R.string.check_in_today), tint = colors.primary, modifier = modifier,
+            )
+        }
     }
 }
 
@@ -321,7 +329,7 @@ private fun ProfileSample(item: WidgetContent.Profile, avatarStore: PersonAvatar
         }
         Spacer(Modifier.width(UiSpacing.itemGap))
         Column {
-            SampleText(name, 16, FontWeight.SemiBold, minSize = 11)
+            SampleText(name, 16, FontWeight.SemiBold, item.titleColor?.let { Color(it) } ?: colors.onSurface, minSize = 11)
             if (relationship.isNotBlank()) {
                 Spacer(Modifier.height(UiSpacing.compactGap))
                 SampleText(relationship, 12, color = colors.onSurfaceSecondary)

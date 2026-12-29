@@ -16,11 +16,16 @@ internal data class WidgetDay(
     val month: Int,
     val day: Int,
     val elapsed: Boolean = false,
+    val titleColor: Int? = null,
 )
+
+internal fun widgetTitleColor(color: Int?): Int? = color?.takeIf { it ushr 24 != 0 }
 
 internal sealed interface WidgetContent {
     data class Days(val items: List<WidgetDay>) : WidgetContent
-    data class Profile(val id: Long, val name: String, val relationship: String, val avatar: String?) : WidgetContent
+    data class Profile(
+        val id: Long, val name: String, val relationship: String, val avatar: String?, val titleColor: Int? = null,
+    ) : WidgetContent
     data class CheckIn(
         val id: Long,
         val name: String,
@@ -46,14 +51,17 @@ internal suspend fun AppContainer.widgetContent(
                 val delta = date.toEpochDay() - today.toEpochDay()
                 WidgetDay(
                     itemId, event.draft.name, abs(delta) + if (event.draft.includeStartDay) 1 else 0,
-                    date.monthValue, date.dayOfMonth, delta < 0,
+                    date.monthValue, date.dayOfMonth, delta < 0, widgetTitleColor(event.draft.color),
                 )
             }
             if (items.isEmpty()) null else WidgetContent.Days(items)
         }
         HomePage.PEOPLE -> {
             val person = people.get(id ?: return null) ?: return null
-            WidgetContent.Profile(person.id, person.name, person.relationship.ifBlank { person.appellation }, person.avatarPath)
+            WidgetContent.Profile(
+                person.id, person.name, person.relationship.ifBlank { person.appellation },
+                person.avatarPath, widgetTitleColor(person.color),
+            )
         }
         HomePage.CHECK_IN -> {
             val item = checkIns.get(id ?: return null) ?: return null
