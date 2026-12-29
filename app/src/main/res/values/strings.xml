@@ -420,6 +420,12 @@
     <string name="backup_import_failed">Import failed. Check the backup and available storage.</string>
     <string name="backup_picker_failed">Could not open the system file picker</string>
     <string name="updates">Updates</string>
+    <string name="check_for_updates">Check for Updates</string>
+    <string name="update_status_none">No updates</string>
+    <string name="update_changelog">Changelog</string>
+    <string name="update_item_count">%1$d items</string>
+    <string name="update_preferences">Update Settings</string>
+    <string name="update_store">Update in App Store</string>
     <string name="about_app">About the app</string>
     <string name="appearance_mode">Appearance</string>
     <string name="appearance_mode_summary">Switch between light and dark mode</string>

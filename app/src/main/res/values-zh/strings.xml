@@ -387,6 +387,12 @@
     <string name="backup_import_failed">导入失败，请检查备份文件和存储空间。</string>
     <string name="backup_picker_failed">无法打开系统文件选择器</string>
     <string name="updates">更新</string>
+    <string name="check_for_updates">检查更新</string>
+    <string name="update_status_none">暂无更新</string>
+    <string name="update_changelog">更新日志</string>
+    <string name="update_item_count">共 %1$d 项</string>
+    <string name="update_preferences">更新设置</string>
+    <string name="update_store">前往应用商店更新</string>
     <string name="about_app">关于应用</string>
     <string name="appearance_mode">明暗切换</string>
     <string name="appearance_mode_summary">切换浅色模式与深色模式</string>

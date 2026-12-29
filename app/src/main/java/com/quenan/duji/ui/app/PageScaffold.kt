@@ -77,6 +77,7 @@ internal fun PageScaffold(
     title: String,
     compactTitle: Boolean = false,
     topBarContentColor: Color? = null,
+    topBarContentModifier: Modifier = Modifier,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     bottomBarPadding: PaddingValues? = null,
     bottomBar: (@Composable () -> Unit)? = null,
@@ -126,7 +127,7 @@ internal fun PageScaffold(
                                     actions()
                                 }
                             },
-                            contentModifier = Modifier.glassSearchBarTransition(searchExpanded, backdrop != null) { 1f },
+                            contentModifier = topBarContentModifier.glassSearchBarTransition(searchExpanded, backdrop != null) { 1f },
                             bottomContent = {
                                 if (searchLabel != null) {
                                     PageSearchHeader(searchLabel) { onSearchExpandedChange(true) }
@@ -256,12 +257,18 @@ internal fun TopBarIconButton(
 
 @Composable
 internal fun BackNavigationIcon(onClick: () -> Unit) {
+    BackNavigationIcon(Modifier, Modifier, onClick)
+}
+
+@Composable
+internal fun BackNavigationIcon(modifier: Modifier, iconModifier: Modifier, onClick: () -> Unit) {
     val layoutDirection = LocalLayoutDirection.current
     TopBarIconButton(
         icon = MiuixIcons.Symbol.ChevronBackward,
         contentDescription = stringResource(R.string.back),
         onClick = onClick,
-        iconModifier = Modifier.graphicsLayer {
+        modifier = modifier,
+        iconModifier = iconModifier.graphicsLayer {
             scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
         },
     )

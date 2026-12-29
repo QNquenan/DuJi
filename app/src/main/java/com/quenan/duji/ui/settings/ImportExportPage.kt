@@ -28,9 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -122,15 +119,7 @@ internal fun ImportExportPage(viewModel: ImportExportViewModel, onBack: () -> Un
             }
         },
         backgroundContent = {
-            val accent = MiuixTheme.colorScheme.primary
-            Box(Modifier.fillMaxSize().layerBackdrop(tabsBackdrop).drawWithCache {
-                val wash = Brush.radialGradient(
-                    colors = listOf(accent.copy(alpha = 0.12f), accent.copy(alpha = 0f)),
-                    center = Offset(size.width * 0.8f, size.height * 0.2f),
-                    radius = size.minDimension,
-                )
-                onDrawBehind { drawRect(wash) }
-            })
+            Box(Modifier.fillMaxSize().layerBackdrop(tabsBackdrop))
         },
         topLayer = { backdrop ->
             if (preview != null) {

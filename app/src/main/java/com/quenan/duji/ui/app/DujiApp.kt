@@ -125,6 +125,7 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
                         onNotifications = { push(route, AppRoute.Notifications) },
                         onWidgets = { push(route, AppRoute.Widgets) },
                         onImportExport = { push(route, AppRoute.ImportExport) },
+                        onUpdates = { push(route, AppRoute.Updates) },
                         onPersonalization = { target -> push(route, AppRoute.Personalization(target)) },
                     )
                 }
@@ -146,6 +147,11 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
                 val transfer: ImportExportViewModel = viewModel(factory = factory)
                 NavigationPage {
                     ImportExportPage(transfer, onBack = { pop(route) })
+                }
+            }
+            entry<AppRoute.Updates>(contentKey = { it.savedKey }) { route ->
+                NavigationPage {
+                    UpdatesPage(onBack = { pop(route) })
                 }
             }
             entry<AppRoute.FocusStats>(contentKey = { it.savedKey }) { route ->

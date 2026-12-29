@@ -40,6 +40,11 @@ internal object StatusColors {
     val settingsUpdates = Color(0xFF3985F5)
     val settingsAboutApp = Color(0xFF75849D)
 
+    val updateLightSurface = Color(0xFFF4F4F4)
+    fun updateStatusFill(dark: Boolean) = if (dark) Color(0xFF181818) else Color.White
+    fun updateActionFill(dark: Boolean) = if (dark) Color(0xFF2E2E32) else Color.White
+    fun updateActionText(dark: Boolean) = if (dark) Color.White else Color.Black
+
     @Composable
     fun eventTitleShadow(color: Color): Color =
         if (color.alpha > 0f) color.copy(alpha = color.alpha * 0.18f)
