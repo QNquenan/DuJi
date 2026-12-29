@@ -2,15 +2,15 @@
 
 ## 1. 当前总目标与验收标准
 
-在「设置 → 更新」的版本卡片中央完整显示 `v0.1.0-261230`，在下方直接列出当前版本的三条变更，点「更新日志」时版本卡片沿横轴翻转并展开为全部日志，返回时收回到原卡片位置。
+「设置 → 更新」的版本卡片中央恢复短版号 `V 0.1`，应用名下方和本版日志标题保留完整版本号 `v0.1.0-261230`。卡片下方直接列出本版三条变更。点「更新日志」时沿横轴翻转并展开为全部日志，返回时收回到原卡片位置，保留原动效并减少转场绘制开销。
 
 ## 2. 已完成改动清单
 
 以下 Kotlin 路径均相对 `app/src/main/java/com/quenan/duji/ui/`。
 
 - `app/DujiApp.kt` 的 `DujiApp` 为 `AppRoute.Changelog` 单独配置 `ChangelogFlip`，沿用原有导航和返回处理。
-- `settings/ChangelogFlip.kt` 的 `UpdateFlipBackground`、`ChangelogFlipLayer` 和 `rememberFlipFrame` 共用导航进度，在原卡片图层和完整日志页之间切换。包含横轴翻转、下沉、弧面弯曲、缩放、圆角裁切和背景模糊。正常进入的翻转和展开分别为 600 和 720 毫秒，返回分别为 460 和 540 毫秒。
-- `settings/UpdateVersionCard.kt` 的 `VersionNumber` 保留完整版本号和逐字上浮，按实际可用宽度等比缩放。
+- `settings/ChangelogFlip.kt` 的 `UpdateFlipBackground` 缓存卡片绘制指令，背景镜像和模糊按宽高各一半处理，按半径复用模糊效果。日志完全遮住更新页时停止绘制底页。`ChangelogFlipLayer` 只为可见且弯曲位移达到半像素的一面启用弯曲效果。两页用 `flipRotation` 从导航进度计算翻转，保留横轴翻转、下沉、弧面弯曲、缩放和圆角裁切。正常进入的翻转和展开分别为 600 和 720 毫秒，返回分别为 460 和 540 毫秒。
+- `settings/UpdateVersionCard.kt` 的 `VersionNumber` 恢复小号 V 和逐字上浮的主次版本号，`VersionHeader` 仍使用完整版本号。
 - `settings/ChangelogPage.kt` 的 `currentRelease` 通过完整版本号匹配当前记录，`currentReleaseNotes` 分行展示版本、日期和内容。
 - `settings/UpdatesPage.kt` 的 `UpdatesPage`、`UpdateContent` 接入翻转图层和当前版本日志，日志排在版本卡片与可选商店入口之间。
 - `theme/StatusColors.kt` 新增 `updateFlipDim`，`theme/UiSpacing.kt` 新增 `updateNotesHeaderGap`。
@@ -18,13 +18,13 @@
 
 ## 3. 已运行验证与真实结果
 
-- `.\gradlew.bat :app:compileDebugKotlin --console=plain` 通过，输出 `BUILD SUCCESSFUL in 10s`。编译使用本机 JDK 21 和 Gradle 缓存。
+- `.\gradlew.bat :app:compileDebugKotlin --console=plain` 通过，输出 `BUILD SUCCESSFUL in 4s`。编译使用本机 JDK 21 和 Gradle 缓存。
 - `git diff --check` 通过。只有 Git 的换行符提示，没有待修复的编译错误。
 - 遵循项目规定未跑测试、未打包或安装。Kotlin 编译不覆盖 Android 设备上的着色器编译、实际画面与手势表现。
 
 ## 4. 未完成事项与下一步第一条指令
 
-代码与编译检查已完成。若继续处理此页，先执行 `git status --short --branch` 和 `git log -1 --oneline` 核对当前版本。收到真机反馈后，重点核对列表滚动后的翻转起点、打开与返回时正反面的衔接、预测性返回中断时的位置，以及窄屏版本号是否完整。
+代码与编译检查已完成。若继续处理此页，先执行 `git status --short --branch` 和 `git log -1 --oneline` 核对当前版本。尚无真机帧耗时数据。收到真机反馈后，重点核对列表滚动后的翻转起点、打开与返回时正反面的衔接、预测性返回中断时的位置，以及背景恢复清晰时是否突变。
 
 ## 5. 关键约束与已排雷结论
 
