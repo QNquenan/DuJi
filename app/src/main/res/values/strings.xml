@@ -423,6 +423,8 @@
     <string name="check_for_updates">Check for Updates</string>
     <string name="update_status_none">No updates</string>
     <string name="update_changelog">Changelog</string>
+    <string name="changelog_expand">Expand release notes</string>
+    <string name="changelog_collapse">Collapse release notes</string>
     <string name="update_item_count">%1$d items</string>
     <string name="update_preferences">Update Settings</string>
     <string name="update_store">Update in App Store</string>

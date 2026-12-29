@@ -151,7 +151,15 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
             }
             entry<AppRoute.Updates>(contentKey = { it.savedKey }) { route ->
                 NavigationPage {
-                    UpdatesPage(onBack = { pop(route) })
+                    UpdatesPage(
+                        onBack = { pop(route) },
+                        onChangelog = { push(route, AppRoute.Changelog) },
+                    )
+                }
+            }
+            entry<AppRoute.Changelog>(contentKey = { it.savedKey }) { route ->
+                NavigationPage {
+                    ChangelogPage(onBack = { pop(route) })
                 }
             }
             entry<AppRoute.FocusStats>(contentKey = { it.savedKey }) { route ->

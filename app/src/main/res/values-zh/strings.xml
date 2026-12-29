@@ -390,6 +390,8 @@
     <string name="check_for_updates">检查更新</string>
     <string name="update_status_none">暂无更新</string>
     <string name="update_changelog">更新日志</string>
+    <string name="changelog_expand">展开更新内容</string>
+    <string name="changelog_collapse">收起更新内容</string>
     <string name="update_item_count">共 %1$d 项</string>
     <string name="update_preferences">更新设置</string>
     <string name="update_store">前往应用商店更新</string>

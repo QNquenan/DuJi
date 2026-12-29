@@ -33,6 +33,10 @@ internal object UiSpacing {
     val updateActionHeight = 50.dp
     val updateActionBottom = 20.dp
     val updateActionClearance = 60.dp
+    val changelogInset = 18.dp
+    val changelogHeaderVertical = 17.dp
+    val changelogListBottom = 14.dp
+    val changelogLineGap = 2.dp
     val themePreviewInset = 6.dp
     val themePreviewBorder = 3.dp
     val themePreviewFrameCorner = 26.dp

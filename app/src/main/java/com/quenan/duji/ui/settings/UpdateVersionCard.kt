@@ -5,6 +5,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +34,9 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -52,21 +55,20 @@ import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-private const val SampleReleaseDate = "2026-12-29"
-private const val SampleChangeCount = 5
-
 @Composable
-internal fun UpdateVersionCard(dark: Boolean, modifier: Modifier = Modifier) {
+internal fun UpdateVersionCard(dark: Boolean, onChangelog: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MiuixTheme.colorScheme
     val ink = colors.onSurface
     val surface = lerp(colors.surfaceContainer, colors.primary, if (dark) 0.12f else 0.08f)
     val cardBackdrop = rememberBlurBackdrop()
     val enter = rememberUpdateReveal(520)
     val lift = rememberUpdateReveal(520, 80)
-    val version = BuildConfig.VERSION_NAME.removePrefix("v")
+    val version = BuildConfig.VERSION_NAME
+    val release = changelog.firstOrNull { it.version == version }
     Box(
         modifier.aspectRatio(1f).graphicsLayer {
             alpha = enter.value
@@ -92,30 +94,29 @@ internal fun UpdateVersionCard(dark: Boolean, modifier: Modifier = Modifier) {
                 alpha = lift.value
                 translationY = (1f - lift.value) * 8.dp.toPx()
             }) {
-                VersionNumber(version.split('.').take(2).joinToString("."), ink)
-                Spacer(Modifier.height(UiSpacing.updateDetailGap))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = SampleReleaseDate,
-                        fontSize = 12.sp,
-                        letterSpacing = 0.4.sp,
-                        color = ink.copy(alpha = 0.42f),
-                        maxLines = 1,
-                    )
-                    Spacer(Modifier.width(UiSpacing.inlineGap))
-                    Box(Modifier.size(3.dp).squircleBackground(ink.copy(alpha = 0.22f), 1.5.dp))
-                    Spacer(Modifier.width(UiSpacing.inlineGap))
-                    Text(
-                        text = stringResource(R.string.update_item_count, SampleChangeCount),
-                        fontSize = 12.sp,
-                        color = ink.copy(alpha = 0.42f),
-                        maxLines = 1,
-                    )
-                }
+                VersionNumber(version.removePrefix("v").substringBefore('-').substringBeforeLast('.'), ink)
+                if (release != null) VersionSummary(release, ink)
             }
             Spacer(Modifier.weight(1f))
-            VersionFooter(cardBackdrop, dark)
+            VersionFooter(cardBackdrop, dark, onChangelog)
         }
+    }
+}
+
+@Composable
+private fun VersionSummary(release: ChangelogEntry, ink: Color) {
+    val color = ink.copy(alpha = 0.42f)
+    Row(Modifier.padding(top = UiSpacing.updateDetailGap), verticalAlignment = Alignment.CenterVertically) {
+        Text(text = release.date, fontSize = 12.sp, letterSpacing = 0.4.sp, color = color, maxLines = 1)
+        Spacer(Modifier.width(UiSpacing.inlineGap))
+        Box(Modifier.size(3.dp).squircleBackground(ink.copy(alpha = 0.22f), 1.5.dp))
+        Spacer(Modifier.width(UiSpacing.inlineGap))
+        Text(
+            text = stringResource(R.string.update_item_count, stringArrayResource(release.changes).size),
+            fontSize = 12.sp,
+            color = color,
+            maxLines = 1,
+        )
     }
 }
 
@@ -138,7 +139,7 @@ private fun VersionHeader(version: String) {
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "v$version",
+                text = version,
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 0.3.sp,
@@ -178,7 +179,7 @@ private fun VersionNumber(number: String, ink: Color) {
 }
 
 @Composable
-private fun VersionFooter(backdrop: Backdrop?, dark: Boolean) {
+private fun VersionFooter(backdrop: Backdrop?, dark: Boolean, onChangelog: () -> Unit) {
     val ink = MiuixTheme.colorScheme.onSurface
     val secondary = MiuixTheme.colorScheme.onSurfaceVariantSummary
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -199,7 +200,9 @@ private fun VersionFooter(backdrop: Backdrop?, dark: Boolean) {
         }
         Spacer(Modifier.weight(1f))
         Row(
-            modifier = Modifier.padding(horizontal = UiSpacing.itemGap, vertical = UiSpacing.updateDetailGap),
+            modifier = Modifier.squircleSurface(Color.Transparent, UiSpacing.itemGap)
+                .clickable(role = Role.Button, onClick = onChangelog)
+                .padding(horizontal = UiSpacing.itemGap, vertical = UiSpacing.updateDetailGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(text = stringResource(R.string.update_changelog), color = secondary, fontSize = 13.5.sp, maxLines = 1)

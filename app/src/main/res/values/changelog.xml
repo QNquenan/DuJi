@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="changelog_261230">
+        <item>Open Updates in Settings to see the current version and browse the changelog.</item>
+        <item>Removed the unused Days Matter import option from Import and Export and from Settings search.</item>
+        <item>Removed the blue tint in the upper-right corner of Import and Export.</item>
+    </string-array>
+
+    <string-array name="changelog_261229">
+        <item>Check permissions, send a test notification, and schedule daily check-in reminders in Settings.</item>
+        <item>Seven home screen widgets show dates, people, check-in records, and Pomodoro settings.</item>
+        <item>Swipe through widget previews in Settings and see how to add them to the home screen.</item>
+        <item>Fixed clipped shadows and text when resizing widgets and made check-in states easier to distinguish.</item>
+        <item>Export a JSON backup or choose ZIP to include wallpapers and profile photos.</item>
+        <item>Preview backups before merging them with local data, including JSON backups from older versions of Duji.</item>
+    </string-array>
+
+    <string-array name="changelog_261228">
+        <item>Record check-ins on a calendar, swipe between months, or jump to a specific month and year.</item>
+        <item>See your current and longest check-in streaks and a yearly heatmap of your activity.</item>
+        <item>Long-press a check-in tab to edit, delete, or pin it. Drag tabs to reorder them.</item>
+        <item>Set focus time, short and long breaks, and the number of Pomodoro rounds.</item>
+        <item>Pause, resume, or stop the Pomodoro timer from its live countdown notification.</item>
+        <item>Tap a bar in Focus statistics to see the focus time and rounds for that day.</item>
+        <item>Add, crop, or remove a profile photo.</item>
+        <item>Long-press a profile or date card to pin or unpin it.</item>
+        <item>Fixed a transparent header when reopening Add more fields in a profile.</item>
+    </string-array>
+
+    <string-array name="changelog_261222">
+        <item>Save and view profiles. Long-press a profile card to edit or delete it.</item>
+        <item>See a birthday countdown and edit a profile from its details page.</item>
+        <item>Link birthdays to Those Days to keep dates in sync. Unlinking leaves the existing date in place.</item>
+        <item>Simplified sorting menus and added titles and icons to submenus.</item>
+        <item>Settings changes are now silent. Saving or deleting records still shows a confirmation.</item>
+    </string-array>
+
+    <string-array name="changelog_261220">
+        <item>Added an adaptive launcher icon with support for themed icons.</item>
+        <item>Added a profile form with fields for birthdays, contact details, hobbies, and food preferences.</item>
+        <item>Made page transitions and back gestures consistent and fixed a brief blank screen when opening Personalization.</item>
+        <item>Fixed uneven backgrounds behind calendar tabs and nested dialogs.</item>
+    </string-array>
+
+    <string-array name="changelog_261215">
+        <item>Those Days remembers your last choice between the list and the two-column calendar.</item>
+        <item>Long-press a date in either view to edit or delete it.</item>
+        <item>Adjust wallpaper blur, glass effects, card tint, and the highlight under the date title.</item>
+        <item>Switch between years, months, weeks, and days from the details menu and see the remaining time.</item>
+        <item>Search Settings, preview light and dark themes, and choose wallpaper colors or a custom theme color.</item>
+        <item>Choose a default home tab and control predictive back gestures.</item>
+    </string-array>
+
+    <string-array name="changelog_261214">
+        <item>Search Those Days and sort by name or date in either direction.</item>
+        <item>Open a date to see its details and tap the day count to switch to years, months, or weeks.</item>
+        <item>Choose a background for each date, then zoom and reposition the image.</item>
+        <item>Separate tabs in the date picker let you switch between solar and lunar calendars.</item>
+        <item>Pinned dates appear together in the list with a pin indicator.</item>
+        <item>Smoothed tab changes and fixed a dark strip at the top when the search keyboard opens.</item>
+    </string-array>
+
+    <string-array name="changelog_261213">
+        <item>Introduced four home tabs for Those Days, People, Check-in, and Pomodoro.</item>
+        <item>Create countdowns, save them on this device, and see the remaining days on each card.</item>
+        <item>Choose an icon, a color, and a repeat interval. Monthly repeats let you pick the day of the month.</item>
+        <item>Fixed a possible startup crash after a database upgrade and flickering while scrolling through dates.</item>
+    </string-array>
+</resources>

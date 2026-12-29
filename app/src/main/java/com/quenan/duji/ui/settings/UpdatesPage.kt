@@ -59,7 +59,14 @@ import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun UpdatesPage(onBack: () -> Unit) {
+internal fun UpdatesPage(onBack: () -> Unit, onChangelog: () -> Unit) {
+    UpdatePageTheme { dark ->
+        UpdateContent(dark, onBack, onChangelog)
+    }
+}
+
+@Composable
+internal fun UpdatePageTheme(content: @Composable (Boolean) -> Unit) {
     val colors = MiuixTheme.colorScheme
     val styles = MiuixTheme.textStyles
     val settings = LocalAppSettings.current
@@ -72,12 +79,21 @@ internal fun UpdatesPage(onBack: () -> Unit) {
             title3 = styles.title3.copy(fontSize = 19.sp),
         ),
     ) {
-        UpdateContent(dark, onBack)
+        content(dark)
     }
 }
 
 @Composable
-private fun UpdateContent(dark: Boolean, onBack: () -> Unit) {
+internal fun UpdateBackButton(onBack: () -> Unit) {
+    BackNavigationIcon(
+        modifier = Modifier.padding(start = UiSpacing.updateBarInset).size(UiSpacing.updateBarButton),
+        iconModifier = Modifier.requiredSize(25.dp).offset(x = -UiSpacing.updateBarInset),
+        onClick = onBack,
+    )
+}
+
+@Composable
+private fun UpdateContent(dark: Boolean, onBack: () -> Unit, onChangelog: () -> Unit) {
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val margin = if (wide) UiSpacing.updateWideHorizontal else UiSpacing.updatePageHorizontal
     val topGap = if (wide) UiSpacing.section else UiSpacing.cardGap
@@ -92,13 +108,7 @@ private fun UpdateContent(dark: Boolean, onBack: () -> Unit) {
         title = stringResource(R.string.updates),
         backdrop = backdrop,
         topBarContentModifier = Modifier.padding(horizontal = UiSpacing.updateBarInset),
-        navigationIcon = {
-            BackNavigationIcon(
-                modifier = Modifier.padding(start = UiSpacing.updateBarInset).size(UiSpacing.updateBarButton),
-                iconModifier = Modifier.requiredSize(25.dp).offset(x = -UiSpacing.updateBarInset),
-                onClick = onBack,
-            )
-        },
+        navigationIcon = { UpdateBackButton(onBack) },
         actions = {
             TopBarIconButton(
                 icon = MiuixIcons.Symbol.More,
@@ -153,7 +163,7 @@ private fun UpdateContent(dark: Boolean, onBack: () -> Unit) {
         item { Spacer(Modifier.height(topGap - TopAppBarDefaults.LargeTitleBottomPadding)) }
         item(key = "version") {
             Box(Modifier.fillMaxWidth().padding(horizontal = margin), contentAlignment = Alignment.TopCenter) {
-                UpdateVersionCard(dark, Modifier.widthIn(max = UiSpacing.updateCardMaxWidth).fillMaxWidth())
+                UpdateVersionCard(dark, onChangelog, Modifier.widthIn(max = UiSpacing.updateCardMaxWidth).fillMaxWidth())
             }
         }
         if (showStore) {

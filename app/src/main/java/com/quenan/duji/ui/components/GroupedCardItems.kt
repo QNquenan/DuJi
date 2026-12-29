@@ -9,20 +9,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-internal fun LazyListScope.groupedCardItems(rows: List<DayCardItem>) {
+internal fun LazyListScope.groupedCardItems(
+    rows: List<DayCardItem>,
+    horizontalPadding: Dp = UiSpacing.pageHorizontal,
+    cornerRadius: Dp = CardDefaults.CornerRadius,
+) {
     rows.forEachIndexed { index, row ->
         item(key = row.key) {
             val color = MiuixTheme.colorScheme.surfaceContainer
-            val top = if (index == 0) CardDefaults.CornerRadius else 0.dp
-            val bottom = if (index == rows.lastIndex) CardDefaults.CornerRadius else 0.dp
+            val top = if (index == 0) cornerRadius else 0.dp
+            val bottom = if (index == rows.lastIndex) cornerRadius else 0.dp
             Box(
-                Modifier.fillMaxWidth().padding(horizontal = UiSpacing.pageHorizontal)
+                Modifier.fillMaxWidth().padding(horizontal = horizontalPadding)
                     .padding(bottom = if (index == rows.lastIndex) UiSpacing.cardGap else 0.dp)
                     .then(if (index != rows.lastIndex) Modifier.drawBehind {
                         drawRect(color, topLeft = Offset(0f, size.height), size = Size(size.width, 2f))
