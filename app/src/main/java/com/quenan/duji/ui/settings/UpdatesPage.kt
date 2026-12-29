@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
@@ -59,9 +60,11 @@ import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun UpdatesPage(onBack: () -> Unit, onChangelog: () -> Unit) {
+internal fun UpdatesPage(flip: ChangelogFlip, onBack: () -> Unit, onChangelog: () -> Unit) {
     UpdatePageTheme { dark ->
-        UpdateContent(dark, onBack, onChangelog)
+        UpdateFlipBackground(flip, dark) { cardModifier ->
+            UpdateContent(dark, onBack, onChangelog, cardModifier)
+        }
     }
 }
 
@@ -93,11 +96,13 @@ internal fun UpdateBackButton(onBack: () -> Unit) {
 }
 
 @Composable
-private fun UpdateContent(dark: Boolean, onBack: () -> Unit, onChangelog: () -> Unit) {
+private fun UpdateContent(dark: Boolean, onBack: () -> Unit, onChangelog: () -> Unit, cardModifier: Modifier) {
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val margin = if (wide) UiSpacing.updateWideHorizontal else UiSpacing.updatePageHorizontal
     val topGap = if (wide) UiSpacing.section else UiSpacing.cardGap
     val backdrop = rememberBlurBackdrop()
+    val release = currentRelease
+    val changes = release?.let { stringArrayResource(it.changes) }
     val anchor = rememberGlassPopupAnchor()
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     val showStore = remember {
@@ -163,13 +168,18 @@ private fun UpdateContent(dark: Boolean, onBack: () -> Unit, onChangelog: () -> 
         item { Spacer(Modifier.height(topGap - TopAppBarDefaults.LargeTitleBottomPadding)) }
         item(key = "version") {
             Box(Modifier.fillMaxWidth().padding(horizontal = margin), contentAlignment = Alignment.TopCenter) {
-                UpdateVersionCard(dark, onChangelog, Modifier.widthIn(max = UiSpacing.updateCardMaxWidth).fillMaxWidth())
+                UpdateVersionCard(
+                    dark, onChangelog,
+                    Modifier.widthIn(max = UiSpacing.updateCardMaxWidth).fillMaxWidth().then(cardModifier),
+                )
             }
         }
+        if (release != null && changes != null) currentReleaseNotes(release, changes, margin)
         if (showStore) {
             item(key = "store") {
                 Card(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = margin).padding(top = UiSpacing.cardGap),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = margin)
+                        .padding(top = if (release == null) UiSpacing.cardGap else 0.dp),
                     insideMargin = PaddingValues(),
                     cornerRadius = UiSpacing.updateCardCorner,
                 ) {

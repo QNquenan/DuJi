@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +32,10 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quenan.duji.BuildConfig
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.UiSpacing
 import java.time.LocalDate
@@ -42,6 +47,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -61,6 +67,51 @@ internal val changelog = listOf(
     ChangelogEntry("v0.1.0-261214", R.array.changelog_261214),
     ChangelogEntry("v0.1.0-261213", R.array.changelog_261213),
 )
+
+internal val currentRelease = changelog.firstOrNull { it.version == BuildConfig.VERSION_NAME }
+
+internal fun LazyListScope.currentReleaseNotes(release: ChangelogEntry, changes: Array<String>, margin: Dp) {
+    item { Spacer(Modifier.height(UiSpacing.cardGap)) }
+    groupedCardItems(
+        horizontalPadding = margin,
+        cornerRadius = UiSpacing.updateCardCorner,
+        rows = buildList {
+            add(DayCardItem("release_header") {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = UiSpacing.updateCardHorizontal)
+                        .padding(top = UiSpacing.changelogInset, bottom = UiSpacing.updateNotesHeaderGap),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = release.version, modifier = Modifier.weight(1f),
+                        fontSize = 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp,
+                    )
+                    Text(
+                        text = release.date, color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        fontSize = 12.sp, letterSpacing = 0.3.sp,
+                    )
+                }
+            })
+            changes.forEachIndexed { index, note ->
+                add(DayCardItem("release_note_$index") {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = UiSpacing.updateCardHorizontal)
+                            .padding(bottom = if (index == changes.lastIndex) UiSpacing.changelogInset else UiSpacing.updateDetailGap),
+                    ) {
+                        Spacer(Modifier.padding(top = 7.dp).size(3.dp).squircleBackground(
+                            MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.5f), 1.5.dp,
+                        ))
+                        Spacer(Modifier.width(UiSpacing.updateDetailGap))
+                        Text(
+                            text = note, fontSize = 13.5.sp, lineHeight = 19.sp,
+                            color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.88f),
+                        )
+                    }
+                })
+            }
+        },
+    )
+}
 
 @Composable
 internal fun ChangelogPage(onBack: () -> Unit) {

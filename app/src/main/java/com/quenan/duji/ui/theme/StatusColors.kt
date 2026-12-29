@@ -41,6 +41,7 @@ internal object StatusColors {
     val settingsAboutApp = Color(0xFF75849D)
 
     val updateLightSurface = Color(0xFFF4F4F4)
+    fun updateFlipDim(dark: Boolean) = if (dark) Color(0xFF2C2C2C).copy(alpha = 0.5f) else Color.Black.copy(alpha = 0.45f)
     fun updateStatusFill(dark: Boolean) = if (dark) Color(0xFF181818) else Color.White
     fun updateActionFill(dark: Boolean) = if (dark) Color(0xFF2E2E32) else Color.White
     fun updateActionText(dark: Boolean) = if (dark) Color.White else Color.Black

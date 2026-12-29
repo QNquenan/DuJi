@@ -29,6 +29,7 @@ internal object UiSpacing {
     val updateIcon = 38.dp
     val updateIconGap = 10.dp
     val updateDetailGap = 9.dp
+    val updateNotesHeaderGap = 13.dp
     val updateStatusHorizontal = 18.dp
     val updateActionHeight = 50.dp
     val updateActionBottom = 20.dp

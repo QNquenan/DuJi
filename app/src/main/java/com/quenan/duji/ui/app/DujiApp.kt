@@ -68,6 +68,9 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
             if (backStack.lastOrNull() == from) backStack.add(to)
         }
         val systemCornerRadius = rememberNavSystemCornerRadius()
+        val changelogFlip = remember(backStack) {
+            ChangelogFlip { backStack.lastOrNull() == AppRoute.Changelog }
+        }
         NavDisplay(
             backStack = backStack,
             modifier = Modifier.fillMaxSize(),
@@ -152,14 +155,17 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
             entry<AppRoute.Updates>(contentKey = { it.savedKey }) { route ->
                 NavigationPage {
                     UpdatesPage(
+                        flip = changelogFlip,
                         onBack = { pop(route) },
                         onChangelog = { push(route, AppRoute.Changelog) },
                     )
                 }
             }
-            entry<AppRoute.Changelog>(contentKey = { it.savedKey }) { route ->
-                NavigationPage {
-                    ChangelogPage(onBack = { pop(route) })
+            entry<AppRoute.Changelog>(contentKey = { it.savedKey }, transition = changelogFlip) { route ->
+                ChangelogFlipLayer(changelogFlip, systemCornerRadius) {
+                    NavigationPage {
+                        ChangelogPage(onBack = { pop(route) })
+                    }
                 }
             }
             entry<AppRoute.FocusStats>(contentKey = { it.savedKey }) { route ->

@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +42,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quenan.duji.BuildConfig
@@ -47,6 +50,7 @@ import com.quenan.duji.R
 import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
@@ -68,7 +72,6 @@ internal fun UpdateVersionCard(dark: Boolean, onChangelog: () -> Unit, modifier:
     val enter = rememberUpdateReveal(520)
     val lift = rememberUpdateReveal(520, 80)
     val version = BuildConfig.VERSION_NAME
-    val release = changelog.firstOrNull { it.version == version }
     Box(
         modifier.aspectRatio(1f).graphicsLayer {
             alpha = enter.value
@@ -94,8 +97,8 @@ internal fun UpdateVersionCard(dark: Boolean, onChangelog: () -> Unit, modifier:
                 alpha = lift.value
                 translationY = (1f - lift.value) * 8.dp.toPx()
             }) {
-                VersionNumber(version.removePrefix("v").substringBefore('-').substringBeforeLast('.'), ink)
-                if (release != null) VersionSummary(release, ink)
+                VersionNumber(version, ink)
+                currentRelease?.let { VersionSummary(it, ink) }
             }
             Spacer(Modifier.weight(1f))
             VersionFooter(cardBackdrop, dark, onChangelog)
@@ -151,24 +154,28 @@ private fun VersionHeader(version: String) {
 }
 
 @Composable
-private fun VersionNumber(number: String, ink: Color) {
-    Row(Modifier.clearAndSetSemantics { contentDescription = "V $number" }) {
-        Text(
-            text = "V ",
-            modifier = Modifier.alignByBaseline(),
-            fontSize = 23.sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = 0.5.sp,
-            color = ink.copy(alpha = 0.34f),
-        )
-        number.forEachIndexed { index, digit ->
+private fun VersionNumber(version: String, ink: Color) {
+    Row(
+        Modifier.clearAndSetSemantics { contentDescription = version }.layout { measurable, constraints ->
+            val line = measurable.measure(Constraints())
+            val scale = (constraints.maxWidth.toFloat() / line.width.coerceAtLeast(1)).coerceAtMost(1f)
+            layout((line.width * scale).roundToInt(), (line.height * scale).roundToInt()) {
+                line.placeWithLayer(0, 0) {
+                    transformOrigin = TransformOrigin(0f, 0f)
+                    scaleX = scale
+                    scaleY = scale
+                }
+            }
+        },
+    ) {
+        version.forEachIndexed { index, digit ->
             val rise = rememberUpdateReveal(440, 120 + 30 * index)
             Text(
                 text = digit.toString(),
                 fontSize = 64.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-1.5).sp,
-                color = ink,
+                color = if (digit == 'v') ink.copy(alpha = 0.5f) else ink,
                 modifier = Modifier.alignByBaseline().clipToBounds().graphicsLayer {
                     alpha = rise.value
                     translationY = (1f - rise.value) * 72.dp.toPx()
