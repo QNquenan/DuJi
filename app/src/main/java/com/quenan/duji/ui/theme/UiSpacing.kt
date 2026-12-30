@@ -26,6 +26,10 @@ internal object UiSpacing {
     val onboardingCardCorner = 20.dp
     val onboardingRow = 60.dp
     val onboardingRowInset = 18.dp
+    val onboardingCheck = 20.dp
+    val onboardingRim = 0.7.dp
+    val onboardingMarkWidth = 330.dp
+    val onboardingMarkWide = 380.dp
     val onboardingButton = 50.dp
     val onboardingButtonBottom = 38.dp
     val onboardingStartSize = 96.dp

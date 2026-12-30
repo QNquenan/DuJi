@@ -1,10 +1,15 @@
 package com.quenan.duji.ui
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,11 +38,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -49,8 +56,8 @@ import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.RadioButton
-import top.yukonga.miuix.kmp.basic.RadioButtonDefaults
+import top.yukonga.miuix.kmp.basic.Checkbox
+import top.yukonga.miuix.kmp.basic.CheckboxDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -61,11 +68,8 @@ import top.yukonga.miuix.kmp.icon.symbol.Document
 import top.yukonga.miuix.kmp.icon.symbol.GlobalVpn
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.squircle.squircleBackground
-import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
@@ -89,28 +93,25 @@ internal fun OnboardingTerms(onBack: () -> Unit, onPrivacy: () -> Unit, onNext: 
         enabled = agreed,
         footer = {
             val label = stringResource(R.string.onboarding_agree)
-            val accent = MiuixTheme.colorScheme.primary
             Row(
-                Modifier.padding(horizontal = UiSpacing.onboardingRowInset, vertical = UiSpacing.cardContent),
+                Modifier.fillMaxWidth().padding(horizontal = UiSpacing.onboardingRowInset)
+                    .padding(bottom = UiSpacing.cardContent),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
-                RadioButton(
-                    selected = agreed,
+                Checkbox(
+                    state = ToggleableState(agreed),
                     onClick = { agreed = !agreed },
-                    modifier = Modifier.semantics { contentDescription = label }
-                        .squircleBackground(if (agreed) accent else Color.Transparent, UiSpacing.cardContent)
-                        .squircleBorder(
-                            width = 1.5.dp,
-                            color = if (agreed) accent else StatusColors.onboardingSummary,
-                            cornerRadius = UiSpacing.cardContent,
-                        ),
-                    colors = RadioButtonDefaults.radioButtonColors(selectedColor = MiuixTheme.colorScheme.onPrimary),
+                    modifier = Modifier.semantics { contentDescription = label },
+                    colors = CheckboxDefaults.checkboxColors(
+                        uncheckedBackgroundColor = StatusColors.onboardingUnchecked,
+                        uncheckedForegroundColor = StatusColors.onboardingCheckInk,
+                    ),
                 )
-                Spacer(Modifier.width(UiSpacing.itemGap))
+                Spacer(Modifier.width(UiSpacing.inlineGap))
                 Text(
                     label,
-                    fontSize = 14.sp, lineHeight = 20.sp, color = StatusColors.onboardingText,
+                    fontSize = 14.sp, lineHeight = 20.sp, color = Color.Black,
                 )
             }
         },
@@ -200,11 +201,14 @@ internal fun OnboardingHeading(
     icon: VariableSymbol,
     modifier: Modifier = Modifier,
     summary: String? = null,
+    iconProgress: (() -> Float)? = null,
 ) {
     val language = summary == null
     val enter = remember(icon) { Animatable(0f) }
-    LaunchedEffect(icon) {
-        enter.animateTo(1f, tween(1100, delayMillis = 200, easing = LinearEasing))
+    if (iconProgress == null) {
+        LaunchedEffect(enter) {
+            enter.animateTo(1f, tween(1100, delayMillis = 200, easing = LinearEasing))
+        }
     }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(if (language) UiSpacing.onboardingArtGap else UiSpacing.onboardingHeadingGap))
@@ -213,7 +217,7 @@ internal fun OnboardingHeading(
             contentDescription = null,
             tint = StatusColors.onboardingIcon,
             modifier = Modifier.size(UiSpacing.onboardingArt).graphicsLayer {
-                val progress = enter.value
+                val progress = iconProgress?.invoke() ?: enter.value
                 val remaining = 1f - FastOutSlowInEasing.transform(progress)
                 alpha = (progress * 7f).coerceAtMost(1f)
                 when (icon) {
@@ -233,13 +237,7 @@ internal fun OnboardingHeading(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = if (language) Arrangement.Center else Arrangement.Top,
         ) {
-            Crossfade(targetState = title, animationSpec = tween(280), label = "onboardingTitle") { text ->
-                Text(
-                    text, modifier = Modifier.fillMaxWidth(),
-                    fontSize = 32.sp, lineHeight = 42.sp, fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center, color = StatusColors.onboardingText,
-                )
-            }
+            if (language) LanguageTitle(title) else HeadingText(title)
             if (summary != null) {
                 Spacer(Modifier.height(UiSpacing.onboardingHeadingGap))
                 Text(
@@ -250,6 +248,36 @@ internal fun OnboardingHeading(
         }
         Spacer(Modifier.height(UiSpacing.onboardingCardGap))
     }
+}
+
+@Composable
+private fun LanguageTitle(title: String) {
+    AnimatedContent(
+        targetState = title,
+        contentAlignment = Alignment.Center,
+        transitionSpec = { (fadeIn(tween(280)) togetherWith fadeOut(tween(280))).using(null) },
+        label = "languageTitle",
+    ) { text ->
+        val focus = transition.animateFloat({ tween(280) }, label = "languageFocus") {
+            if (it == EnterExitState.Visible) 1f else 0f
+        }
+        HeadingText(
+            text,
+            Modifier.graphicsLayer {
+                scaleX = 0.95f + focus.value * 0.05f
+                scaleY = scaleX
+            }.onboardingBlur(tileMode = TileMode.Decal) { 1f - focus.value },
+        )
+    }
+}
+
+@Composable
+private fun HeadingText(title: String, modifier: Modifier = Modifier) {
+    Text(
+        title, modifier = modifier.fillMaxWidth(),
+        fontSize = 32.sp, lineHeight = 42.sp, fontWeight = FontWeight.Medium,
+        textAlign = TextAlign.Center, color = StatusColors.onboardingText,
+    )
 }
 
 @Composable

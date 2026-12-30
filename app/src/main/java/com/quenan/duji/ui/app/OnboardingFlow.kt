@@ -68,7 +68,7 @@ private val onboardingSaver = listSaver<NavBackStack, String>(
 
 private class LanguageTransition(private val stack: NavBackStack) : NavTransition {
     private val enter = NavMotion(programmatic = NavSettleSpec.Tween(LanguageMillis, LinearEasing))
-    private val exit = NavMotion(programmatic = NavSettleSpec.Tween(520, FastOutSlowInEasing))
+    private val exit = NavMotion(programmatic = NavSettleSpec.Tween(LanguageBackMillis, FastOutSlowInEasing))
     override val motion get() = if (stack.lastOrNull() == OnboardingStep.Welcome) exit else enter
     override fun Modifier.transformEntry(scope: NavTransitionScope) = this
     override fun handlesCornerClip(scope: NavTransitionScope) = true
@@ -109,6 +109,7 @@ internal fun OnboardingFlow(viewModel: SettingsViewModel) {
 private fun OnboardingSession(viewModel: SettingsViewModel, restart: () -> Unit) {
     val stack = rememberSaveable(saver = onboardingSaver) { navBackStackOf(OnboardingStep.Welcome) }
     val languageTransition = remember(stack) { LanguageTransition(stack) }
+    var leftWelcome by rememberSaveable { mutableStateOf(stack.size > 1) }
     var finishing by rememberSaveable { mutableStateOf(false) }
     val exit = remember { Animatable(0f) }
     if (finishing) {
@@ -147,8 +148,11 @@ private fun OnboardingSession(viewModel: SettingsViewModel, restart: () -> Unit)
             entry<OnboardingStep.Welcome>(contentKey = { it.id }) { step ->
                 OnboardingHero(
                     welcome = true,
-                    playIntro = remember { stack.lastOrNull() == step },
-                    onNext = { next(step, OnboardingStep.Language) },
+                    playIntro = remember { !leftWelcome },
+                    onNext = {
+                        leftWelcome = true
+                        next(step, OnboardingStep.Language)
+                    },
                 )
             }
             entry<OnboardingStep.Language>(contentKey = { it.id }, transition = languageTransition) { step ->

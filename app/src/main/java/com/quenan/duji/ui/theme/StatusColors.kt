@@ -46,12 +46,10 @@ internal object StatusColors {
     val onboardingHighlight = listOf(
         Color(0xFF98AAFA), Color(0xFFD5A2E6), Color(0xFFFFD2C6), Color(0xFFECE071), Color(0xFF49D0D0),
     )
-    val onboardingMark = Color(0xFF454367)
-    val onboardingMarkShade = Color(0x85404040)
-    val onboardingMarkLight = Color(0x4DCCCCCC)
-    val onboardingMarkGlow = Color(0xBF4D4D4D)
+    val onboardingUnchecked = Color(0xFFF2F2F2)
+    val onboardingCheckInk = Color.Black.copy(alpha = 0.4f)
     val onboardingArrow = Color(0xFF6B5A42)
-    val onboardingCard = Color.White.copy(alpha = 0.85f)
+    val onboardingCard = Color(0xD9FFFFFF)
     val onboardingGlass = Color.White.copy(alpha = 0.4f)
     val onboardingText = Color.Black.copy(alpha = 0.9f)
     val onboardingSummary = Color.Black.copy(alpha = 0.48f)
