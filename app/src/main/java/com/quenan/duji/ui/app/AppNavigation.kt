@@ -46,6 +46,10 @@ internal sealed interface AppRoute : NavKey {
         override val savedKey = "about"
     }
 
+    data object DeveloperOptions : AppRoute {
+        override val savedKey = "developer-options"
+    }
+
     data object License : AppRoute {
         override val savedKey = "license"
     }
@@ -85,6 +89,7 @@ private val AppBackStackSaver = listSaver<NavBackStack, String>(
                 key == "update-preferences" -> AppRoute.UpdatePreferences
                 key == "changelog" -> AppRoute.Changelog
                 key == "about" -> AppRoute.About
+                key == "developer-options" -> AppRoute.DeveloperOptions
                 key == "license" -> AppRoute.License
                 key == "privacy" -> AppRoute.Privacy
                 key == "focus-stats" -> AppRoute.FocusStats

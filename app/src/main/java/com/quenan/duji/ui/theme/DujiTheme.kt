@@ -64,7 +64,9 @@ internal fun DujiTheme(settings: AppSettings, systemBarAppearance: Boolean?, con
             MiuixTheme(controller = controller) {
                 val app = LocalContext.current.applicationContext as DujiApplication
                 val palette = WidgetPalette(MiuixTheme.colorScheme)
-                LaunchedEffect(app, palette) { app.container.widgets.updatePalette(palette) }
+                LaunchedEffect(app, palette, settings.onboardingCompleted) {
+                    app.container.widgets.updateAppearance(palette, settings.onboardingCompleted)
+                }
                 content()
             }
         }

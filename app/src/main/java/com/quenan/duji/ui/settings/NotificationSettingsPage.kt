@@ -224,14 +224,15 @@ private fun TestNotificationAction(enabled: Boolean) {
         colors = ButtonDefaults.textButtonColorsPrimary(),
         enabled = enabled && !sent,
         onClick = {
-            scope.launch {
-                sent = withContext(Dispatchers.IO) { context.sendTestNotification() }
-                if (!sent) {
-                    context.openNotificationSettings(channel = TEST_CHANNEL.takeIf { context.notificationsAllowed() })
-                }
-            }
+            scope.launch { sent = context.tryTestNotification() }
         },
     )
+}
+
+internal suspend fun Context.tryTestNotification(): Boolean {
+    val sent = withContext(Dispatchers.IO) { sendTestNotification() }
+    if (!sent) openNotificationSettings(channel = TEST_CHANNEL.takeIf { notificationsAllowed() })
+    return sent
 }
 
 internal fun notificationPermissionItems(

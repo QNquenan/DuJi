@@ -39,6 +39,7 @@ internal object StatusColors {
     val settingsImportExport = Color(0xFFF59132)
     val settingsUpdates = Color(0xFF3985F5)
     val settingsAboutApp = Color(0xFF75849D)
+    val settingsDeveloperOptions = Color(0xFF46566F)
     val onboardingBackground = listOf(Color(0xFFE3EEFF), Color(0xFFEFF6FF), Color(0xFFF8FBFF))
     val onboardingGlow = listOf(
         Color(0xFF998FEF), Color(0xFFE58BA7), Color(0xFFFFAD5B), Color(0xFFA5DD63), Color(0xFF1284C6),

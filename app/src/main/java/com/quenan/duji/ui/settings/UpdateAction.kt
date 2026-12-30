@@ -36,24 +36,33 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
+internal val UpdateMessage.label: Int
+    get() = when (this) {
+        UpdateMessage.NOT_CONFIGURED -> R.string.update_not_configured
+        UpdateMessage.FAILED -> R.string.update_failed
+        UpdateMessage.LATEST -> R.string.update_latest
+        UpdateMessage.MISSING_APK -> R.string.update_missing
+        UpdateMessage.INVALID_APK -> R.string.update_invalid
+        UpdateMessage.DOWNLOAD_FAILED -> R.string.update_download_failed
+        UpdateMessage.SAVE_FAILED -> R.string.update_save_failed
+    }
+
 @Composable
 internal fun UpdateFeedback(updates: UpdateRepository) {
     val context = LocalContext.current
     LaunchedEffect(updates, context) {
         updates.check()
         updates.events.collect { message ->
-            val label = when (message) {
-                UpdateMessage.NOT_CONFIGURED -> R.string.update_not_configured
-                UpdateMessage.FAILED -> R.string.update_failed
-                UpdateMessage.LATEST -> R.string.update_latest
-                UpdateMessage.MISSING_APK -> R.string.update_missing
-                UpdateMessage.INVALID_APK -> R.string.update_invalid
-                UpdateMessage.DOWNLOAD_FAILED -> R.string.update_download_failed
-                UpdateMessage.SAVE_FAILED -> R.string.update_save_failed
-            }
-            context.showToast(context.getString(label))
+            context.showToast(context.getString(message.label))
         }
     }
+}
+
+@Composable
+internal fun downloadProgressText(progress: Int?): String = when (progress) {
+    null -> stringResource(R.string.update_download)
+    100 -> stringResource(R.string.update_verify)
+    else -> stringResource(R.string.update_progress, progress)
 }
 
 @Composable
@@ -81,11 +90,7 @@ internal fun UpdateAction(
         UpdateStage.LOADING, UpdateStage.CHECKING -> stringResource(R.string.update_checking)
         UpdateStage.READY -> stringResource(R.string.update_install)
         UpdateStage.INSTALLING -> stringResource(R.string.update_installing)
-        UpdateStage.DOWNLOADING -> when (val value = progress) {
-            null -> stringResource(R.string.update_download)
-            100 -> stringResource(R.string.update_verify)
-            else -> stringResource(R.string.update_progress, value)
-        }
+        UpdateStage.DOWNLOADING -> downloadProgressText(progress)
         UpdateStage.IDLE -> stringResource(if (state.release != null) R.string.update_now else R.string.check_for_updates)
     }
     val primary = MiuixTheme.colorScheme.primary

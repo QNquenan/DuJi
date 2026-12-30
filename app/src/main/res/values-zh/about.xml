@@ -5,6 +5,7 @@
     <string name="about_license">开源协议</string>
     <string name="about_privacy">隐私政策</string>
     <string name="about_revoke">撤回同意</string>
+    <string name="revoke_consent_summary">撤回后将返回引导页，需重新同意隐私政策才能继续使用嘟记。已有记录和设置会保留。</string>
     <string name="about_thanks">特别致谢</string>
     <string name="about_thanks_expand">展开致谢名单</string>
     <string name="about_thanks_collapse">收起致谢名单</string>

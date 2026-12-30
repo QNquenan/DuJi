@@ -115,7 +115,7 @@ private fun OnboardingSession(viewModel: SettingsViewModel, homeBackground: Colo
         PageBackHandler(enabled = true) {}
         LaunchedEffect(Unit) {
             exit.animateTo(1f, tween(360, easing = LinearEasing))
-            if (!viewModel.completeOnboarding()) {
+            if (!viewModel.setOnboardingCompleted(true)) {
                 exit.snapTo(0f)
                 finishing = false
                 context.showToast(context.getString(R.string.onboarding_save_failed))

@@ -5,6 +5,7 @@
     <string name="about_license">Open source license</string>
     <string name="about_privacy">Privacy policy</string>
     <string name="about_revoke">Revoke consent</string>
+    <string name="revoke_consent_summary">You’ll return to setup and need to agree to the Privacy Policy again to use Duji. Your records and settings will be kept.</string>
     <string name="about_thanks">Special thanks</string>
     <string name="about_thanks_expand">Expand credits</string>
     <string name="about_thanks_collapse">Collapse credits</string>

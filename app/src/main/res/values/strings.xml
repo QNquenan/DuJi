@@ -299,6 +299,13 @@
     <string name="live_notifications_unavailable">Live Updates are unavailable. Check access below.</string>
     <string name="live_notifications_channel_off">The Pomodoro notification channel is off.</string>
     <string name="notification_test">Notification test</string>
+    <string name="developer_options">Developer options</string>
+    <string name="reset_onboarding">Reset onboarding</string>
+    <string name="reset_onboarding_summary">Return to the welcome screen and go through setup again. Your records and settings will be kept.</string>
+    <string name="update_dialog_test">Test update dialog</string>
+    <string name="update_test_version">%1$s (test)</string>
+    <string name="update_download_test">Test update download</string>
+    <string name="update_download_verified">The package was downloaded and verified. The test file was deleted.</string>
     <string name="send_test_notification">Send a test notification</string>
     <string name="notification_test_body">Duji can send notifications on this device.</string>
     <string name="notification_sent">Sent</string>

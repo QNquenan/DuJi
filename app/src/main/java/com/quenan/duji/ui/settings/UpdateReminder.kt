@@ -38,27 +38,40 @@ internal fun UpdateReminder(updates: UpdateRepository, backdrop: Backdrop?, onOp
     if (!enabled) return
     val nav = LocalNavTransitionScope.current
     var show by remember(release.tag) { mutableStateOf(false) }
-    var ignore by remember(release.tag) { mutableStateOf(false) }
-    var open by remember(release.tag) { mutableStateOf(false) }
     LaunchedEffect(release.tag, nav) {
         delay(1400)
         snapshotFlow { !nav.isRunning && nav.relativeDepth == 0f }.first { it }
         show = true
     }
+    if (show) {
+        UpdateReminderDialog(release.tag, release.notes, backdrop) { ignore, open ->
+            updates.dismiss(release.tag, ignore)
+            if (open) onOpen()
+        }
+    }
+}
+
+@Composable
+internal fun UpdateReminderDialog(
+    tag: String,
+    notes: List<String>,
+    backdrop: Backdrop?,
+    onFinish: (ignore: Boolean, open: Boolean) -> Unit,
+) {
+    var show by remember(tag) { mutableStateOf(true) }
+    var ignore by remember(tag) { mutableStateOf(false) }
+    var open by remember(tag) { mutableStateOf(false) }
     GlassDialog(
         show = show,
         backdrop = backdrop,
-        title = stringResource(R.string.update_found, release.tag),
+        title = stringResource(R.string.update_found, tag),
         onDismissRequest = { show = false },
-        onDismissFinished = {
-            updates.dismiss(release.tag, ignore)
-            if (open) onOpen()
-        },
+        onDismissFinished = { onFinish(ignore, open) },
     ) {
         Column(Modifier.fillMaxWidth()) {
-            if (release.notes.isNotEmpty()) {
+            if (notes.isNotEmpty()) {
                 Text(
-                    text = remember(release) { release.notes.joinToString("\n") { "• $it" } },
+                    text = remember(notes) { notes.joinToString("\n") { "• $it" } },
                     modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
                         .padding(bottom = UiSpacing.cardContent),
                 )

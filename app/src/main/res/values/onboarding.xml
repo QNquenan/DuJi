@@ -14,4 +14,5 @@
     <string name="onboarding_permissions_summary">Choose which permissions to allow for check-in reminders and Pomodoro notifications. You can also do this later under Notifications in Settings.</string>
     <string name="onboarding_ready">You’re all set. Start recording your day.</string>
     <string name="onboarding_save_failed">Couldn’t save your setup progress. Please try again.</string>
+    <string name="onboarding_required">Open Duji to finish setup</string>
 </resources>

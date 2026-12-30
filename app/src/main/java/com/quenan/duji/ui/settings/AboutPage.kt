@@ -68,7 +68,7 @@ import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun AboutPage(onBack: () -> Unit, onLicense: () -> Unit, onPrivacy: () -> Unit) {
+internal fun AboutPage(onBack: () -> Unit, onLicense: () -> Unit, onPrivacy: () -> Unit, onRevoke: () -> Unit) {
     UpdatePageTheme { dark ->
         val list = rememberLazyListState()
         val density = LocalDensity.current
@@ -95,6 +95,7 @@ internal fun AboutPage(onBack: () -> Unit, onLicense: () -> Unit, onPrivacy: () 
         val background = rememberBlurBackdrop()
         val material = remember(background, dark) { AboutMaterial(background, dark) }
         var repositories by rememberSaveable { mutableStateOf(false) }
+        var revoke by rememberSaveable { mutableStateOf(false) }
         val context = LocalContext.current
         val uriHandler = LocalUriHandler.current
         val openLink: (String) -> Unit = { url ->
@@ -117,6 +118,9 @@ internal fun AboutPage(onBack: () -> Unit, onLicense: () -> Unit, onPrivacy: () 
             },
             topLayer = { scene ->
                 RepositoryDialog(repositories, scene, openLink, onDismiss = { repositories = false })
+                if (revoke) {
+                    OnboardingResetDialog(scene, revoke = true, onDismiss = { revoke = false }, onConfirm = onRevoke)
+                }
             },
         ) {
             item(key = "header", contentType = "space") {
@@ -148,7 +152,7 @@ internal fun AboutPage(onBack: () -> Unit, onLicense: () -> Unit, onPrivacy: () 
                                     text = stringResource(R.string.about_revoke),
                                     color = StatusColors.aboutRevoke,
                                     fontSize = 14.5.sp,
-                                    modifier = Modifier.clickable(enabled = false, role = Role.Button) {},
+                                    modifier = Modifier.clickable(role = Role.Button) { revoke = true },
                                 )
                             },
                             onClick = onPrivacy,

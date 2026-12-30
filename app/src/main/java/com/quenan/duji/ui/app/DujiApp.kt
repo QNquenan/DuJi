@@ -41,14 +41,14 @@ internal fun DujiApp(
     }
     val settingsViewModel: SettingsViewModel = viewModel(factory = settingsFactory)
     val settings = settingsViewModel.settings.collectAsStateWithLifecycle().value ?: return
+    val scope = rememberCoroutineScope()
+    if (!settings.onboardingCompleted) {
+        DujiTheme(settings, systemBarAppearance = true) { OnboardingFlow(settingsViewModel) }
+        return
+    }
     val backStack = rememberAppBackStack()
     val systemBarAppearances = remember { mutableStateMapOf<NavKey, Boolean>() }
-    val lightBars = if (settings.onboardingCompleted) systemBarAppearances[backStack.lastOrNull()] else true
-    DujiTheme(settings, systemBarAppearance = lightBars) {
-        if (!settings.onboardingCompleted) {
-            OnboardingFlow(settingsViewModel)
-            return@DujiTheme
-        }
+    DujiTheme(settings, systemBarAppearance = systemBarAppearances[backStack.lastOrNull()]) {
         LaunchedEffect(requestedPage) {
             if (requestedPage != null) {
                 while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
@@ -56,7 +56,17 @@ internal fun DujiApp(
         }
         val context = LocalContext.current
         val notifications = settings.notifications
-        val scope = rememberCoroutineScope()
+        fun resetOnboarding() {
+            scope.launch {
+                if (!settingsViewModel.setOnboardingCompleted(false)) {
+                    context.showToast(context.getString(R.string.onboarding_save_failed))
+                    return@launch
+                }
+                container.updates.cancelTransfers()
+                container.reminders.refresh()
+                (context.applicationContext as DujiApplication).pomodoro.refresh(settings.pomodoro.focusRounds)
+            }
+        }
         LifecycleResumeEffect(container) {
             container.updates.check()
             scope.launch { container.widgets.refreshDaily() }
@@ -143,6 +153,7 @@ internal fun DujiApp(
                         onImportExport = { push(route, AppRoute.ImportExport) },
                         onUpdates = { push(route, AppRoute.Updates) },
                         onAbout = { push(route, AppRoute.About) },
+                        onDeveloperOptions = { push(route, AppRoute.DeveloperOptions) },
                         onPersonalization = { target -> push(route, AppRoute.Personalization(target)) },
                     )
                 }
@@ -150,6 +161,17 @@ internal fun DujiApp(
             entry<AppRoute.Notifications>(contentKey = { it.savedKey }) { route ->
                 NavigationPage {
                     NotificationSettingsPage(settingsViewModel, onBack = { pop(route) })
+                }
+            }
+            entry<AppRoute.DeveloperOptions>(contentKey = { it.savedKey }) { route ->
+                NavigationPage {
+                    DeveloperOptionsPage(
+                        updates = container.updates,
+                        onBack = { pop(route) },
+                        onReset = ::resetOnboarding,
+                        onNotifications = { push(route, AppRoute.Notifications) },
+                        onUpdates = { push(route, AppRoute.Updates) },
+                    )
                 }
             }
             entry<AppRoute.Widgets>(contentKey = { it.savedKey }) { route ->
@@ -195,6 +217,7 @@ internal fun DujiApp(
                         onBack = { pop(route) },
                         onLicense = { push(route, AppRoute.License) },
                         onPrivacy = { push(route, AppRoute.Privacy) },
+                        onRevoke = ::resetOnboarding,
                     )
                 }
             }

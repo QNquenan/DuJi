@@ -15,8 +15,8 @@ import kotlinx.coroutines.flow.stateIn
 internal class SettingsViewModel(private val repository: SettingsRepository) : ViewModel() {
     val settings = repository.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    suspend fun completeOnboarding(): Boolean = try {
-        repository.completeOnboarding()
+    suspend fun setOnboardingCompleted(completed: Boolean): Boolean = try {
+        repository.setOnboardingCompleted(completed)
         true
     } catch (_: IOException) {
         false

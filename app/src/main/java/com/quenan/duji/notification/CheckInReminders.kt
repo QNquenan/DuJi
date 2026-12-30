@@ -39,11 +39,12 @@ internal class CheckInReminders(private val context: Context, private val contai
     }
 
     private suspend fun reconcile(intent: Intent?) {
-        val settings = container.settings.settings.first().notifications
+        val app = container.settings.settings.first()
+        val settings = app.notifications
         val manager = NotificationManagerCompat.from(context)
-        if (!settings.enabled) manager.cancel(TEST_ID)
+        if (!app.onboardingCompleted || !settings.enabled) manager.cancel(TEST_ID)
         val alarm = Intent(context, CheckInReminderReceiver::class.java).setAction(REMIND)
-        if (!settings.remindCheckIn) {
+        if (!app.onboardingCompleted || !settings.remindCheckIn) {
             val flags = PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
             for (slot in 0..1) {
                 PendingIntent.getBroadcast(context, slot, alarm, flags)?.let { alarms.cancel(it) }

@@ -271,6 +271,13 @@
     <string name="live_notifications_unavailable">系统未允许实况通知，请在下方检查权限。</string>
     <string name="live_notifications_channel_off">番茄钟通知渠道已关闭。</string>
     <string name="notification_test">通知测试</string>
+    <string name="developer_options">开发者选项</string>
+    <string name="reset_onboarding">重置引导</string>
+    <string name="reset_onboarding_summary">返回欢迎页，重新走一遍引导流程。已有记录和设置会保留。</string>
+    <string name="update_dialog_test">更新弹窗测试</string>
+    <string name="update_test_version">%1$s（测试）</string>
+    <string name="update_download_test">更新下载测试</string>
+    <string name="update_download_verified">安装包下载和校验成功，测试文件已删除。</string>
     <string name="send_test_notification">发送测试通知</string>
     <string name="notification_test_body">看到这条消息，说明嘟记可以正常发送通知。</string>
     <string name="notification_sent">已发送</string>

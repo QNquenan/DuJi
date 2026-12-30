@@ -97,8 +97,8 @@ internal class SettingsRepository(context: Context, private val onPomodoroChange
         )
     }.distinctUntilChanged()
 
-    suspend fun completeOnboarding() {
-        store.edit { it[OnboardingCompletedKey] = true }
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        store.edit { it[OnboardingCompletedKey] = completed }
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {

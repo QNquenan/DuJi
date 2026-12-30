@@ -17,6 +17,7 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -50,9 +51,10 @@ internal class DujiWidgets(private val context: Context, private val container: 
     private val mutex = Mutex()
     private var palette: WidgetPalette? = null
 
-    suspend fun updatePalette(colors: WidgetPalette) = withContext(Dispatchers.IO) {
+    suspend fun updateAppearance(colors: WidgetPalette, showContent: Boolean) = withContext(Dispatchers.IO) {
         mutex.withLock {
-            if (colors == (palette ?: preferences.widgetPalette())) return@withLock
+            val visibilityChanged = preferences.getBoolean("show_content", true) != showContent
+            if (!visibilityChanged && colors == (palette ?: preferences.widgetPalette())) return@withLock
             palette = colors
             preferences.edit {
                 putInt("surface", colors.surface)
@@ -61,7 +63,11 @@ internal class DujiWidgets(private val context: Context, private val container: 
                 putInt("accent", colors.accent)
                 putInt("on_accent", colors.onAccent)
             }
-            withContext(NonCancellable) { renderAll() }
+            withContext(NonCancellable) {
+                if (visibilityChanged) scheduleMidnight()
+                renderAll()
+                preferences.edit { putBoolean("show_content", showContent) }
+            }
         }
     }
 
@@ -148,6 +154,7 @@ internal class DujiWidgets(private val context: Context, private val container: 
     }
 
     suspend fun checkIn(widgetId: Int, id: Long): Int {
+        if (!container.settings.settings.first().onboardingCompleted) return R.string.onboarding_required
         if (styleFor(widgetId)?.page != HomePage.CHECK_IN || selection(widgetId).singleOrNull() != id) {
             return R.string.check_in_failed
         }
@@ -172,12 +179,13 @@ internal class DujiWidgets(private val context: Context, private val container: 
         configuring: Boolean = false,
     ): Boolean {
         return try {
-            val content = container.widgetContent(style, ids, LocalDate.now())
+            val needsSetup = !container.settings.settings.first().onboardingCompleted
+            val content = if (needsSetup) null else container.widgetContent(style, ids, LocalDate.now())
             if (configuring && (content == null || content is WidgetContent.Days && content.items.size != ids.size)) {
                 return false
             }
             val colors = palette ?: preferences.widgetPalette().also { palette = it }
-            val views = context.widgetViews(container, style, widgetId, content, colors)
+            val views = context.widgetViews(container, style, widgetId, content, colors, needsSetup)
             val options = manager.getAppWidgetOptions(widgetId)
             manager.updateAppWidget(widgetId, context.widgetFrame(style, options, colors, views))
             true
@@ -214,14 +222,14 @@ internal class DujiWidgets(private val context: Context, private val container: 
         installedIds(style).map { style to it }
     }
 
-    private fun scheduleMidnight(widgets: List<Pair<WidgetPreview, Int>> = dailyWidgets()) {
+    private suspend fun scheduleMidnight(widgets: List<Pair<WidgetPreview, Int>> = dailyWidgets()) {
         val alarms = context.getSystemService(AlarmManager::class.java) ?: return
         val alarm = Intent(context, WidgetReceiver::class.java).setAction(MIDNIGHT)
         fun cancel(slot: Int) {
             val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE
             PendingIntent.getBroadcast(context, slot, alarm, flags)?.let { alarms.cancel(it) }
         }
-        if (widgets.isEmpty()) {
+        if (widgets.isEmpty() || !container.settings.settings.first().onboardingCompleted) {
             cancel(0)
             cancel(1)
             preferences.edit { remove(LAST_DAY) }

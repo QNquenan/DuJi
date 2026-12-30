@@ -41,6 +41,7 @@ internal suspend fun Context.widgetViews(
     widgetId: Int,
     content: WidgetContent?,
     colors: WidgetPalette,
+    needsSetup: Boolean,
 ): RemoteViews {
     fun open(itemId: Long = 0): PendingIntent {
         val action = when (style.page) {
@@ -71,7 +72,12 @@ internal suspend fun Context.widgetViews(
         return RemoteViews(packageName, R.layout.widget_empty).apply {
             setInt(R.id.widget_root, "setBackgroundResource", 0)
             setTextColor(R.id.widget_name, colors.accent)
-            setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(this@widgetViews, widgetId, intent, FLAGS))
+            setTextViewText(R.id.widget_name, getString(if (needsSetup) R.string.onboarding_required else R.string.widget_choose_again))
+            if (needsSetup) {
+                setOnClickPendingIntent(R.id.widget_root, open())
+            } else {
+                setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(this@widgetViews, widgetId, intent, FLAGS))
+            }
         }
     }
     return RemoteViews(packageName, layout).apply {

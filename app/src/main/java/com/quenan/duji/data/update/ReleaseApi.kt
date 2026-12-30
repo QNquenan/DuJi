@@ -8,6 +8,8 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import javax.net.ssl.HttpsURLConnection
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -62,32 +64,34 @@ internal data class UpdateRelease(
 private val bullet = Regex("""^(?:[-*+•]|[0-9]+[.)])\s+""")
 private val digestPattern = Regex("[0-9a-fA-F]{64}")
 
-internal fun latestRelease(source: UpdateSource, beta: Boolean): UpdateRelease? {
+private fun JSONObject.apkAsset(): JSONObject? {
+    val assets = optJSONArray("assets") ?: return null
+    return (0 until assets.length()).asSequence().map(assets::getJSONObject)
+        .firstOrNull { it.optString("name").endsWith(".apk", ignoreCase = true) }
+}
+
+internal suspend fun latestRelease(source: UpdateSource, beta: Boolean, downloadTest: Boolean = false): UpdateRelease? {
     require(source.repository.isNotEmpty())
     val releases = readHttps(source.releasesUrl) { input, _ ->
         val bytes = input.readNBytes(2_097_153)
         if (bytes.size > 2_097_152) throw IOException()
         JSONArray(bytes.toString(Charsets.UTF_8))
     }
-    val installed = requireNotNull(ReleaseVersion.parse(BuildConfig.VERSION_NAME))
-    var newest = installed
+    var newest = if (downloadTest) null else requireNotNull(ReleaseVersion.parse(BuildConfig.VERSION_NAME))
     var selected: JSONObject? = null
     for (index in 0 until releases.length()) {
         val item = releases.getJSONObject(index)
         if (item.optBoolean("draft")) continue
         val version = ReleaseVersion.parse(item.getString("tag_name")) ?: continue
         if (!beta && (version.beta != null || item.optBoolean("prerelease"))) continue
-        if (version > newest) {
+        if (downloadTest && item.apkAsset()?.optString("browser_download_url").isNullOrBlank()) continue
+        if (newest == null || version > newest) {
             newest = version
             selected = item
         }
     }
     val release = selected ?: return null
-    val assets = release.optJSONArray("assets")
-    val apk = assets?.let {
-        (0 until it.length()).asSequence().map(it::getJSONObject)
-            .firstOrNull { asset -> asset.optString("name").endsWith(".apk", ignoreCase = true) }
-    }
+    val apk = release.apkAsset()
     val hash = apk?.optString("digest")?.takeIf { it.startsWith("sha256:", ignoreCase = true) }
         ?.substringAfter(':') ?: apk?.takeUnless { it.isNull("sha256") }?.optString("sha256").orEmpty()
     if (hash.isNotEmpty() && !digestPattern.matches(hash)) throw IOException()
@@ -107,9 +111,10 @@ internal fun latestRelease(source: UpdateSource, beta: Boolean): UpdateRelease? 
     )
 }
 
-internal fun <T> readHttps(url: String, read: (InputStream, Long) -> T): T {
+internal suspend fun <T> readHttps(url: String, read: (InputStream, Long) -> T): T {
     var uri = URI(url)
     repeat(6) {
+        currentCoroutineContext().ensureActive()
         if (uri.scheme != "https" || uri.host == null || uri.userInfo != null) throw IOException()
         val connection = uri.toURL().openConnection() as HttpsURLConnection
         try {
@@ -118,10 +123,12 @@ internal fun <T> readHttps(url: String, read: (InputStream, Long) -> T): T {
             connection.instanceFollowRedirects = false
             connection.useCaches = false
             connection.setRequestProperty("User-Agent", "Duji/${BuildConfig.VERSION_NAME}")
-            when (connection.responseCode) {
+            val status = connection.responseCode
+            currentCoroutineContext().ensureActive()
+            when (status) {
                 200 -> return connection.inputStream.use { read(it, connection.contentLengthLong) }
                 301, 302, 303, 307, 308 -> uri = uri.resolve(connection.getHeaderField("Location") ?: throw IOException())
-                else -> throw IOException("HTTP ${connection.responseCode}")
+                else -> throw IOException("HTTP $status")
             }
         } finally {
             connection.disconnect()

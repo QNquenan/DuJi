@@ -67,6 +67,7 @@ internal fun SettingsPage(
     onImportExport: () -> Unit,
     onUpdates: () -> Unit,
     onAbout: () -> Unit,
+    onDeveloperOptions: () -> Unit,
     onPersonalization: (PersonalizationItem?) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -92,6 +93,9 @@ internal fun SettingsPage(
             }, onAbout = {
                 expanded = false
                 onAbout()
+            }, onDeveloperOptions = {
+                expanded = false
+                onDeveloperOptions()
             }) {
                 expanded = false
                 onPersonalization(it)
@@ -122,6 +126,12 @@ internal fun SettingsPage(
             ),
             settingsItem("about_app", R.string.about_app, R.drawable.kubai_mono_info, StatusColors.settingsAboutApp, onAbout),
         ))
+        groupedCardItems(listOf(
+            settingsItem(
+                "developer_options", R.string.developer_options, R.drawable.kubai_mono_code,
+                StatusColors.settingsDeveloperOptions, onDeveloperOptions,
+            ),
+        ))
     }
 }
 
@@ -150,6 +160,7 @@ private fun SettingsSearchResults(
     onImportExport: () -> Unit,
     onUpdates: () -> Unit,
     onAbout: () -> Unit,
+    onDeveloperOptions: () -> Unit,
     onSelect: (PersonalizationItem?) -> Unit,
 ) {
     val entries = PersonalizationItem.entries.map {
@@ -163,10 +174,15 @@ private fun SettingsSearchResults(
     val importExport = stringResource(R.string.import_export)
     val updates = stringResource(R.string.updates)
     val about = stringResource(R.string.about_app)
+    val developerOptions = stringResource(R.string.developer_options)
+    val developerTerms = listOf(
+        developerOptions, stringResource(R.string.reset_onboarding), stringResource(R.string.notification_test),
+        stringResource(R.string.update_dialog_test), stringResource(R.string.update_download_test),
+    ).joinToString(" ")
     val aboutTerms = listOf(
         about, stringResource(R.string.about_language), stringResource(R.string.about_repository),
         stringResource(R.string.about_license), stringResource(R.string.about_privacy),
-        stringResource(R.string.about_thanks), "GitHub Gitee MIT",
+        stringResource(R.string.about_revoke), stringResource(R.string.about_thanks), "GitHub Gitee MIT",
     ).joinToString(" ")
     val updateTerms = listOf(
         updates, stringResource(R.string.check_for_updates), stringResource(R.string.update_changelog),
@@ -183,6 +199,7 @@ private fun SettingsSearchResults(
     val showImportExport = terms.all { backupTerms.contains(it, ignoreCase = true) }
     val showUpdates = terms.all { updateTerms.contains(it, ignoreCase = true) }
     val showAbout = terms.all { aboutTerms.contains(it, ignoreCase = true) }
+    val showDeveloperOptions = terms.all { developerTerms.contains(it, ignoreCase = true) }
     val matches = remember(terms, entries, personalization) {
         entries.filter { (_, title, summary) -> terms.all { term ->
             "$personalization $title $summary".contains(term, ignoreCase = true)
@@ -230,7 +247,14 @@ private fun SettingsSearchResults(
                 ArrowPreference(title = about, onClick = onAbout)
             }
         }
-        if (matches.isEmpty() && !showNotifications && !showWidgets && !showImportExport && !showUpdates && !showAbout) {
+        if (showDeveloperOptions) {
+            settingsCard("developer_options") {
+                ArrowPreference(title = developerOptions, onClick = onDeveloperOptions)
+            }
+        }
+        if (matches.isEmpty() && !showNotifications && !showWidgets && !showImportExport &&
+            !showUpdates && !showAbout && !showDeveloperOptions
+        ) {
             emptyState(R.string.settings_no_results, R.string.settings_no_results_summary, MiuixIcons.Symbol.Search)
         }
         item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }

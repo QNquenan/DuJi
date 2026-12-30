@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -63,6 +64,7 @@ internal data class UpdateState(
 
 internal class UpdateRepository(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val transfers = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val store = context.updateStore
     private val packages = UpdatePackage(context)
     private val mutableState = MutableStateFlow(UpdateState())
@@ -146,8 +148,12 @@ internal class UpdateRepository(private val context: Context) {
         store.edit { it[cacheKey] = json.toString() }
     }
 
+    fun cancelTransfers() {
+        transfers.coroutineContext.cancelChildren()
+    }
+
     fun check(manual: Boolean = false) {
-        scope.launch {
+        transfers.launch {
             loaded.await()
             val before = current
             val options = before.options
@@ -172,8 +178,8 @@ internal class UpdateRepository(private val context: Context) {
                 )
                 if (manual && release == null) messages.tryEmit(UpdateMessage.LATEST)
             } catch (e: Exception) {
-                if (e is CancellationException) throw e
                 current = current.copy(stage = before.stage)
+                if (e is CancellationException) throw e
                 if (manual) messages.tryEmit(UpdateMessage.FAILED)
             }
         }
@@ -185,7 +191,7 @@ internal class UpdateRepository(private val context: Context) {
         val options = current.options
         percent.value = null
         current = current.copy(stage = UpdateStage.DOWNLOADING, dismissed = target.tag)
-        scope.launch {
+        transfers.launch {
             try {
                 val release = if (target.url.isNotBlank()) target else withContext(Dispatchers.IO) {
                     latestRelease(options.effectiveSource, options.beta)
@@ -209,6 +215,25 @@ internal class UpdateRepository(private val context: Context) {
                 messages.tryEmit(if (e is InvalidUpdatePackage) UpdateMessage.INVALID_APK else UpdateMessage.DOWNLOAD_FAILED)
             } finally {
                 if (current.stage == UpdateStage.DOWNLOADING) current = current.copy(stage = UpdateStage.IDLE)
+            }
+        }
+    }
+
+    suspend fun testDownload(progress: (Int?) -> Unit): UpdateMessage? {
+        loaded.await()
+        val options = current.options
+        val source = options.effectiveSource
+        if (source.repository.isBlank()) return UpdateMessage.NOT_CONFIGURED
+        return withContext(Dispatchers.IO) {
+            try {
+                val release = latestRelease(source, options.beta, downloadTest = true)
+                    ?: return@withContext UpdateMessage.MISSING_APK
+                progress(null)
+                packages.testDownload(source, release, progress)
+                null
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (e is InvalidUpdatePackage) UpdateMessage.INVALID_APK else UpdateMessage.DOWNLOAD_FAILED
             }
         }
     }

@@ -99,7 +99,9 @@ internal class PomodoroController(
                     if (!state.active || identifier != revision) return@withLock
                     if (action == PomodoroCommand.PAUSE && !state.running) return@withLock
                     if (action == PomodoroCommand.RESUME && !state.paused) return@withLock
-                    val preferences = settings.settings.first().pomodoro
+                    val app = settings.settings.first()
+                    if (!app.onboardingCompleted) return@withLock
+                    val preferences = app.pomodoro
                     val rounds = preferences.focusRounds
                     val next = when {
                         state.running && state.deadline <= tappedAt -> state.finish(rounds)
@@ -150,8 +152,9 @@ internal class PomodoroController(
             if (previous?.active == true) notification.cancel()
             return
         }
-        val preferences = settings.settings.first().notifications
-        val shown = if (preferences.enabled) {
+        val app = settings.settings.first()
+        val preferences = app.notifications
+        val shown = if (app.onboardingCompleted && preferences.enabled) {
             notification.show(next, rounds, revision, updateOnly = posted == revision, live = preferences.live)
         } else {
             notification.cancel()
