@@ -76,6 +76,8 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 internal fun PageScaffold(
     title: String,
     compactTitle: Boolean = false,
+    titleAlpha: () -> Float = { 1f },
+    topBarScrolled: Boolean? = null,
     topBarContentColor: Color? = null,
     topBarContentModifier: Modifier = Modifier,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
@@ -90,7 +92,7 @@ internal fun PageScaffold(
     listState: LazyListState = rememberLazyListState(),
     backdrop: LayerBackdrop? = rememberBlurBackdrop(),
     topLayer: @Composable BoxScope.(LayerBackdrop?) -> Unit = {},
-    backgroundContent: (@Composable () -> Unit)? = null,
+    backgroundContent: (@Composable (PaddingValues) -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val scrollBehavior = MiuixScrollBehavior()
@@ -115,7 +117,8 @@ internal fun PageScaffold(
                         AdaptiveTopAppBar(
                             title = title,
                             compactTitle = compactTitle,
-                            isContentScrolled = isContentScrolled,
+                            titleAlpha = titleAlpha,
+                            isContentScrolled = topBarScrolled ?: isContentScrolled,
                             scrollBehavior = scrollBehavior,
                             backdrop = backdrop,
                             navigationIcon = navigationIcon,
@@ -150,7 +153,7 @@ internal fun PageScaffold(
                 }
             }
             Box(Modifier.fillMaxSize().pageBackdrop(backdrop)) {
-                backgroundContent?.invoke()
+                backgroundContent?.invoke(contentPadding)
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
@@ -291,6 +294,7 @@ private fun BlurredBar(backdrop: LayerBackdrop?, content: @Composable () -> Unit
 private fun AdaptiveTopAppBar(
     title: String,
     compactTitle: Boolean,
+    titleAlpha: () -> Float,
     isContentScrolled: Boolean,
     scrollBehavior: ScrollBehavior,
     backdrop: LayerBackdrop?,
@@ -302,6 +306,7 @@ private fun AdaptiveTopAppBar(
     val configuration = LocalConfiguration.current
     GlassTopAppBar(
         title = title,
+        titleAlpha = titleAlpha,
         isContentScrolled = isContentScrolled,
         expandable = !compactTitle && configuration.screenWidthDp < 600 && configuration.screenHeightDp >= 480,
         progressiveBlur = backdrop != null,

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_language">App language</string>
+    <string name="about_repository">Project repository</string>
+    <string name="about_license">Open source license</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_revoke">Revoke consent</string>
+    <string name="about_thanks">Special thanks</string>
+    <string name="about_thanks_expand">Expand credits</string>
+    <string name="about_thanks_collapse">Collapse credits</string>
+    <string name="about_done">Done</string>
+    <string name="about_link_failed">Could not open link</string>
+    <string name="about_copyright" translatable="false">© 2026 %1$s</string>
+    <string name="privacy_local_title">On-device data</string>
+    <string name="privacy_local_text">Duji stores your events, profiles, check-ins, focus statistics and preferences on this device. It copies the avatars and wallpapers you choose into private app storage. Duji has no account or cloud sync service. Your system settings control device backups and transfers.</string>
+    <string name="privacy_access_title">Notifications and widgets</string>
+    <string name="privacy_access_text">Check-in reminders and the focus timer can use notifications and exact alarms. Duji reschedules reminders and widget updates after a restart or a time change. Notifications and home screen widgets may show your records. You can manage permissions in system settings or remove widgets from your home screen.</string>
+    <string name="privacy_network_title">Network access and updates</string>
+    <string name="privacy_network_text">To check for updates and download packages, Duji contacts your selected source, Gitee or GitHub, and its download services. These services see your IP address and request details. Update requests exclude events, profiles and check-ins. You can turn off automatic checks in update preferences. Duji uses the system installer or an authorized Shizuku service to install updates. Your browser or another app handles external links.</string>
+    <string name="privacy_backup_title">Backups and deletion</string>
+    <string name="privacy_backup_text">Duji imports and exports data using the files or locations you select. JSON and ZIP backups are unencrypted. ZIP files may include avatars and wallpapers. Keep backups safe. You can delete records in Duji or clear app data in system settings. Delete exported files separately.</string>
+</resources>

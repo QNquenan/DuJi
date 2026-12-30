@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_language">应用语言</string>
+    <string name="about_repository">项目仓库</string>
+    <string name="about_license">开源协议</string>
+    <string name="about_privacy">隐私政策</string>
+    <string name="about_revoke">撤回同意</string>
+    <string name="about_thanks">特别致谢</string>
+    <string name="about_thanks_expand">展开致谢名单</string>
+    <string name="about_thanks_collapse">收起致谢名单</string>
+    <string name="about_done">完成</string>
+    <string name="about_link_failed">无法打开链接</string>
+    <string name="privacy_local_title">本机数据</string>
+    <string name="privacy_local_text">嘟记在本机保存日子、人物档案、打卡记录、专注统计和偏好设置。你选择的头像和壁纸会复制到应用的私有目录。嘟记不提供账号或云同步。设备的系统备份与迁移取决于你的系统设置。</string>
+    <string name="privacy_access_title">通知与小组件</string>
+    <string name="privacy_access_text">打卡提醒和番茄钟可使用通知和精确闹钟。设备重启或时间变化后，嘟记会重新安排提醒和小组件刷新。通知和桌面小组件可能显示你的记录。你可以在系统设置中管理权限，或从桌面移除小组件。</string>
+    <string name="privacy_network_title">联网与更新</string>
+    <string name="privacy_network_text">检查更新和下载安装包时，嘟记会连接所选的 Gitee 或 GitHub 以及相应的下载服务。服务方可以看到你的 IP 地址和请求信息，更新请求不包含你的日子、人物或打卡记录。你可以在更新设置中关闭自动检查。安装更新时会调用系统安装程序或已获授权的 Shizuku。打开外部链接时，由对应的应用或浏览器访问目标网站。</string>
+    <string name="privacy_backup_title">备份与删除</string>
+    <string name="privacy_backup_text">导入和导出使用你选择的文件或位置。JSON 和 ZIP 备份未经加密，ZIP 还可能包含头像和壁纸。请妥善保管备份。你可以在应用内删除记录，或在系统设置中清除应用数据。已导出的文件需要单独删除。</string>
+</resources>

@@ -39,6 +39,34 @@ internal object StatusColors {
     val settingsImportExport = Color(0xFFF59132)
     val settingsUpdates = Color(0xFF3985F5)
     val settingsAboutApp = Color(0xFF75849D)
+    val aboutRevoke = Color(0xFFF44336)
+    val aboutLightCard = listOf(Color(0x340034F9), Color(0xB3FFFFFF))
+    val aboutDarkCard = listOf(Color(0x4DA9A9A9), Color(0x1A9C9C9C))
+    val aboutLightName = listOf(Color(0xCC4A4A4A), Color(0xFF4F4F4F), Color(0xFF1AF200))
+    val aboutDarkName = listOf(Color(0xE6A1A1A1), Color(0x4DE6E6E6), Color(0xFF1AF500))
+
+    fun aboutGradient(dark: Boolean, wide: Boolean): List<Color> = when {
+        dark && wide -> listOf(
+            Color(0x801226C9), Color(0x801C29D4), Color(0x800F40D6), Color(0x80A8429E),
+            Color(0x66A8429E), Color(0x800F40D6), Color(0x8000A3F5), Color(0x80242E8C),
+            Color(0x80944DBD), Color(0x801C29D4), Color(0x80A8429E), Color(0x99452E99),
+        )
+        dark -> listOf(
+            Color(0x801226C9), Color(0x809E36AB), Color(0x800F40D6), Color(0x800033C7),
+            Color(0x66330FE0), Color(0x804D248C), Color(0x8000A3F5), Color(0x661C29D4),
+            Color(0x66944DBD), Color(0x80452E99), Color(0x80A8429E), Color(0x991F29B3),
+        )
+        wide -> listOf(
+            Color(0xFFA8BFFF), Color(0xFFFFDBE8), Color(0xFFBDC2FF), Color(0xFFF7C4D6),
+            Color(0xFFFCC4DB), Color(0xFFBDC2FF), Color(0xFFB8BDFF), Color(0xFFFAC2CC),
+            Color(0xFFF7C9D9), Color(0xFFA6ADFA), Color(0xFFA8C4FF), Color(0xFFB8BAFA),
+        )
+        else -> listOf(
+            Color(0xFF94BDFF), Color(0xFFFFE6ED), Color(0xFFBDC2FF), Color(0xFFF7C4D6),
+            Color(0xFFFFE6F0), Color(0xFFFFD6E3), Color(0xFFF7BAD1), Color(0xFFA3A6FA),
+            Color(0xFFFADBE6), Color(0xFF99BAFA), Color(0xFFEBEDFF), Color(0xFF8FB0FF),
+        )
+    }
 
     val updateLightSurface = Color(0xFFF4F4F4)
     fun updateFlipDim(dark: Boolean) = if (dark) Color(0xFF2C2C2C).copy(alpha = 0.5f) else Color.Black.copy(alpha = 0.45f)

@@ -132,6 +132,7 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
                         onWidgets = { push(route, AppRoute.Widgets) },
                         onImportExport = { push(route, AppRoute.ImportExport) },
                         onUpdates = { push(route, AppRoute.Updates) },
+                        onAbout = { push(route, AppRoute.About) },
                         onPersonalization = { target -> push(route, AppRoute.Personalization(target)) },
                     )
                 }
@@ -177,6 +178,21 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
                         ChangelogPage(onBack = { pop(route) })
                     }
                 }
+            }
+            entry<AppRoute.About>(contentKey = { it.savedKey }) { route ->
+                NavigationPage {
+                    AboutPage(
+                        onBack = { pop(route) },
+                        onLicense = { push(route, AppRoute.License) },
+                        onPrivacy = { push(route, AppRoute.Privacy) },
+                    )
+                }
+            }
+            entry<AppRoute.License>(contentKey = { it.savedKey }) { route ->
+                NavigationPage { LicensePage(onBack = { pop(route) }) }
+            }
+            entry<AppRoute.Privacy>(contentKey = { it.savedKey }) { route ->
+                NavigationPage { PrivacyPage(onBack = { pop(route) }) }
             }
             entry<AppRoute.FocusStats>(contentKey = { it.savedKey }) { route ->
                 NavigationPage {

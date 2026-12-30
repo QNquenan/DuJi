@@ -66,6 +66,7 @@ internal fun SettingsPage(
     onWidgets: () -> Unit,
     onImportExport: () -> Unit,
     onUpdates: () -> Unit,
+    onAbout: () -> Unit,
     onPersonalization: (PersonalizationItem?) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -88,6 +89,9 @@ internal fun SettingsPage(
             }, onUpdates = {
                 expanded = false
                 onUpdates()
+            }, onAbout = {
+                expanded = false
+                onAbout()
             }) {
                 expanded = false
                 onPersonalization(it)
@@ -116,7 +120,7 @@ internal fun SettingsPage(
                 "updates", R.string.updates, R.drawable.kubai_mono_circle_arrow_up,
                 StatusColors.settingsUpdates, onUpdates,
             ),
-            settingsItem("about_app", R.string.about_app, R.drawable.kubai_mono_info, StatusColors.settingsAboutApp),
+            settingsItem("about_app", R.string.about_app, R.drawable.kubai_mono_info, StatusColors.settingsAboutApp, onAbout),
         ))
     }
 }
@@ -126,12 +130,11 @@ private fun settingsItem(
     @StringRes title: Int,
     @DrawableRes icon: Int,
     background: Color,
-    onClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
 ) = DayCardItem(key) {
     ArrowPreference(
         title = stringResource(title),
         startAction = { SettingsItemIcon(icon, background) },
-        enabled = onClick != null,
         onClick = onClick,
     )
 }
@@ -146,6 +149,7 @@ private fun SettingsSearchResults(
     onWidgets: () -> Unit,
     onImportExport: () -> Unit,
     onUpdates: () -> Unit,
+    onAbout: () -> Unit,
     onSelect: (PersonalizationItem?) -> Unit,
 ) {
     val entries = PersonalizationItem.entries.map {
@@ -158,6 +162,12 @@ private fun SettingsSearchResults(
     val widgetTerms = WidgetPreview.entries.map { stringResource(it.title) }.joinToString(" ")
     val importExport = stringResource(R.string.import_export)
     val updates = stringResource(R.string.updates)
+    val about = stringResource(R.string.about_app)
+    val aboutTerms = listOf(
+        about, stringResource(R.string.about_language), stringResource(R.string.about_repository),
+        stringResource(R.string.about_license), stringResource(R.string.about_privacy),
+        stringResource(R.string.about_thanks), "GitHub Gitee MIT",
+    ).joinToString(" ")
     val updateTerms = listOf(
         updates, stringResource(R.string.check_for_updates), stringResource(R.string.update_changelog),
         stringResource(R.string.update_preferences),
@@ -172,6 +182,7 @@ private fun SettingsSearchResults(
     val showWidgets = terms.all { "$widgets $widgetTerms".contains(it, ignoreCase = true) }
     val showImportExport = terms.all { backupTerms.contains(it, ignoreCase = true) }
     val showUpdates = terms.all { updateTerms.contains(it, ignoreCase = true) }
+    val showAbout = terms.all { aboutTerms.contains(it, ignoreCase = true) }
     val matches = remember(terms, entries, personalization) {
         entries.filter { (_, title, summary) -> terms.all { term ->
             "$personalization $title $summary".contains(term, ignoreCase = true)
@@ -214,7 +225,12 @@ private fun SettingsSearchResults(
                 ArrowPreference(title = updates, onClick = onUpdates)
             }
         }
-        if (matches.isEmpty() && !showNotifications && !showWidgets && !showImportExport && !showUpdates) {
+        if (showAbout) {
+            settingsCard("about_app") {
+                ArrowPreference(title = about, onClick = onAbout)
+            }
+        }
+        if (matches.isEmpty() && !showNotifications && !showWidgets && !showImportExport && !showUpdates && !showAbout) {
             emptyState(R.string.settings_no_results, R.string.settings_no_results_summary, MiuixIcons.Symbol.Search)
         }
         item { Spacer(Modifier.height(UiSpacing.section).navigationBarsPadding()) }
