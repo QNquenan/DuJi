@@ -96,8 +96,7 @@ internal fun LazyListScope.dayList(
         item(key = "day_top_space") { Spacer(Modifier.height(UiSpacing.cardGap)) }
     }
     if (viewMode == DayViewMode.CALENDAR) {
-        val pinnedCount = days.snapshot.items.indexOfFirst { it?.pinned != true }
-            .let { if (it < 0) days.itemCount else it }
+        val pinnedCount = days.pinnedCount
         dayCalendarRows(days, 0, pinnedCount, environment, onOpenDay, onLongPressDay)
         if (pinnedCount > 0 && pinnedCount < days.itemCount) {
             item(key = "day_pinned_divider") { PinnedDivider() }
@@ -106,7 +105,7 @@ internal fun LazyListScope.dayList(
     } else {
         items(count = days.itemCount, key = days::itemKey, contentType = { "day" }) { index ->
             days[index]?.let { event ->
-                if (index > 0 && !event.pinned && days.snapshot.items[index - 1]?.pinned == true) {
+                if (index > 0 && !event.pinned && days.isPinned(index - 1)) {
                     PinnedDivider()
                 }
                 DayEventCard(event, environment, countLayout, onOpenDay, onLongPressDay)

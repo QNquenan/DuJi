@@ -35,6 +35,7 @@ internal fun ThoseDaysPage(
     val countLayout = rememberDayCountLayout()
     val sort by viewModel.sort.collectAsStateWhenMainPageIdle(workState)
     val viewMode by viewModel.viewMode.collectAsStateWhenMainPageIdle(workState)
+    val rowFade = if (pageLoad?.showingSpinner == true) null else rememberRowFadeOnChange(days.rowFadeKey(viewMode))
     val viewAnchor = rememberGlassPopupAnchor()
     var viewExpanded by remember { mutableStateOf(false) }
     val sortAnchor = rememberGlassPopupAnchor()
@@ -50,7 +51,7 @@ internal fun ThoseDaysPage(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     PageScaffold(
         title = stringResource(R.string.those_days),
-        pageLoad = pageLoad,
+        rowFade = rowFade ?: pageLoad?.rowFade,
         bottomBarPadding = bottomBarPadding,
         searchLabel = stringResource(R.string.search_days),
         searchExpanded = searchExpanded,

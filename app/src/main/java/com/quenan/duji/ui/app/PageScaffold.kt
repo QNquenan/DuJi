@@ -91,7 +91,7 @@ internal fun PageScaffold(
     onSearchExpandedChange: (Boolean) -> Unit = {},
     searchContent: (@Composable (String, PaddingValues, LazyListState, ScrollBehavior) -> Unit)? = null,
     listState: LazyListState = rememberLazyListState(),
-    pageLoad: PageLoadTransition? = null,
+    rowFade: PageRowFade? = null,
     backdrop: LayerBackdrop? = rememberBlurBackdrop(),
     topLayer: @Composable BoxScope.(LayerBackdrop?) -> Unit = {},
     backgroundContent: (@Composable (PaddingValues) -> Unit)? = null,
@@ -162,7 +162,7 @@ internal fun PageScaffold(
                     modifier = Modifier
                         .fillMaxSize()
                         .horizontalCutoutPadding()
-                        .then(pageLoad?.rowFade(listState) ?: Modifier)
+                        .then(rowFade?.modifier(listState) ?: Modifier)
                         .consumeWindowInsets(contentPadding)
                         .scrollEndHaptic()
                         .overScrollVertical(onOffsetChanged = onOverscroll)

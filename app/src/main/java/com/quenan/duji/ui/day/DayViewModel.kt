@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.map
 import com.quenan.duji.data.day.DayDraft
 import com.quenan.duji.data.day.DayEnvironment
 import com.quenan.duji.data.day.DayEvent
@@ -34,6 +35,8 @@ import kotlinx.coroutines.withContext
 internal enum class DaySaveState { IDLE, SAVING, SAVED, ERROR }
 internal enum class DayItemAction { EDIT, DELETE }
 
+internal data class SortedDay(val item: DayListItem, val sort: DaySort)
+
 internal data class DayItemActionState(
     val action: DayItemAction? = null,
     val event: DayEvent? = null,
@@ -57,11 +60,11 @@ internal class DayViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, DaySort())
     val viewMode = settings.settings.map { it.dayViewMode }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, DayViewMode.LIST)
-    val days = sort.flatMapLatest { repository.observeDays(sort = it) }.cachedIn(viewModelScope)
+    val days = sort.flatMapLatest { observeSortedDays(it) }.cachedIn(viewModelScope)
     private val searchQuery = MutableStateFlow<String?>(null)
 
     val searchDays = combine(searchQuery, sort) { query, sort -> query to sort }.flatMapLatest { (query, sort) ->
-        if (query == null) flowOf(PagingData.empty<DayListItem>()) else repository.observeDays(query, sort)
+        if (query == null) flowOf(PagingData.empty<SortedDay>()) else observeSortedDays(sort, query)
     }.cachedIn(viewModelScope)
     private val _environment = MutableStateFlow(DayEnvironment.current())
     val environment = _environment.asStateFlow()
@@ -85,6 +88,9 @@ internal class DayViewModel(
     fun search(query: String?) {
         searchQuery.value = query?.trim()
     }
+
+    private fun observeSortedDays(sort: DaySort, query: String = "") =
+        repository.observeDays(query, sort).map { page -> page.map { SortedDay(it, sort) } }
 
     fun setSortField(field: DaySortField) {
         viewModelScope.launch { settings.setDaySortField(field) }

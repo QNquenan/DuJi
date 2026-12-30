@@ -55,7 +55,7 @@ internal fun CheckInPage(
     }
     PageScaffold(
         title = stringResource(R.string.check_in),
-        pageLoad = pageLoad,
+        rowFade = pageLoad?.rowFade,
         bottomBarPadding = bottomBarPadding,
         navigationIcon = {
             TopBarIconButton(MiuixIcons.Symbol.Settings, stringResource(R.string.settings), onOpenSettings)

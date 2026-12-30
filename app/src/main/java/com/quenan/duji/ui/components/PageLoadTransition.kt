@@ -26,10 +26,10 @@ private const val MaxRowDelayMillis = 280
 
 internal class PageLoadTransition {
     private val opacity = Animatable(1f)
-    private val elapsed = Animatable(0f)
     private var spinnerPlaced = false
-    var showingSpinner by mutableStateOf(true)
+    var rowFade by mutableStateOf<PageRowFade?>(null)
         private set
+    val showingSpinner: Boolean get() = rowFade == null
 
     @Composable
     fun Spinner() {
@@ -41,14 +41,22 @@ internal class PageLoadTransition {
     suspend fun finish() {
         if (!spinnerPlaced) return
         opacity.animateTo(0f, tween(100))
-        showingSpinner = false
+        val fade = PageRowFade()
+        rowFade = fade
+        fade.play()
+    }
+}
+
+internal class PageRowFade {
+    private val elapsed = Animatable(0f)
+
+    suspend fun play() {
         val duration = RowFadeMillis + MaxRowDelayMillis
         elapsed.animateTo(duration.toFloat(), tween(duration, easing = LinearEasing))
     }
 
     @Composable
-    fun rowFade(list: LazyListState): Modifier {
-        if (showingSpinner) return Modifier
+    fun modifier(list: LazyListState): Modifier {
         val surface = MiuixTheme.colorScheme.surface
         return Modifier.drawWithContent {
             drawContent()
@@ -69,6 +77,22 @@ internal class PageLoadTransition {
             }
         }.graphicsLayer()
     }
+}
+
+@Composable
+internal fun rememberRowFadeOnChange(key: Any?): PageRowFade? {
+    if (key == null) return null
+    var previousKey by remember { mutableStateOf(key) }
+    var pending by remember(key) {
+        mutableStateOf(if (previousKey == key) null else PageRowFade())
+    }
+    val fade = pending ?: return null
+    LaunchedEffect(fade) {
+        previousKey = key
+        fade.play()
+        pending = null
+    }
+    return fade
 }
 
 @Composable

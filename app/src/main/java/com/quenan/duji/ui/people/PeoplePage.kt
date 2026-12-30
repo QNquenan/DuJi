@@ -83,6 +83,7 @@ internal fun PeoplePage(
     var ascending by rememberSaveable { mutableStateOf(true) }
     var sortExpanded by remember { mutableStateOf(false) }
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
+    val rowFade = rememberRowFadeOnChange(ascending.takeIf { profiles.isNotEmpty() })
     val sortAnchor = rememberGlassPopupAnchor()
     val sortLabel = stringResource(R.string.sort_people)
     PersonItemMenuHost(
@@ -93,6 +94,7 @@ internal fun PeoplePage(
     ) { onLongPress ->
         PageScaffold(
             title = stringResource(R.string.people),
+            rowFade = rowFade,
             bottomBarPadding = bottomBarPadding,
             searchLabel = stringResource(R.string.search_people),
             searchExpanded = searchExpanded,
@@ -104,6 +106,7 @@ internal fun PeoplePage(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().horizontalCutoutPadding()
+                        .then(rowFade?.modifier(listState) ?: Modifier)
                         .scrollEndHaptic().overScrollVertical()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
                     contentPadding = padding,

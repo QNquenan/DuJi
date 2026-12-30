@@ -37,6 +37,7 @@ internal fun DaySearchResults(
     onLongPressDay: (DayListItem, Rect) -> Unit,
 ) {
     val days = rememberDayListPresentation(viewModel.searchDays.collectAsLazyPagingItems())
+    val rowFade = rememberRowFadeOnChange(days.rowFadeKey(viewMode))
     LaunchedEffect(query) { viewModel.search(query) }
     DisposableEffect(viewModel) {
         onDispose { viewModel.search(null) }
@@ -44,6 +45,7 @@ internal fun DaySearchResults(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().horizontalCutoutPadding()
+            .then(rowFade?.modifier(listState) ?: Modifier)
             .scrollEndHaptic().overScrollVertical()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentPadding = contentPadding,

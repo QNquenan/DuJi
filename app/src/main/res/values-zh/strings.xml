@@ -6,7 +6,7 @@
     <string name="sort_days">排序日子</string>
     <string name="days_view">切换日子视图</string>
     <string name="days_view_list">列表视图</string>
-    <string name="days_view_calendar">块日历视图</string>
+    <string name="days_view_calendar">日历视图</string>
     <string name="sort_ascending">正序</string>
     <string name="sort_descending">倒序</string>
     <string name="sort_order">排序顺序</string>
