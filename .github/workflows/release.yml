@@ -4,17 +4,24 @@ on:
   push:
     tags: ['v*.*.*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 从 master 发布时填写已有标签，如 v1.0.0
+        type: string
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   release:
-    if: github.ref_type == 'tag' && github.repository == 'QNquenan/DuJi'
+    if: github.repository == 'QNquenan/DuJi' && (github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'))
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     permissions:
@@ -22,21 +29,30 @@ jobs:
     outputs:
       commit: ${{ steps.version.outputs.commit }}
     steps:
+      - name: 核对发行标签
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[1-9][0-9]{0,2}\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$ ]] || {
+            echo '请指定已有的正式版标签，例如 v1.0.0。' >&2
+            exit 1
+          }
+          [[ "$GITHUB_REF_TYPE" != tag || "$GITHUB_REF_NAME" == "$RELEASE_TAG" ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ github.ref_type == 'tag' && github.sha || format('refs/tags/{0}', inputs.tag) }}
       - name: 核对版本并提取中文更新日志
         id: version
         run: |
           set -euo pipefail
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          python3 .github/scripts/release_notes.py "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+          python3 .github/scripts/release_notes.py "$RELEASE_TAG" > "$RUNNER_TEMP/notes.md"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
       - name: 准备 Android SDK
-        run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
       - name: 构建并验证 R8 发行包
         env:
           DUJI_KEYSTORE_BASE64: ${{ secrets.DUJI_KEYSTORE_BASE64 }}
@@ -58,17 +74,17 @@ jobs:
           "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/cert.txt"
           grep -Fx 'Signer #1 certificate SHA-256 digest: e61450f25d2bca0acac1c9e2be6344b36e0406b0526d80eade4f554898a0607c' "$RUNNER_TEMP/cert.txt"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          IFS=. read -r major minor patch <<< "${GITHUB_REF_NAME#v}"
+          IFS=. read -r major minor patch <<< "${RELEASE_TAG#v}"
           code=$((major * 1000000 + minor * 1000 + patch))
-          grep -F "package: name='com.quenan.duji' versionCode='$code' versionName='$GITHUB_REF_NAME'" "$RUNNER_TEMP/badging.txt"
-          cp "$apk" "$RUNNER_TEMP/DuJi-$GITHUB_REF_NAME.apk"
+          grep -F "package: name='com.quenan.duji' versionCode='$code' versionName='$RELEASE_TAG'" "$RUNNER_TEMP/badging.txt"
+          cp "$apk" "$RUNNER_TEMP/DuJi-$RELEASE_TAG.apk"
       - name: 发布 GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "嘟记 $GITHUB_REF_NAME" \
-            --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/DuJi-$GITHUB_REF_NAME.apk"
+          gh release create "$RELEASE_TAG" --verify-tag --title "嘟记 $RELEASE_TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/DuJi-$RELEASE_TAG.apk"
 
   gitee:
     name: 同步 Gitee 发行版
@@ -85,12 +101,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release view "$GITHUB_REF_NAME" --json name,body,tagName,assets > release.json
-          apk="DuJi-$GITHUB_REF_NAME.apk"
-          gh release download "$GITHUB_REF_NAME" --pattern "$apk"
+          gh release view "$RELEASE_TAG" --json name,body,tagName,assets > release.json
+          apk="DuJi-$RELEASE_TAG.apk"
+          gh release download "$RELEASE_TAG" --pattern "$apk"
           digest=$(jq -er --arg apk "$apk" '.assets[] | select(.name == $apk) | .digest | ltrimstr("sha256:")' release.json)
           printf '%s  %s\n' "$digest" "$apk" | sha256sum --check
       - name: 等待镜像并上传同一份 APK
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
-        run: bash .github/scripts/sync_gitee.sh
+        run: GITHUB_REF_NAME="$RELEASE_TAG" bash .github/scripts/sync_gitee.sh
