@@ -67,8 +67,10 @@ internal fun LazyListScope.dayList(
     onOpenDay: (Long) -> Unit,
     onLongPressDay: (DayListItem, Rect) -> Unit,
     searchResult: Boolean = false,
+    pageLoad: PageLoadTransition? = null,
 ) {
-    val loadError = days.loadState.refresh is LoadState.Error
+    val showingSpinner = pageLoad?.showingSpinner == true
+    val loadError = !showingSpinner && days.loadState.refresh is LoadState.Error
     if (loadError || scheduleError) {
         item(key = "day_error") {
             DayReadError {
@@ -77,23 +79,19 @@ internal fun LazyListScope.dayList(
             }
         }
     }
-    if (days.itemCount == 0 && !loadError) {
-        if (days.loadState.refresh is LoadState.Loading) {
-            item(key = "day_initial_loading") {
-                Box(
-                    modifier = Modifier.fillMaxWidth().fillParentMaxHeight(0.75f),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator()
-                }
+    if (showingSpinner || days.initialLoading) {
+        item(key = "day_initial_loading", contentType = "day_initial_loading") {
+            Box(Modifier.fillMaxWidth().fillParentMaxHeight(0.75f), contentAlignment = Alignment.Center) {
+                if (pageLoad != null) pageLoad.Spinner() else CircularProgressIndicator()
             }
-        } else {
-            emptyState(
-                title = if (searchResult) R.string.days_search_empty else R.string.those_days_empty,
-                description = if (searchResult) R.string.days_search_empty_description else R.string.those_days_empty_description,
-                icon = MiuixIcons.Symbol.Years,
-            )
         }
+        if (showingSpinner) return
+    } else if (days.itemCount == 0 && !loadError) {
+        emptyState(
+            title = if (searchResult) R.string.days_search_empty else R.string.those_days_empty,
+            description = if (searchResult) R.string.days_search_empty_description else R.string.those_days_empty_description,
+            icon = MiuixIcons.Symbol.Years,
+        )
     } else if (days.itemCount > 0) {
         item(key = "day_top_space") { Spacer(Modifier.height(UiSpacing.cardGap)) }
     }

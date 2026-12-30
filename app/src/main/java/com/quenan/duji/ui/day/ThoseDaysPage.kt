@@ -29,6 +29,7 @@ internal fun ThoseDaysPage(
     onShowItemMenu: (DayItemMenuTarget) -> Unit,
 ) {
     val days = rememberDayListPresentation(viewModel.days.collectAsLazyPagingItems(), workState)
+    val pageLoad = rememberPageLoadTransition(days.initialLoading)
     val environment by viewModel.environment.collectAsStateWhenMainPageIdle(workState)
     val scheduleError by viewModel.scheduleError.collectAsStateWhenMainPageIdle(workState)
     val countLayout = rememberDayCountLayout()
@@ -49,6 +50,7 @@ internal fun ThoseDaysPage(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     PageScaffold(
         title = stringResource(R.string.those_days),
+        pageLoad = pageLoad,
         bottomBarPadding = bottomBarPadding,
         searchLabel = stringResource(R.string.search_days),
         searchExpanded = searchExpanded,
@@ -112,6 +114,7 @@ internal fun ThoseDaysPage(
     ) {
         dayList(
             days = days,
+            pageLoad = pageLoad,
             environment = environment,
             countLayout = countLayout,
             viewMode = viewMode,

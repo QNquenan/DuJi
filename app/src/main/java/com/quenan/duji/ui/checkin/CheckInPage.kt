@@ -20,7 +20,6 @@ import com.quenan.duji.R
 import com.quenan.duji.data.checkin.CheckInItem
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -43,6 +42,7 @@ internal fun CheckInPage(
 ) {
     val state by viewModel.state.collectAsStateWhenMainPageIdle(workState)
     val page = state
+    val pageLoad = rememberPageLoadTransition(page == null)
     val selected = page?.selected
     val calendar = if (selected != null) rememberCheckInCalendar(page.today) else null
     val reveal = if (selected != null) rememberCardSwitchReveal(selected.id) else null
@@ -55,6 +55,7 @@ internal fun CheckInPage(
     }
     PageScaffold(
         title = stringResource(R.string.check_in),
+        pageLoad = pageLoad,
         bottomBarPadding = bottomBarPadding,
         navigationIcon = {
             TopBarIconButton(MiuixIcons.Symbol.Settings, stringResource(R.string.settings), onOpenSettings)
@@ -104,10 +105,10 @@ internal fun CheckInPage(
             if (calendar != null) CheckInMonthDialog(calendar, backdrop)
         },
     ) {
-        if (page == null || page.failed) {
+        if (pageLoad?.showingSpinner == true || page == null || page.failed) {
             item(key = "check_in_status", contentType = "check_in_status") {
                 Box(Modifier.fillMaxWidth().fillParentMaxHeight(0.6f), contentAlignment = Alignment.Center) {
-                    if (page == null) CircularProgressIndicator()
+                    if (pageLoad?.showingSpinner == true) pageLoad.Spinner()
                     else TextButton(text = stringResource(R.string.check_in_read_failed), onClick = viewModel::retry)
                 }
             }

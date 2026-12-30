@@ -11,6 +11,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.paging.CombinedLoadStates
 import androidx.paging.ItemSnapshotList
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import com.quenan.duji.data.day.DayListItem
 import kotlinx.coroutines.flow.collectLatest
@@ -30,6 +31,7 @@ internal class DayListPresentation(
 
     val itemCount: Int get() = snapshot.items.size
     val loadState: CombinedLoadStates get() = snapshot.loadState
+    val initialLoading: Boolean get() = itemCount == 0 && loadState.refresh is LoadState.Loading
 
     operator fun get(index: Int): DayListItem? {
         val items = snapshot.items
