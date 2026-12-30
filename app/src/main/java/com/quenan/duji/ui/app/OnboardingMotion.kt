@@ -35,7 +35,6 @@ internal val NavTransitionScope.returning get() = gesture != null || change == N
 internal fun Modifier.onboardingBlur(
     tileMode: TileMode = TileMode.Clamp,
     radiusPx: Float? = null,
-    steps: Int = 16,
     amount: () -> Float,
 ) = drawWithCache {
     if (size.isEmpty()) return@drawWithCache onDrawWithContent { drawContent() }
@@ -44,7 +43,7 @@ internal fun Modifier.onboardingBlur(
     val sy = buffer.height / size.height
     val layer = obtainGraphicsLayer()
     val maximum = (radiusPx ?: 8.dp.toPx()) / 2
-    val effects = arrayOfNulls<RenderEffect>(steps + 1)
+    val effects = arrayOfNulls<RenderEffect>(17)
     onDrawWithContent {
         val step = (amount().coerceIn(0f, 1f) * effects.lastIndex).roundToInt()
         if (step == 0) {

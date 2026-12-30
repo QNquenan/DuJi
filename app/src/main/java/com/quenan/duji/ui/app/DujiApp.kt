@@ -22,7 +22,6 @@ import com.quenan.duji.PageRequest
 import com.quenan.duji.R
 import com.quenan.duji.data.AppContainer
 import com.quenan.duji.data.settings.HomePage
-import com.quenan.duji.data.settings.ThemeMode
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -41,12 +40,7 @@ internal fun DujiApp(
         viewModelFactory { initializer { SettingsViewModel(container.settings) } }
     }
     val settingsViewModel: SettingsViewModel = viewModel(factory = settingsFactory)
-    val settings = settingsViewModel.settings.collectAsStateWithLifecycle().value
-    if (settings == null) {
-        KeepSplashScreen()
-        return
-    }
-    SyncSplashTheme(if (settings.onboardingCompleted) settings.themeMode else ThemeMode.LIGHT)
+    val settings = settingsViewModel.settings.collectAsStateWithLifecycle().value ?: return
     val scope = rememberCoroutineScope()
     if (!settings.onboardingCompleted) {
         DujiTheme(settings, systemBarAppearance = true) { OnboardingFlow(settingsViewModel) }
