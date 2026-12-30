@@ -23,8 +23,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
-import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
+import kotlin.math.abs
+import kotlin.math.sin
+import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.nav.core.NavBackStack
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
@@ -36,7 +38,6 @@ import top.yukonga.miuix.kmp.nav.transition.NavSettleSpec
 import top.yukonga.miuix.kmp.nav.transition.NavTransition
 import top.yukonga.miuix.kmp.nav.transition.NavTransitionScope
 import top.yukonga.miuix.kmp.nav.transition.NavTransitions
-import top.yukonga.miuix.kmp.nav.transition.navGraphicsTransition
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
@@ -66,7 +67,7 @@ private val onboardingSaver = listSaver<NavBackStack, String>(
 )
 
 private class LanguageTransition(private val stack: NavBackStack) : NavTransition {
-    private val enter = NavMotion(programmatic = NavSettleSpec.Tween(820, LinearEasing))
+    private val enter = NavMotion(programmatic = NavSettleSpec.Tween(LanguageMillis, LinearEasing))
     private val exit = NavMotion(programmatic = NavSettleSpec.Tween(520, FastOutSlowInEasing))
     override val motion get() = if (stack.lastOrNull() == OnboardingStep.Welcome) exit else enter
     override fun Modifier.transformEntry(scope: NavTransitionScope) = this
@@ -75,15 +76,18 @@ private class LanguageTransition(private val stack: NavBackStack) : NavTransitio
 }
 
 private val termsTransition = NavTransitions.expansion(containerColor = Color.White)
-private val setupTransition = navGraphicsTransition(
-    motion = NavMotion(programmatic = NavSettleSpec.Tween(360, FastOutSlowInEasing)),
-    scrim = { 0f },
-) { scope ->
-    val depth = scope.relativeDepth
-    if (depth < 0f) {
-        alpha = (1f + depth).coerceIn(0f, 1f)
-        scaleX = 0.98f + 0.02f * alpha
+private object SetupTransition : NavTransition {
+    override val motion = NavMotion(programmatic = NavSettleSpec.Tween(270, FastOutSlowInEasing))
+    override fun handlesCornerClip(scope: NavTransitionScope) = true
+    override fun scrimFraction(scope: NavTransitionScope) = 0f
+
+    override fun Modifier.transformEntry(scope: NavTransitionScope) = graphicsLayer {
+        val distance = abs(scope.relativeDepth).coerceAtMost(1f)
+        alpha = 1f - distance
+        scaleX = if (scope.entryKey == OnboardingStep.Finish) 1f else 1f - distance * 0.02f
         scaleY = scaleX
+    }.onboardingBlur {
+        if (scope.entryKey == OnboardingStep.Finish) 0f else abs(scope.relativeDepth)
     }
 }
 
@@ -110,7 +114,7 @@ private fun OnboardingSession(viewModel: SettingsViewModel, restart: () -> Unit)
     if (finishing) {
         PageBackHandler(enabled = true) {}
         LaunchedEffect(Unit) {
-            exit.animateTo(1f, tween(360, easing = FastOutSlowInEasing))
+            exit.animateTo(1f, tween(360, easing = LinearEasing))
             restart()
         }
     }
@@ -121,17 +125,24 @@ private fun OnboardingSession(viewModel: SettingsViewModel, restart: () -> Unit)
         if (!finishing && stack.size > 1 && stack.lastOrNull() == from) stack.removeAt(stack.lastIndex)
     }
     val radius = rememberNavSystemCornerRadius().takeIf { it.value > 0f } ?: UiSpacing.navigationCorner
-    Box(Modifier.fillMaxSize().background(if (finishing) Color.Black else StatusColors.onboardingBackground[1])) {
+    val corners = remember(radius) { GlassShape(radius) }
+    val background = if (finishing) Modifier.background(Color.Black) else Modifier.background(onboardingBackground)
+    Box(Modifier.fillMaxSize().then(background)) {
         NavDisplay(
             backStack = stack,
             onBack = { if (!finishing && stack.size > 1) stack.removeAt(stack.lastIndex) },
             modifier = Modifier.fillMaxSize().graphicsLayer {
                 val fraction = exit.value
-                alpha = 1f - fraction
-                scaleX = 1f - 0.2f * fraction
+                alpha = 1f - sin(fraction * 1.5707964f)
+                scaleX = 1f - 0.2f * portalCurve.transform(fraction)
                 scaleY = scaleX
-            },
-            effects = NavDisplayEffects(cornerClipRadius = radius, blockInputDuringTransition = true),
+                shape = corners
+                clip = fraction > 0f
+            }.onboardingBlur { portalCurve.transform(exit.value) },
+            effects = NavDisplayEffects(
+                cornerClipRadius = radius,
+                blockInputDuringTransition = stack.lastOrNull() != OnboardingStep.Language,
+            ),
         ) {
             entry<OnboardingStep.Welcome>(contentKey = { it.id }) { step ->
                 OnboardingHero(
@@ -155,12 +166,12 @@ private fun OnboardingSession(viewModel: SettingsViewModel, restart: () -> Unit)
             entry<OnboardingStep.Privacy>(contentKey = { it.id }) { step ->
                 NavigationPage { PrivacyPage(onBack = { back(step) }) }
             }
-            entry<OnboardingStep.Basics>(contentKey = { it.id }, transition = setupTransition) { step ->
+            entry<OnboardingStep.Basics>(contentKey = { it.id }, transition = SetupTransition) { step ->
                 NavigationPage {
                     OnboardingBasics(viewModel, onBack = { back(step) }, onNext = { next(step, OnboardingStep.Finish) })
                 }
             }
-            entry<OnboardingStep.Finish>(contentKey = { it.id }, transition = setupTransition) { step ->
+            entry<OnboardingStep.Finish>(contentKey = { it.id }, transition = SetupTransition) { step ->
                 OnboardingHero(welcome = false, finishing = finishing) {
                     if (stack.lastOrNull() == step) finishing = true
                 }

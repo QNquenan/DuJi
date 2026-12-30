@@ -16,6 +16,7 @@ internal object UiSpacing {
     val compactGap = 4.dp
     val onboardingHorizontal = 28.dp
     val onboardingLanguageTop = 46.dp
+    val onboardingRowOrigin = 168.8.dp
     val onboardingBar = 56.dp
     val onboardingArt = 70.dp
     val onboardingArtGap = 10.dp

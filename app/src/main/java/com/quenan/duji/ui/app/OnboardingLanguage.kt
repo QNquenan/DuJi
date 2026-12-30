@@ -54,7 +54,6 @@ import top.yukonga.miuix.kmp.icon.symbol.GlobalVpn
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
-import top.yukonga.miuix.kmp.nav.runtime.NavChange
 import top.yukonga.miuix.kmp.nav.transition.NavTransitionScope
 import top.yukonga.miuix.kmp.nav.transition.navTransitionSource
 import top.yukonga.miuix.kmp.squircle.squircleSurface
@@ -65,15 +64,22 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 private val cardCurve = CubicBezierEasing(0.35f, 0.55f, 0.4f, 1f)
 private val headerCurve = CubicBezierEasing(0.17f, 0.89f, 0.32f, 1f)
+private val rowCurve = CubicBezierEasing(0.4f, 0.8f, 0.74f, 1f)
 private val footerFade = Brush.verticalGradient(listOf(Color.Transparent, Color.White))
 
 private val NavTransitionScope.entered get() = (relativeDepth + 1f).coerceIn(0f, 1f)
-private val NavTransitionScope.returning get() = gesture != null || change == NavChange.Pop
-private val NavTransitionScope.growth get() = if (returning) entered else cardCurve.transform(entered)
+private val NavTransitionScope.elapsed get() = entered * LanguageMillis
+private val NavTransitionScope.growth get() = if (returning) entered else cardCurve.transform(elapsed.segment(0f, 780f))
+private val NavTransitionScope.exitOpacity get() = (1f - (1f - entered) * 1.15f).coerceAtLeast(0f)
 
 private class LanguagePositions {
     var host: LayoutCoordinates? = null
     var first: LayoutCoordinates? = null
+    fun firstBottom(): Float {
+        val parent = host?.takeIf { it.isAttached } ?: return 0f
+        val row = first?.takeIf { it.isAttached } ?: return 0f
+        return parent.localPositionOf(row, Offset.Zero).y + row.size.height
+    }
 }
 
 @Composable
@@ -96,7 +102,7 @@ internal fun OnboardingLanguage(onBack: () -> Unit, onNext: () -> Unit) {
             .horizontalCutoutPadding().padding(top = top),
     ) {
         OnboardingBack(onBack, Modifier.graphicsLayer {
-            alpha = ((nav.entered - 0.1f) * 4f).coerceIn(0f, 1f)
+            alpha = if (nav.returning) nav.exitOpacity else portalCurve.transform(nav.elapsed.segment(100f, 200f))
         })
         Column(
             Modifier.weight(1f).fillMaxWidth().scrollEndHaptic().overScrollVertical()
@@ -107,17 +113,19 @@ internal fun OnboardingLanguage(onBack: () -> Unit, onNext: () -> Unit) {
                 title = stringResource(R.string.onboarding_language),
                 icon = MiuixIcons.Symbol.GlobalVpn,
                 modifier = Modifier.graphicsLayer {
-                    val progress = nav.entered
-                    val slide = if (nav.returning) progress else headerCurve.transform(progress)
-                    translationY = nav.layoutSize.height * (1f - slide)
-                    alpha = (progress * 3f).coerceIn(0f, 1f)
+                    val time = nav.elapsed
+                    val travel = if (nav.returning) (1f - nav.entered) * 0.62f
+                    else 1f - headerCurve.transform(time.segment(0f, 780f))
+                    translationY = nav.layoutSize.height * travel
+                    alpha = if (nav.returning) nav.exitOpacity
+                    else time.segment(40f, 200f) * portalCurve.transform(time.segment(0f, 430f))
                 },
             )
             Column(Modifier.selectableGroup()) {
                 LanguageChoice(
                     label = "简体中文",
                     selected = chinese,
-                    onSelect = { select("zh-Hans") },
+                    onSelect = { if (nav.growth > 0.8f) select("zh-Hans") },
                     modifier = Modifier.onPlaced { positions.first = it }.graphicsLayer {
                         alpha = ((nav.growth - 0.8f) * 5f).coerceIn(0f, 1f)
                     },
@@ -126,25 +134,37 @@ internal fun OnboardingLanguage(onBack: () -> Unit, onNext: () -> Unit) {
                 LanguageChoice(
                     label = "English",
                     selected = !chinese,
-                    onSelect = { select("en") },
+                    onSelect = { if (nav.elapsed > 83f) select("en") },
                     modifier = Modifier.graphicsLayer {
-                        val progress = ((nav.entered - 0.1f) / 0.9f).coerceIn(0f, 1f)
-                        val slide = if (nav.returning) progress else headerCurve.transform(progress)
-                        alpha = (progress * 3f).coerceIn(0f, 1f)
-                        scaleX = 0.6f + 0.4f * slide
+                        val time = nav.elapsed
+                        val back = nav.returning
+                        alpha = if (back) nav.exitOpacity else portalCurve.transform(time.segment(83f, 300f))
+                        scaleX = if (back) 1f else 0.6f + 0.4f * rowCurve.transform(time.segment(83f, 330f))
                         scaleY = scaleX
-                        translationY = nav.layoutSize.height * 0.4f * (1f - slide)
+                        translationY = when {
+                            back -> nav.layoutSize.height * 0.62f * (1f - nav.entered)
+                            time >= LanguageMillis -> 0f
+                            else -> {
+                                val origin = nav.layoutSize.height - UiSpacing.onboardingRowOrigin.toPx()
+                                val distance = origin - positions.firstBottom() - UiSpacing.inlineGap.toPx()
+                                distance * (1f - liftSpring.atMillis(time - 166f))
+                            }
+                        }
+                    }.onboardingBlur {
+                        if (nav.returning) 0f else 1f - portalCurve.transform(nav.elapsed.segment(83f, 200f))
                     },
                 )
             }
             Spacer(Modifier.height(UiSpacing.section))
         }
         Column(Modifier.graphicsLayer {
-            alpha = ((nav.entered - 0.36f) * 3f).coerceIn(0f, 1f)
+            val remaining = 1f - nav.elapsed.segment(300f, 280f)
+            alpha = if (nav.returning) nav.exitOpacity else 1f - remaining * remaining * remaining * remaining
+            translationY = if (nav.returning) nav.layoutSize.height * 0.62f * (1f - nav.entered) else 0f
         }) {
             Spacer(Modifier.fillMaxWidth().height(UiSpacing.section).background(footerFade))
             Box(Modifier.fillMaxWidth().background(Color.White).navigationBarsPadding()) {
-                OnboardingButton(onNext)
+                OnboardingButton(onClick = { if (nav.elapsed >= 580f && nav.relativeDepth <= 0f) onNext() })
             }
         }
     }
@@ -202,7 +222,8 @@ private fun Modifier.languageBackground(
             lerp(start.x - diameter / 2, target.x, growth),
             lerp(start.y - diameter / 2, target.y, growth),
         ) {
-            val fade = ((1f - growth) * 5f).coerceIn(0f, 1f)
+            val fade = ((1f - growth) * 5f).coerceIn(0f, 1f) *
+                if (nav.returning) growth.segment(0f, 0.28f) else 1f
             drawOutline(outline, lerp(StatusColors.onboardingGlass, StatusColors.onboardingCard, growth), alpha = fade)
         }
     }

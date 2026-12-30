@@ -1,39 +1,35 @@
-# 嘟记应用更新交接
+# 嘟记循环引导交接
 
 ## 1. 当前总目标与验收标准
 
-嘟记从 Gitee 或 GitHub 的 `QNquenan/DuJi` Releases 检查更新，同一数字版本按日期后缀比较，保留短版号、日志卡和翻转。发布新版后，应能从检查、提醒、下载、校验走到安装。
+对齐 NexioSchedule 引导的玻璃字标和动效，首尾字标随流光变色，只有圆形控件能切换隐私同意状态，基础设置依次为主题、默认首页、预测返回手势，点击「开始使用」重新回到欢迎页。
 
 ## 2. 已完成改动清单
 
-- `gradle.properties` 中的 `duji.update.gitee` 与 `duji.update.github` 均为 `QNquenan/DuJi`。`app/build.gradle.kts` 和 `gradle/libs.versions.toml` 配置 BuildConfig 字段、Shizuku 依赖和 AIDL。
-- GitHub 是主仓库，Gitee 通过 Pull 镜像同步分支、提交和标签。根目录 `LICENSE` 和 `README.md` 采用标准 MIT 许可，第三方内容保留原许可。
-- `app/src/main/AndroidManifest.xml`、`app/src/main/res/xml/update_paths.xml` 加入联网、安装权限和 Provider，FileProvider 只共享已校验 APK 目录。
-- `app/src/main/aidl/com/quenan/duji/data/update/IUpdateInstaller.aidl` 提供安装和销毁接口。
-- `app/src/main/res/values/updates.xml`、`app/src/main/res/values-zh/updates.xml` 为更新操作和设置提供英文、中文文案。
+首次实现见提交 `162c3fc`。本次调整的 Kotlin 路径均相对于 `app/src/main/java/com/quenan/duji/ui/`。
 
-下列 Kotlin 路径相对 `app/src/main/java/com/quenan/duji/`。
-
-- `data/AppContainer.kt` 共享更新仓库。`data/update/ReleaseApi.kt` 的 `ReleaseVersion` 和 `latestRelease` 比较主、次、修订、可选第四段和日期。正式通道过滤预发布与四段版本，Beta 固定 Gitee，取前十条中最高的新版本。
-- `data/update/UpdateRepository.kt` 的 `check`、`configure`、`download`、`install` 处理每日检查、手动重查、缓存隔离、忽略版本和进度。`data/update/UpdatePackage.kt` 处理临时文件、完整性、包名、版本、签名与可选 SHA-256 校验。`data/update/ShizukuUpdateInstaller.kt` 仅尝试已授权的 Shizuku。
-- `ui/app/AppNavigation.kt` 的 `UpdatePreferences` 支持路由恢复。`ui/app/DujiApp.kt` 和 `ui/app/MainPage.kt` 接入前台检查、首页提醒和页面导航。
-- `ui/settings/UpdateReminder.kt`、`ui/settings/UpdatePreferencesPage.kt`、`ui/settings/UpdateAction.kt` 对应提醒弹窗、通道与下载源、检查下载和系统安装。`ui/settings/UpdatesPage.kt` 接入操作、商店跳转和日志来源。`ui/settings/UpdateVersionCard.kt` 接入状态，中央保留 V 0.1。`ui/settings/ChangelogPage.kt` 的 `currentReleaseNotes` 复用本地和远端日志布局。`ui/settings/ChangelogFlip.kt` 限定仅日志路由触发翻转。
-- 前序提交 `37c893c` 已优化背景镜像和模糊，保留原翻转时长和正反面弯曲。
+- `app/OnboardingHero.kt` 的 `OnboardingHero`、`rememberMarkMaterial`、`WelcomeGlow` 共用流光采样层，字标使用 Miuix 纹理模糊和字形遮罩，着色器补充笔画内侧光影，调整了开场波纹和按钮入场。
+- `app/OnboardingMotion.kt` 的 `atMillis`、`segment`、`onboardingBlur` 统一弹簧采样、时序和半分辨率模糊。
+- `app/OnboardingLanguage.kt` 的 `OnboardingLanguage`、`languageBackground` 分别控制标题、语言卡片、底栏和返回动效。
+- `app/OnboardingFlow.kt` 的 `LanguageTransition`、`SetupTransition`、`OnboardingSession` 调整了语言页、设置切页和循环退场时序。
+- `app/OnboardingPages.kt` 的 `OnboardingTerms` 仅让 RadioButton 接收点击，`OnboardingBasics` 按要求调整设置顺序。
+- `theme/StatusColors.kt` 和 `theme/UiSpacing.kt` 补充字标混色和语言卡片起点。
 
 ## 3. 已运行验证与真实结果
 
-- 初次安装接口编译报 `Unresolved reference 'identifier' on receiver of type 'UserHandle'`，已改用系统当前用户参数。随后 Kotlin 编译通过。
-- 使用 JDK 21 执行 `.\gradlew.bat :app:processDebugResources :app:compileDebugKotlin --console=plain`，输出 `BUILD SUCCESSFUL in 12s`，合并清单含联网权限、安装权限和两个 Provider。Git 差异检查通过。
-- 接入仓库后执行 `.\gradlew.bat :app:generateReleaseBuildConfig :app:processDebugResources :app:compileDebugKotlin --console=plain` 成功，Debug 与 Release 生成的两个仓库字段均为 `QNquenan/DuJi`。
-- 首次镜像完成后，两个远端的 `master` 均指向 `5792a2a`。核对时 Gitee 匿名接口返回 HTTP 200 和空列表，GitHub 匿名请求因限流返回 HTTP 403，已授权接口返回空列表。
-- 未跑测试、未打包、未安装。尚无新版 APK 可用于验证提醒、下载、校验、系统安装和 Shizuku。
+- `./gradlew.bat :app:processDebugResources :app:compileDebugKotlin --console=plain` 最终显示 BUILD SUCCESSFUL。中间出现的 dp 引用错误已修复。
+- `git diff --check` 通过。没有执行测试、打包、安装或真机帧率测量。
 
 ## 4. 未完成事项与下一步第一条指令
 
-1. 下次发版前先执行 `git status --short --branch` 和 `git log -1 --oneline`，确认起点。保持包名和签名一致，递增 `versionCode`（当前为 1），并将 `versionName` 提升到高于 `v0.1.0-261230` 的版本。
-2. 正式版在 GitHub 和 Gitee 分别发布 Release，标签与 APK 的 `versionName` 一致，正文填写新版日志并附上同一份签名 APK。镜像只负责 Git 数据。
-3. 由用户在已包含更新源的旧版上分别选择两个来源，验证检查、提醒、下载、校验和安装。
+代码改动已完成，真机视觉验收待用户处理。
+
+1. 根据用户提供的设备反馈，先对照首尾字标的透色和内侧高光，再检查语言卡片进退场、快速继续和返回。
+2. 核对同意文字不响应点击、圆形控件独立可切换，以及循环后同意状态重置、三项设置保留。
 
 ## 5. 关键约束与已排雷结论
 
-先读 `AGENTS.md` 与 `docs/ui.md`，使用 Miuix 和单 Activity NavDisplay，编译检查与打包测试分开。参考 NexioSchedule 提交 `b9a04929`。嘟记日期支持 YYMMDD 与 YYYYMMDD，同版本号下 `v0.1.0-261230` 高于 `v0.1.0-261229`，卡片短版号不参与判断。网络错误不写当日成功标记。用户点安装后，有授权才尝试 Shizuku，否则走 Android 系统安装器，不主动申请 Shizuku 权限。
+- 修改 UI 前先阅读 `AGENTS.md` 和 `docs/ui.md`。仅做编译和代码验证，不跑测试或打包。
+- `MainActivity.kt` 的 `showOnboarding = true` 和完成后重新进入引导是用户指定的临时行为，不添加完成标记。
+- 参考版本为 HaoZai000/NexioSchedule 的 `b9a0492`，本机副本版本较早。引导固定浅色，使用嘟记已有的简体中文、英语和偏好存储。
+- 背景和字标分层采样。需保留清晰帧直绘，避免持续整屏模糊。Android 运行时着色器的实际观感不能由 Kotlin 编译确认。

@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,8 +36,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -50,8 +49,8 @@ import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Checkbox
-import top.yukonga.miuix.kmp.basic.CheckboxDefaults
+import top.yukonga.miuix.kmp.basic.RadioButton
+import top.yukonga.miuix.kmp.basic.RadioButtonDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -62,8 +61,11 @@ import top.yukonga.miuix.kmp.icon.symbol.Document
 import top.yukonga.miuix.kmp.icon.symbol.GlobalVpn
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.squircle.squircleBackground
+import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
@@ -86,24 +88,28 @@ internal fun OnboardingTerms(onBack: () -> Unit, onPrivacy: () -> Unit, onNext: 
         onNext = { if (agreed) onNext() },
         enabled = agreed,
         footer = {
+            val label = stringResource(R.string.onboarding_agree)
+            val accent = MiuixTheme.colorScheme.primary
             Row(
-                Modifier.padding(horizontal = UiSpacing.onboardingRowInset)
-                    .toggleable(value = agreed, role = Role.Checkbox, onValueChange = { agreed = it })
-                    .padding(vertical = UiSpacing.cardContent),
+                Modifier.padding(horizontal = UiSpacing.onboardingRowInset, vertical = UiSpacing.cardContent),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
-                Checkbox(
-                    state = ToggleableState(agreed),
-                    onClick = null,
-                    colors = CheckboxDefaults.checkboxColors(
-                        uncheckedBackgroundColor = StatusColors.onboardingUnchecked,
-                        uncheckedForegroundColor = StatusColors.onboardingSummary,
-                    ),
+                RadioButton(
+                    selected = agreed,
+                    onClick = { agreed = !agreed },
+                    modifier = Modifier.semantics { contentDescription = label }
+                        .squircleBackground(if (agreed) accent else Color.Transparent, UiSpacing.cardContent)
+                        .squircleBorder(
+                            width = 1.5.dp,
+                            color = if (agreed) accent else StatusColors.onboardingSummary,
+                            cornerRadius = UiSpacing.cardContent,
+                        ),
+                    colors = RadioButtonDefaults.radioButtonColors(selectedColor = MiuixTheme.colorScheme.onPrimary),
                 )
-                Spacer(Modifier.width(UiSpacing.inlineGap))
+                Spacer(Modifier.width(UiSpacing.itemGap))
                 Text(
-                    stringResource(R.string.onboarding_agree),
+                    label,
                     fontSize = 14.sp, lineHeight = 20.sp, color = StatusColors.onboardingText,
                 )
             }
@@ -126,8 +132,6 @@ internal fun OnboardingBasics(viewModel: SettingsViewModel, onBack: () -> Unit, 
         onBack = onBack,
         onNext = onNext,
     ) { backdrop ->
-        DefaultHomePreference(viewModel, backdrop)
-        PredictiveBackPreference(viewModel)
         GlassDropdownPreference(
             title = stringResource(R.string.onboarding_theme),
             items = listOf(
@@ -139,6 +143,8 @@ internal fun OnboardingBasics(viewModel: SettingsViewModel, onBack: () -> Unit, 
             onSelectedIndexChange = { viewModel.setThemeMode(ThemeMode.entries[it]) },
             backdrop = backdrop,
         )
+        DefaultHomePreference(viewModel, backdrop)
+        PredictiveBackPreference(viewModel)
     }
 }
 
