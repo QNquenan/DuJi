@@ -40,7 +40,11 @@ internal fun DujiApp(
         viewModelFactory { initializer { SettingsViewModel(container.settings) } }
     }
     val settingsViewModel: SettingsViewModel = viewModel(factory = settingsFactory)
-    val settings = settingsViewModel.settings.collectAsStateWithLifecycle().value ?: return
+    val settings = settingsViewModel.settings.collectAsStateWithLifecycle().value
+    if (settings == null) {
+        KeepSplashScreen()
+        return
+    }
     val scope = rememberCoroutineScope()
     if (!settings.onboardingCompleted) {
         DujiTheme(settings, systemBarAppearance = true) { OnboardingFlow(settingsViewModel) }

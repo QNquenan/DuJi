@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.ui.DujiApp
+import com.quenan.duji.ui.animateSplashExit
 import com.quenan.duji.widget.ITEM_ID
 
 internal data class PageRequest(val page: HomePage, val itemId: Long? = null)
@@ -19,6 +20,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        splashScreen.setOnExitAnimationListener(::animateSplashExit)
         requestedPage = if (savedInstanceState == null) {
             intent.pageRequest()
         } else {
