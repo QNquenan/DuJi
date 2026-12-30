@@ -1,10 +1,12 @@
 package com.quenan.duji.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,6 +16,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -24,11 +27,14 @@ import com.quenan.duji.ui.theme.StatusColors
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private enum class DeveloperDialog { RESET, PREVIEW }
 
@@ -48,6 +54,7 @@ internal fun DeveloperOptionsPage(
     PageScaffold(
         title = stringResource(R.string.developer_options),
         navigationIcon = { BackNavigationIcon(onBack) },
+        topBarBottomContent = { DeveloperWarning() },
         topLayer = { backdrop ->
             when (dialog) {
                 DeveloperDialog.RESET -> OnboardingResetDialog(
@@ -102,6 +109,26 @@ internal fun DeveloperOptionsPage(
                 )
             },
         ))
+    }
+}
+
+@Composable
+private fun DeveloperWarning() {
+    val danger = StatusColors.danger()
+    Card(
+        modifier = Modifier.fillMaxWidth().horizontalCutoutPadding()
+            .padding(horizontal = UiSpacing.pageHorizontal).padding(top = UiSpacing.cardGap),
+        insideMargin = PaddingValues(horizontal = UiSpacing.cardContent, vertical = UiSpacing.cardGap),
+        colors = CardDefaults.defaultColors(
+            color = danger.copy(alpha = 0.10f).compositeOver(MiuixTheme.colorScheme.surface),
+            contentColor = danger,
+        ),
+    ) {
+        Text(
+            text = stringResource(R.string.developer_warning),
+            style = MiuixTheme.textStyles.body2,
+            color = danger,
+        )
     }
 }
 

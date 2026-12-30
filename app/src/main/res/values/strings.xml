@@ -300,6 +300,7 @@
     <string name="live_notifications_channel_off">The Pomodoro notification channel is off.</string>
     <string name="notification_test">Notification test</string>
     <string name="developer_options">Developer options</string>
+    <string name="developer_warning">Resetting onboarding pauses reminders and hides widget content until you finish setup again. The notification test sends a real notification. The download test uses data.</string>
     <string name="reset_onboarding">Reset onboarding</string>
     <string name="reset_onboarding_summary">Return to the welcome screen and go through setup again. Your records and settings will be kept.</string>
     <string name="update_dialog_test">Test update dialog</string>

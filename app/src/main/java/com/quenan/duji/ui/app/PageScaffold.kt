@@ -80,6 +80,7 @@ internal fun PageScaffold(
     topBarScrolled: Boolean? = null,
     topBarContentColor: Color? = null,
     topBarContentModifier: Modifier = Modifier,
+    topBarBottomContent: @Composable () -> Unit = {},
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     bottomBarPadding: PaddingValues? = null,
     bottomBar: (@Composable () -> Unit)? = null,
@@ -132,6 +133,7 @@ internal fun PageScaffold(
                             },
                             contentModifier = topBarContentModifier.glassSearchBarTransition(searchExpanded, backdrop != null) { 1f },
                             bottomContent = {
+                                topBarBottomContent()
                                 if (searchLabel != null) {
                                     PageSearchHeader(searchLabel) { onSearchExpandedChange(true) }
                                 }
