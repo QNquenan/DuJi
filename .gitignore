@@ -6,3 +6,6 @@ build/
 local.properties
 duji-release.p12
 duji-release.password
+/pixel_android_icon/
+/AGENTS.md
+/HANDOFF.md

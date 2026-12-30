@@ -1,7 +1,7 @@
 # DuJi UI 规范
 
 Compose / miuix 相关的全部约定与踩坑约束。改 `app/src/main/java/com/quenan/duji/ui` 下任何文件之前先读本文件；
-其余架构约束在仓库根的 [AGENTS.md](../AGENTS.md)。
+本地工作区如有 `AGENTS.md`，请同时阅读其中的架构约束。
 
 - 改动ui之前可以进入 [示例app原代码](example/android) 下查看用法后再动工
 

@@ -1,0 +1,96 @@
+name: 发布嘟记
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref_type == 'tag' && github.repository == 'QNquenan/DuJi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.version.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 核对版本并提取中文更新日志
+        id: version
+        run: |
+          set -euo pipefail
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          python3 .github/scripts/release_notes.py "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: 准备 Android SDK
+        run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+      - name: 构建并验证 R8 发行包
+        env:
+          DUJI_KEYSTORE_BASE64: ${{ secrets.DUJI_KEYSTORE_BASE64 }}
+          DUJI_KEYSTORE_PASSWORD: ${{ secrets.DUJI_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$HOME/.android/duji/duji-release.p12"
+          password="${GRADLE_USER_HOME:-$HOME/.gradle}/duji/duji-release.password"
+          mkdir -p "$(dirname "$key")" "$(dirname "$password")"
+          trap 'rm -f "$key" "$password"' EXIT
+          printf '%s' "${DUJI_KEYSTORE_BASE64:?}" | base64 --decode > "$key"
+          printf '%s' "${DUJI_KEYSTORE_PASSWORD:?}" > "$password"
+          unset DUJI_KEYSTORE_BASE64 DUJI_KEYSTORE_PASSWORD
+          ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache --console=plain
+          grep -q '^# compiler: R8' app/build/outputs/mapping/release/mapping.txt
+          apk=app/build/outputs/apk/release/app-release.apk
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/cert.txt"
+          grep -Fx 'Signer #1 certificate SHA-256 digest: e61450f25d2bca0acac1c9e2be6344b36e0406b0526d80eade4f554898a0607c' "$RUNNER_TEMP/cert.txt"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          IFS=. read -r major minor patch <<< "${GITHUB_REF_NAME#v}"
+          code=$((major * 1000000 + minor * 1000 + patch))
+          grep -F "package: name='com.quenan.duji' versionCode='$code' versionName='$GITHUB_REF_NAME'" "$RUNNER_TEMP/badging.txt"
+          cp "$apk" "$RUNNER_TEMP/DuJi-$GITHUB_REF_NAME.apk"
+      - name: 发布 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "嘟记 $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/DuJi-$GITHUB_REF_NAME.apk"
+
+  gitee:
+    name: 同步 Gitee 发行版
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.release.outputs.commit }}
+      - name: 下载 GitHub 已发布的 APK 和发行说明
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "$GITHUB_REF_NAME" --json name,body,tagName,assets > release.json
+          apk="DuJi-$GITHUB_REF_NAME.apk"
+          gh release download "$GITHUB_REF_NAME" --pattern "$apk"
+          digest=$(jq -er --arg apk "$apk" '.assets[] | select(.name == $apk) | .digest | ltrimstr("sha256:")' release.json)
+          printf '%s  %s\n' "$digest" "$apk" | sha256sum --check
+      - name: 等待镜像并上传同一份 APK
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: bash .github/scripts/sync_gitee.sh

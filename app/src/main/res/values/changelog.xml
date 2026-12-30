@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string-array name="changelog_1_0_0">
+        <item>Welcome to the first stable release of Duji. Choose your language, appearance, and permissions during setup.</item>
+        <item>See important dates in a list or two-column calendar and link birthdays from people profiles to your dates.</item>
+        <item>Review habits in the check-in calendar and yearly heatmap. Control the Pomodoro timer from notifications.</item>
+        <item>Check Gitee or GitHub for updates, read release notes, and download new versions in the app.</item>
+        <item>Upgrading from a debug-signed build? Export and save a ZIP backup in Settings → Import and Export before uninstalling the old build. Install the stable release and import your backup.</item>
+    </string-array>
+
     <string-array name="changelog_261230">
         <item>Open Updates in Settings to see the current version and browse the changelog.</item>
         <item>Removed the unused Days Matter import option from Import and Export and from Settings search.</item>

@@ -20,8 +20,11 @@ android {
         applicationId = "com.quenan.duji"
         minSdk = 33
         targetSdk = 37
-        versionCode = 1
-        versionName = "v0.1.0-261230"
+        val releaseVersion = "1.0.0"
+        val parts = releaseVersion.split('.').map(String::toInt)
+        require(parts.size == 3 && parts.all { it in 0..999 })
+        versionCode = parts.fold(0) { code, part -> code * 1000 + part }
+        versionName = "v$releaseVersion"
         for (source in listOf("gitee", "github")) {
             val repository = providers.gradleProperty("duji.update.$source").orNull.orEmpty().trim()
             require(repository.isEmpty() || repository.matches(Regex("[A-Za-z0-9_-]+/[A-Za-z0-9_-][A-Za-z0-9_.-]*"))) {

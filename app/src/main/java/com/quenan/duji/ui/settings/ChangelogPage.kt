@@ -53,11 +53,14 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val versionDate = DateTimeFormatter.ofPattern("yyMMdd", Locale.ROOT)
 
-internal class ChangelogEntry(val version: String, @ArrayRes val changes: Int) {
-    val date: String = LocalDate.parse(version.substringAfterLast('-'), versionDate).toString()
-}
+internal class ChangelogEntry(
+    val version: String,
+    @ArrayRes val changes: Int,
+    val date: String = LocalDate.parse(version.substringAfterLast('-'), versionDate).toString(),
+)
 
 internal val changelog = listOf(
+    ChangelogEntry("v1.0.0", R.array.changelog_1_0_0, "2026-12-30"),
     ChangelogEntry("v0.1.0-261230", R.array.changelog_261230),
     ChangelogEntry("v0.1.0-261229", R.array.changelog_261229),
     ChangelogEntry("v0.1.0-261228", R.array.changelog_261228),

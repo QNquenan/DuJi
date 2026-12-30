@@ -41,7 +41,7 @@
 
 ## 开发与验证
 
-[Gradle 工程](settings.gradle.kts) 只包含 `:app`。[example/android](example/android/) 是 Miuix 用法参考，[pixel_android_icon](pixel_android_icon/) 存放图标素材。应用实际使用的资源位于 [app/src/main/res](app/src/main/res/)，默认文案为英文，中文文案在 `values-zh`。
+[Gradle 工程](settings.gradle.kts) 只包含 `:app`。[example/android](example/android/) 是 Miuix 用法参考。应用资源位于 [app/src/main/res](app/src/main/res/)，默认文案为英文，中文文案在 `values-zh`。
 
 [应用构建配置](app/build.gradle.kts) 使用 Java / Kotlin JVM 21，最低 API 33，目标 API 37，编译 SDK 37.2。依赖版本见[版本目录](gradle/libs.versions.toml)。在仓库根目录用 PowerShell 执行 Kotlin 编译检查。
 
@@ -49,7 +49,14 @@
 .\gradlew.bat :app:compileDebugKotlin
 ```
 
-开发前阅读 [AGENTS.md](AGENTS.md)，修改 UI 前阅读 [UI 规范](docs/ui.md)，变更数据库结构时查阅 [Room 迁移记录](app/schemas/README.md)。按仓库约定，自动化助手不运行测试，打包和真机验收由用户执行。
+修改 UI 前阅读 [UI 规范](docs/ui.md)，变更数据库结构时查阅 [Room 迁移记录](app/schemas/README.md)。
+
+### 自动发布
+
+1. 在 GitHub Actions Secrets 中设置 `DUJI_KEYSTORE_BASE64`（密钥库的 Base64）、`DUJI_KEYSTORE_PASSWORD` 和 `GITEE_TOKEN`（嘟记仓库的 projects 权限）。在 Gitee 开启从 GitHub 拉取的仓库镜像。
+2. 修改 [releaseVersion](app/build.gradle.kts)，例如 `1.0.0`。版本码按主版本 × 1000000 + 次版本 × 1000 + 修订号生成。每段最多三位，正式版本从 1.0.0 开始。
+3. 在 [中文日志](app/src/main/res/values-zh/changelog.xml) 和 [英文日志](app/src/main/res/values/changelog.xml) 中添加对应的 `changelog_1_0_0` 数组，并在 [应用更新日志](app/src/main/java/com/quenan/duji/ui/settings/ChangelogPage.kt) 首行登记版本和日期。
+4. 推送代码和对应标签（例如 `v1.0.0`）。[发布工作流](.github/workflows/release.yml) 校验版本、R8 映射和签名，将 APK 和中文日志发布到 GitHub，再同步到 Gitee。若镜像延迟，刷新 Gitee 镜像后在 Actions 中仅重跑失败的任务，复用已发布的 APK。
 
 ### 发行签名
 

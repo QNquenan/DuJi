@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string-array name="changelog_1_0_0">
+        <item>嘟记首个正式版上线。首次打开时可选择语言、设置外观和管理权限。</item>
+        <item>在列表或双列日历中查看重要日子，记录人物生日并关联到「那些日子」。</item>
+        <item>用打卡日历和年度热力图回顾习惯，专注时可在通知栏控制番茄钟。</item>
+        <item>可从 Gitee 或 GitHub 检查更新，在应用内查看更新日志并下载新版。</item>
+        <item>从旧调试签名版本迁移时，请先在「设置 → 导入导出」导出 ZIP 并妥善保存，再卸载旧版、安装正式版并导入备份。</item>
+    </string-array>
+
     <string-array name="changelog_261230">
         <item>设置中新增「更新」页，可查看当前版本和历次更新日志。</item>
         <item>移除「从倒数日导入」的预留入口和对应搜索结果。</item>
