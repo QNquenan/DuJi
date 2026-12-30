@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -32,7 +33,6 @@ import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
 @Composable
 internal fun DujiApp(
     container: AppContainer,
-    showOnboarding: Boolean,
     requestedPage: PageRequest?,
     onPageOpened: () -> Unit,
 ) {
@@ -40,22 +40,21 @@ internal fun DujiApp(
         viewModelFactory { initializer { SettingsViewModel(container.settings) } }
     }
     val settingsViewModel: SettingsViewModel = viewModel(factory = settingsFactory)
-    if (showOnboarding) {
-        DujiTheme(settingsViewModel, systemBarAppearance = true) {
-            OnboardingFlow(settingsViewModel)
-        }
-        return
-    }
+    val settings = settingsViewModel.settings.collectAsStateWithLifecycle().value ?: return
     val backStack = rememberAppBackStack()
-    LaunchedEffect(requestedPage) {
-        if (requestedPage != null) {
-            while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
-        }
-    }
     val systemBarAppearances = remember { mutableStateMapOf<NavKey, Boolean>() }
-    DujiTheme(settingsViewModel, systemBarAppearance = systemBarAppearances[backStack.lastOrNull()]) {
+    val lightBars = if (settings.onboardingCompleted) systemBarAppearances[backStack.lastOrNull()] else true
+    DujiTheme(settings, systemBarAppearance = lightBars) {
+        if (!settings.onboardingCompleted) {
+            OnboardingFlow(settingsViewModel)
+            return@DujiTheme
+        }
+        LaunchedEffect(requestedPage) {
+            if (requestedPage != null) {
+                while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+            }
+        }
         val context = LocalContext.current
-        val settings = LocalAppSettings.current
         val notifications = settings.notifications
         val scope = rememberCoroutineScope()
         LifecycleResumeEffect(container) {

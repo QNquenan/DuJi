@@ -11,8 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -21,8 +19,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
+import com.quenan.duji.R
 import com.quenan.duji.ui.theme.UiSpacing
 import kotlin.math.abs
 import kotlin.math.sin
@@ -95,29 +95,31 @@ private object SetupTransition : NavTransition {
 @Composable
 internal fun OnboardingFlow(viewModel: SettingsViewModel) {
     val light = remember { ThemeController(colorSchemeMode = ColorSchemeMode.Light) }
-    var cycle by rememberSaveable { mutableIntStateOf(0) }
+    val homeBackground = MiuixTheme.colorScheme.surface
     MiuixTheme(controller = light) {
-        key(cycle) {
-            // NavDisplay 的条目存储随本轮引导释放，共享设置仍归 Activity 管理。
-            CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
-                OnboardingSession(viewModel, restart = { cycle++ })
-            }
+        CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
+            OnboardingSession(viewModel, homeBackground)
         }
     }
 }
 
 @Composable
-private fun OnboardingSession(viewModel: SettingsViewModel, restart: () -> Unit) {
+private fun OnboardingSession(viewModel: SettingsViewModel, homeBackground: Color) {
     val stack = rememberSaveable(saver = onboardingSaver) { navBackStackOf(OnboardingStep.Welcome) }
     val languageTransition = remember(stack) { LanguageTransition(stack) }
     var leftWelcome by rememberSaveable { mutableStateOf(stack.size > 1) }
     var finishing by rememberSaveable { mutableStateOf(false) }
     val exit = remember { Animatable(0f) }
     if (finishing) {
+        val context = LocalContext.current
         PageBackHandler(enabled = true) {}
         LaunchedEffect(Unit) {
             exit.animateTo(1f, tween(360, easing = LinearEasing))
-            restart()
+            if (!viewModel.completeOnboarding()) {
+                exit.snapTo(0f)
+                finishing = false
+                context.showToast(context.getString(R.string.onboarding_save_failed))
+            }
         }
     }
     fun next(from: OnboardingStep, to: OnboardingStep) {
@@ -128,7 +130,7 @@ private fun OnboardingSession(viewModel: SettingsViewModel, restart: () -> Unit)
     }
     val radius = rememberNavSystemCornerRadius().takeIf { it.value > 0f } ?: UiSpacing.navigationCorner
     val corners = remember(radius) { GlassShape(radius) }
-    val background = if (finishing) Modifier.background(Color.Black) else Modifier.background(onboardingBackground)
+    val background = if (finishing) Modifier.background(homeBackground) else Modifier.background(onboardingBackground)
     Box(Modifier.fillMaxSize().then(background)) {
         NavDisplay(
             backStack = stack,

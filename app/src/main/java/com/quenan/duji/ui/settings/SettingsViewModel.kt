@@ -7,12 +7,20 @@ import com.quenan.duji.data.settings.ThemeMode
 import com.quenan.duji.data.settings.HomePage
 import com.quenan.duji.data.settings.NotificationSettings
 import com.quenan.duji.data.settings.PomodoroSettings
+import java.io.IOException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 
 internal class SettingsViewModel(private val repository: SettingsRepository) : ViewModel() {
     val settings = repository.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    suspend fun completeOnboarding(): Boolean = try {
+        repository.completeOnboarding()
+        true
+    } catch (_: IOException) {
+        false
+    }
 
     fun setThemeMode(mode: ThemeMode) { viewModelScope.launch { repository.setThemeMode(mode) } }
     fun setMonetEnabled(enabled: Boolean) { viewModelScope.launch { repository.setMonetEnabled(enabled) } }

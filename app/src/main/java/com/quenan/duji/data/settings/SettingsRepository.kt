@@ -47,6 +47,7 @@ internal data class PomodoroSettings(
 }
 
 internal data class AppSettings(
+    val onboardingCompleted: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.LIGHT,
     val daySort: DaySort = DaySort(),
     val dayViewMode: DayViewMode = DayViewMode.LIST,
@@ -69,6 +70,7 @@ internal class SettingsRepository(context: Context, private val onPomodoroChange
             preferences[key]?.coerceIn(PomodoroSettings.minuteRange) ?: default
 
         AppSettings(
+            onboardingCompleted = preferences[OnboardingCompletedKey] ?: false,
             themeMode = ThemeMode.entries.firstOrNull { it.name == preferences[ThemeModeKey] }
                 ?: AppSettings().themeMode,
             daySort = DaySort(
@@ -94,6 +96,10 @@ internal class SettingsRepository(context: Context, private val onPomodoroChange
             ),
         )
     }.distinctUntilChanged()
+
+    suspend fun completeOnboarding() {
+        store.edit { it[OnboardingCompletedKey] = true }
+    }
 
     suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { it[ThemeModeKey] = mode.name }
@@ -162,6 +168,7 @@ internal class SettingsRepository(context: Context, private val onPomodoroChange
     }
 
     private companion object {
+        val OnboardingCompletedKey = booleanPreferencesKey("onboarding_completed")
         val ThemeModeKey = stringPreferencesKey("theme_mode")
         val DaySortFieldKey = stringPreferencesKey("day_sort_field")
         val DaySortDirectionKey = stringPreferencesKey("day_sort_direction")

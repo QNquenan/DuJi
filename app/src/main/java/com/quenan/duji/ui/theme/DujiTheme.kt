@@ -27,7 +27,11 @@ internal val LocalSystemBarAppearance = compositionLocalOf<(Boolean?) -> Unit> {
 @Composable
 internal fun DujiTheme(viewModel: SettingsViewModel, systemBarAppearance: Boolean?, content: @Composable () -> Unit) {
     val loadedSettings by viewModel.settings.collectAsStateWithLifecycle()
-    val settings = loadedSettings ?: return
+    DujiTheme(loadedSettings ?: return, systemBarAppearance, content)
+}
+
+@Composable
+internal fun DujiTheme(settings: AppSettings, systemBarAppearance: Boolean?, content: @Composable () -> Unit) {
     val dark = when (settings.themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false

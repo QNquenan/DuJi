@@ -13,4 +13,5 @@
     <string name="onboarding_permissions">权限设置</string>
     <string name="onboarding_permissions_summary">按需开启权限，让打卡提醒和番茄钟通知准时送达。你也可以稍后在「设置」的「通知」中调整。</string>
     <string name="onboarding_ready">设置已完成，开始记录你的日常吧。</string>
+    <string name="onboarding_save_failed">无法保存引导进度，请重试。</string>
 </resources>
