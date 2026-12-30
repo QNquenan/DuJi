@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -41,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,6 +52,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.quenan.duji.R
 import com.quenan.duji.data.settings.ThemeMode
 import com.quenan.duji.ui.theme.StatusColors
@@ -66,6 +71,7 @@ import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Document
 import top.yukonga.miuix.kmp.icon.symbol.GlobalVpn
+import top.yukonga.miuix.kmp.icon.symbol.PrivacySecurity
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
@@ -146,6 +152,27 @@ internal fun OnboardingBasics(viewModel: SettingsViewModel, onBack: () -> Unit, 
         )
         DefaultHomePreference(viewModel, backdrop)
         PredictiveBackPreference(viewModel)
+    }
+}
+
+@Composable
+internal fun OnboardingPermissions(onBack: () -> Unit, onNext: () -> Unit) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val access by produceState<NotificationAccess?>(null, context, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            value = context.readNotificationAccess()
+        }
+    }
+    SetupPage(
+        title = stringResource(R.string.onboarding_permissions),
+        summary = stringResource(R.string.onboarding_permissions_summary),
+        icon = MiuixIcons.Symbol.PrivacySecurity,
+        onBack = onBack,
+        onNext = onNext,
+    ) {
+        notificationPermissionItems(context, access).forEach { it.content() }
+        backgroundAccessItems(context, access).forEach { it.content() }
     }
 }
 

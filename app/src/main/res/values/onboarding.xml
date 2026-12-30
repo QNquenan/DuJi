@@ -10,5 +10,7 @@
     <string name="onboarding_basics">Basic settings</string>
     <string name="onboarding_basics_summary">Your preferences are saved automatically. You can change them under Personalization in Settings.</string>
     <string name="onboarding_theme">Theme</string>
+    <string name="onboarding_permissions">Permission settings</string>
+    <string name="onboarding_permissions_summary">Choose which permissions to allow for check-in reminders and Pomodoro notifications. You can also do this later under Notifications in Settings.</string>
     <string name="onboarding_ready">You’re all set. Start recording your day.</string>
 </resources>

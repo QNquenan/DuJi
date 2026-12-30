@@ -235,9 +235,7 @@ private const val WelcomeLight = """
             float bias = clamp(0.5 + dot(d, float2(0.707107)), 0.0, 1.0);
             float strength = button.y * outside / (1.0 + bias);
             float shadow = max(length(d) - 0.427, 0.0) / (0.057 * (1.0 + 9.0 * bias));
-            float caustic = max(length(d) - 0.14, 0.0) / (0.09 * (1.0 + 3.0 * bias));
             rgb = mix(rgb, tint, 0.5 * strength * exp(-shadow));
-            rgb = mix(rgb, float3(1.0), strength * exp(-caustic));
         }
         return half4(rgb, 1.0);
     }

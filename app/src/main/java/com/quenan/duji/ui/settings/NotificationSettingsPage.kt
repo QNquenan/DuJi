@@ -234,18 +234,40 @@ private fun TestNotificationAction(enabled: Boolean) {
     )
 }
 
+internal fun notificationPermissionItems(
+    context: Context,
+    access: NotificationAccess?,
+    remind: Boolean = false,
+) = buildList {
+    add(accessRow(NotificationItem.SYSTEM, access?.allowed) { context.openNotificationSettings() })
+    if (Build.VERSION.SDK_INT >= 36) {
+        add(accessRow(NotificationItem.PROMOTED, access?.promoted) {
+            context.openNotificationSettings(promoted = true)
+        })
+    }
+    add(accessRow(
+        NotificationItem.EXACT, access?.exact,
+        summary = R.string.check_in_may_delay.takeIf { remind && access?.exact == false },
+    ) { context.openExactAlarmSettings() })
+}
+
+internal fun backgroundAccessItems(context: Context, access: NotificationAccess?) = listOf(
+    accessRow(
+        NotificationItem.BATTERY, access?.unrestricted,
+        positive = R.string.battery_unrestricted, negative = R.string.battery_optimized,
+    ) { context.openBatterySettings() },
+    DayCardItem(NotificationItem.AUTOSTART.name) {
+        ArrowPreference(
+            title = stringResource(R.string.auto_start),
+            endActions = { AccessLabel(R.string.check_manually, false) },
+            onClick = { context.openAutoStartSettings() },
+        )
+    },
+)
+
 private fun LazyListScope.notificationAccessRows(context: Context, access: NotificationAccess?, remind: Boolean) {
     groupedCardItems(buildList {
-        add(accessRow(NotificationItem.SYSTEM, access?.allowed) { context.openNotificationSettings() })
-        if (Build.VERSION.SDK_INT >= 36) {
-            add(accessRow(NotificationItem.PROMOTED, access?.promoted) {
-                context.openNotificationSettings(promoted = true)
-            })
-        }
-        add(accessRow(
-            NotificationItem.EXACT, access?.exact,
-            summary = R.string.check_in_may_delay.takeIf { remind && access?.exact == false },
-        ) { context.openExactAlarmSettings() })
+        addAll(notificationPermissionItems(context, access, remind))
         for (channel in access?.blockedChannels.orEmpty()) {
             val title = when (channel) {
                 TEST_CHANNEL -> R.string.notification_test
@@ -261,19 +283,7 @@ private fun LazyListScope.notificationAccessRows(context: Context, access: Notif
             })
         }
     })
-    groupedCardItems(listOf(
-        accessRow(
-            NotificationItem.BATTERY, access?.unrestricted,
-            positive = R.string.battery_unrestricted, negative = R.string.battery_optimized,
-        ) { context.openBatterySettings() },
-        DayCardItem(NotificationItem.AUTOSTART.name) {
-            ArrowPreference(
-                title = stringResource(R.string.auto_start),
-                endActions = { AccessLabel(R.string.check_manually, false) },
-                onClick = { context.openAutoStartSettings() },
-            )
-        },
-    ))
+    groupedCardItems(backgroundAccessItems(context, access))
 }
 
 private fun accessRow(

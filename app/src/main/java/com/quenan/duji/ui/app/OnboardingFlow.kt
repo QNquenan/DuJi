@@ -48,12 +48,13 @@ internal sealed class OnboardingStep(val id: String) : NavKey {
     data object Terms : OnboardingStep("terms")
     data object Privacy : OnboardingStep("privacy")
     data object Basics : OnboardingStep("basics")
+    data object Permissions : OnboardingStep("permissions")
     data object Finish : OnboardingStep("finish")
 }
 
 private val steps = listOf(
     OnboardingStep.Welcome, OnboardingStep.Language, OnboardingStep.Terms,
-    OnboardingStep.Privacy, OnboardingStep.Basics, OnboardingStep.Finish,
+    OnboardingStep.Privacy, OnboardingStep.Basics, OnboardingStep.Permissions, OnboardingStep.Finish,
 )
 
 private val onboardingSaver = listSaver<NavBackStack, String>(
@@ -172,7 +173,12 @@ private fun OnboardingSession(viewModel: SettingsViewModel, restart: () -> Unit)
             }
             entry<OnboardingStep.Basics>(contentKey = { it.id }, transition = SetupTransition) { step ->
                 NavigationPage {
-                    OnboardingBasics(viewModel, onBack = { back(step) }, onNext = { next(step, OnboardingStep.Finish) })
+                    OnboardingBasics(viewModel, onBack = { back(step) }, onNext = { next(step, OnboardingStep.Permissions) })
+                }
+            }
+            entry<OnboardingStep.Permissions>(contentKey = { it.id }, transition = SetupTransition) { step ->
+                NavigationPage {
+                    OnboardingPermissions(onBack = { back(step) }, onNext = { next(step, OnboardingStep.Finish) })
                 }
             }
             entry<OnboardingStep.Finish>(contentKey = { it.id }, transition = SetupTransition) { step ->
