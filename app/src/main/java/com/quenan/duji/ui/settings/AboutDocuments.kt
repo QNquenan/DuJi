@@ -67,7 +67,10 @@ internal fun PrivacyPage(onBack: () -> Unit) {
 
 private val privacySections = listOf(
     R.string.privacy_local_title to R.string.privacy_local_text,
+    R.string.privacy_profiles_title to R.string.privacy_profiles_text,
     R.string.privacy_access_title to R.string.privacy_access_text,
     R.string.privacy_network_title to R.string.privacy_network_text,
+    R.string.privacy_install_title to R.string.privacy_install_text,
     R.string.privacy_backup_title to R.string.privacy_backup_text,
+    R.string.privacy_delete_title to R.string.privacy_delete_text,
 )

@@ -11,12 +11,18 @@
     <string name="about_done">Done</string>
     <string name="about_link_failed">Could not open link</string>
     <string name="about_copyright" translatable="false">© 2026 %1$s</string>
-    <string name="privacy_local_title">On-device data</string>
-    <string name="privacy_local_text">Duji stores your events, profiles, check-ins, focus statistics and preferences on this device. It copies the avatars and wallpapers you choose into private app storage. Duji has no account or cloud sync service. Your system settings control device backups and transfers.</string>
-    <string name="privacy_access_title">Notifications and widgets</string>
-    <string name="privacy_access_text">Check-in reminders and the focus timer can use notifications and exact alarms. Duji reschedules reminders and widget updates after a restart or a time change. Notifications and home screen widgets may show your records. You can manage permissions in system settings or remove widgets from your home screen.</string>
-    <string name="privacy_network_title">Network access and updates</string>
-    <string name="privacy_network_text">To check for updates and download packages, Duji contacts your selected source, Gitee or GitHub, and its download services. These services see your IP address and request details. Update requests exclude events, profiles and check-ins. You can turn off automatic checks in update preferences. Duji uses the system installer or an authorized Shizuku service to install updates. Your browser or another app handles external links.</string>
-    <string name="privacy_backup_title">Backups and deletion</string>
-    <string name="privacy_backup_text">Duji imports and exports data using the files or locations you select. JSON and ZIP backups are unencrypted. ZIP files may include avatars and wallpapers. Keep backups safe. You can delete records in Duji or clear app data in system settings. Delete exported files separately.</string>
+    <string name="privacy_local_title">Data stored on this device</string>
+    <string name="privacy_local_text">Duji requires no account. It stores your events, profiles, check-ins, timer state, focus statistics and preferences on this device to display your records, calculate dates and track progress. Duji has no cloud sync service. Your device may include this data in system backups or transfers, depending on your settings.</string>
+    <string name="privacy_profiles_title">Profiles and images</string>
+    <string name="privacy_profiles_text">Names, birthdays, phone numbers, addresses, dietary preferences and notes come from information you enter or import. Duji does not read your contacts. Linking a birthday also adds the name and date to Those Days. Ask for permission before recording personal details about someone else.\n\nWhen you choose an avatar or wallpaper with the system picker, Duji saves a copy in private app storage for use in profiles and event cards.</string>
+    <string name="privacy_access_title">Notifications, alarms and widgets</string>
+    <string name="privacy_access_text">With notification permission, Duji can show check-in reminders and timer progress. Check-in reminders and widget refreshes may use exact alarms. Duji reschedules these tasks after a restart or a change to the device clock.\n\nPeople who can see your lock screen or home screen might see pending check-in counts, events or profile details. You can change notification and alarm permissions in system settings or remove widgets from your home screen.</string>
+    <string name="privacy_network_title">When Duji goes online</string>
+    <string name="privacy_network_text">To check for updates or download packages, Duji contacts Gitee or GitHub and their download services. Beta updates use Gitee. These services can see your IP address, the resource requested and your Duji version. Update requests exclude your events, profiles, check-ins, focus statistics and images.\n\nAutomatic checks are on by default. You can turn them off in update settings. When you open an external link, your browser or another app connects to the destination.</string>
+    <string name="privacy_install_title">Installing updates</string>
+    <string name="privacy_install_text">When you choose to install an update, Duji can use an authorized Shizuku service or the system installer to install the downloaded package. Android may ask you to allow installs from this source. You can revoke access in system settings or Shizuku.</string>
+    <string name="privacy_backup_title">Import and export</string>
+    <string name="privacy_backup_text">Duji imports records from the file you select and writes backups to the location you choose. JSON and ZIP backups are unencrypted and may include contact details. ZIP files can also include avatars and wallpapers. Store backups securely. If you choose cloud storage, that provider will handle the file.</string>
+    <string name="privacy_delete_title">Managing and deleting data</string>
+    <string name="privacy_delete_text">You can edit or delete records in Duji. After deleting a profile, check Those Days for any birthday event you also want to delete. Clearing app storage removes local app data. Manage exported files, original photos and system backups separately.</string>
 </resources>

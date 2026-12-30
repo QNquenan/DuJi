@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             DujiApp(
                 container = (application as DujiApplication).container,
+                showOnboarding = true,
                 requestedPage = requestedPage,
                 onPageOpened = { requestedPage = null },
             )

@@ -1,0 +1,170 @@
+package com.quenan.duji.ui
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
+import com.quenan.duji.ui.theme.StatusColors
+import com.quenan.duji.ui.theme.UiSpacing
+import top.yukonga.miuix.kmp.nav.core.NavBackStack
+import top.yukonga.miuix.kmp.nav.core.NavDisplay
+import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
+import top.yukonga.miuix.kmp.nav.core.NavKey
+import top.yukonga.miuix.kmp.nav.core.navBackStackOf
+import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
+import top.yukonga.miuix.kmp.nav.transition.NavMotion
+import top.yukonga.miuix.kmp.nav.transition.NavSettleSpec
+import top.yukonga.miuix.kmp.nav.transition.NavTransition
+import top.yukonga.miuix.kmp.nav.transition.NavTransitionScope
+import top.yukonga.miuix.kmp.nav.transition.NavTransitions
+import top.yukonga.miuix.kmp.nav.transition.navGraphicsTransition
+import top.yukonga.miuix.kmp.theme.ColorSchemeMode
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.theme.ThemeController
+
+internal sealed class OnboardingStep(val id: String) : NavKey {
+    data object Welcome : OnboardingStep("welcome")
+    data object Language : OnboardingStep("language")
+    data object Terms : OnboardingStep("terms")
+    data object Privacy : OnboardingStep("privacy")
+    data object Basics : OnboardingStep("basics")
+    data object Finish : OnboardingStep("finish")
+}
+
+private val steps = listOf(
+    OnboardingStep.Welcome, OnboardingStep.Language, OnboardingStep.Terms,
+    OnboardingStep.Privacy, OnboardingStep.Basics, OnboardingStep.Finish,
+)
+
+private val onboardingSaver = listSaver<NavBackStack, String>(
+    save = { stack -> stack.map { (it as OnboardingStep).id } },
+    restore = { ids ->
+        val restored = ids.mapNotNull { id -> steps.find { it.id == id } }
+        if (restored.firstOrNull() == OnboardingStep.Welcome && restored.size == ids.size) {
+            navBackStackOf(*restored.toTypedArray())
+        } else null
+    },
+)
+
+private class LanguageTransition(private val stack: NavBackStack) : NavTransition {
+    private val enter = NavMotion(programmatic = NavSettleSpec.Tween(820, LinearEasing))
+    private val exit = NavMotion(programmatic = NavSettleSpec.Tween(520, FastOutSlowInEasing))
+    override val motion get() = if (stack.lastOrNull() == OnboardingStep.Welcome) exit else enter
+    override fun Modifier.transformEntry(scope: NavTransitionScope) = this
+    override fun handlesCornerClip(scope: NavTransitionScope) = true
+    override fun scrimFraction(scope: NavTransitionScope) = 0f
+}
+
+private val termsTransition = NavTransitions.expansion(containerColor = Color.White)
+private val setupTransition = navGraphicsTransition(
+    motion = NavMotion(programmatic = NavSettleSpec.Tween(360, FastOutSlowInEasing)),
+    scrim = { 0f },
+) { scope ->
+    val depth = scope.relativeDepth
+    if (depth < 0f) {
+        alpha = (1f + depth).coerceIn(0f, 1f)
+        scaleX = 0.98f + 0.02f * alpha
+        scaleY = scaleX
+    }
+}
+
+@Composable
+internal fun OnboardingFlow(viewModel: SettingsViewModel) {
+    val light = remember { ThemeController(colorSchemeMode = ColorSchemeMode.Light) }
+    var cycle by rememberSaveable { mutableIntStateOf(0) }
+    MiuixTheme(controller = light) {
+        key(cycle) {
+            // NavDisplay 的条目存储随本轮引导释放，共享设置仍归 Activity 管理。
+            CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
+                OnboardingSession(viewModel, restart = { cycle++ })
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingSession(viewModel: SettingsViewModel, restart: () -> Unit) {
+    val stack = rememberSaveable(saver = onboardingSaver) { navBackStackOf(OnboardingStep.Welcome) }
+    val languageTransition = remember(stack) { LanguageTransition(stack) }
+    var finishing by rememberSaveable { mutableStateOf(false) }
+    val exit = remember { Animatable(0f) }
+    if (finishing) {
+        PageBackHandler(enabled = true) {}
+        LaunchedEffect(Unit) {
+            exit.animateTo(1f, tween(360, easing = FastOutSlowInEasing))
+            restart()
+        }
+    }
+    fun next(from: OnboardingStep, to: OnboardingStep) {
+        if (!finishing && stack.lastOrNull() == from) stack.add(to)
+    }
+    fun back(from: OnboardingStep) {
+        if (!finishing && stack.size > 1 && stack.lastOrNull() == from) stack.removeAt(stack.lastIndex)
+    }
+    val radius = rememberNavSystemCornerRadius().takeIf { it.value > 0f } ?: UiSpacing.navigationCorner
+    Box(Modifier.fillMaxSize().background(if (finishing) Color.Black else StatusColors.onboardingBackground[1])) {
+        NavDisplay(
+            backStack = stack,
+            onBack = { if (!finishing && stack.size > 1) stack.removeAt(stack.lastIndex) },
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                val fraction = exit.value
+                alpha = 1f - fraction
+                scaleX = 1f - 0.2f * fraction
+                scaleY = scaleX
+            },
+            effects = NavDisplayEffects(cornerClipRadius = radius, blockInputDuringTransition = true),
+        ) {
+            entry<OnboardingStep.Welcome>(contentKey = { it.id }) { step ->
+                OnboardingHero(
+                    welcome = true,
+                    playIntro = remember { stack.lastOrNull() == step },
+                    onNext = { next(step, OnboardingStep.Language) },
+                )
+            }
+            entry<OnboardingStep.Language>(contentKey = { it.id }, transition = languageTransition) { step ->
+                OnboardingLanguage(onBack = { back(step) }, onNext = { next(step, OnboardingStep.Terms) })
+            }
+            entry<OnboardingStep.Terms>(contentKey = { it.id }, transition = termsTransition) { step ->
+                NavigationPage {
+                    OnboardingTerms(
+                        onBack = { back(step) },
+                        onPrivacy = { next(step, OnboardingStep.Privacy) },
+                        onNext = { next(step, OnboardingStep.Basics) },
+                    )
+                }
+            }
+            entry<OnboardingStep.Privacy>(contentKey = { it.id }) { step ->
+                NavigationPage { PrivacyPage(onBack = { back(step) }) }
+            }
+            entry<OnboardingStep.Basics>(contentKey = { it.id }, transition = setupTransition) { step ->
+                NavigationPage {
+                    OnboardingBasics(viewModel, onBack = { back(step) }, onNext = { next(step, OnboardingStep.Finish) })
+                }
+            }
+            entry<OnboardingStep.Finish>(contentKey = { it.id }, transition = setupTransition) { step ->
+                OnboardingHero(welcome = false, finishing = finishing) {
+                    if (stack.lastOrNull() == step) finishing = true
+                }
+            }
+        }
+    }
+}

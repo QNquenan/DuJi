@@ -10,12 +10,18 @@
     <string name="about_thanks_collapse">收起致谢名单</string>
     <string name="about_done">完成</string>
     <string name="about_link_failed">无法打开链接</string>
-    <string name="privacy_local_title">本机数据</string>
-    <string name="privacy_local_text">嘟记在本机保存日子、人物档案、打卡记录、专注统计和偏好设置。你选择的头像和壁纸会复制到应用的私有目录。嘟记不提供账号或云同步。设备的系统备份与迁移取决于你的系统设置。</string>
-    <string name="privacy_access_title">通知与小组件</string>
-    <string name="privacy_access_text">打卡提醒和番茄钟可使用通知和精确闹钟。设备重启或时间变化后，嘟记会重新安排提醒和小组件刷新。通知和桌面小组件可能显示你的记录。你可以在系统设置中管理权限，或从桌面移除小组件。</string>
-    <string name="privacy_network_title">联网与更新</string>
-    <string name="privacy_network_text">检查更新和下载安装包时，嘟记会连接所选的 Gitee 或 GitHub 以及相应的下载服务。服务方可以看到你的 IP 地址和请求信息，更新请求不包含你的日子、人物或打卡记录。你可以在更新设置中关闭自动检查。安装更新时会调用系统安装程序或已获授权的 Shizuku。打开外部链接时，由对应的应用或浏览器访问目标网站。</string>
-    <string name="privacy_backup_title">备份与删除</string>
-    <string name="privacy_backup_text">导入和导出使用你选择的文件或位置。JSON 和 ZIP 备份未经加密，ZIP 还可能包含头像和壁纸。请妥善保管备份。你可以在应用内删除记录，或在系统设置中清除应用数据。已导出的文件需要单独删除。</string>
+    <string name="privacy_local_title">数据保存在这台设备上</string>
+    <string name="privacy_local_text">嘟记无需注册账号。你创建的日子、人物档案、打卡项目和记录，以及番茄钟计时状态、专注统计和偏好设置，都保存在本机，用于展示记录、计算日期和统计进度。嘟记不提供云同步。系统备份或换机迁移可能会复制这些数据，具体取决于你的设备设置。</string>
+    <string name="privacy_profiles_title">人物档案与图片</string>
+    <string name="privacy_profiles_text">姓名、生日、电话、地址、饮食偏好和备注等信息来自你填写或导入的内容。嘟记不会读取系统通讯录。开启生日关联后，姓名和生日还会出现在「那些日子」里。请先征得对方同意再记录他人的个人信息。\n\n你通过系统选择器选定头像或壁纸后，嘟记会在应用私有目录保存图片副本，用于显示头像和卡片背景。</string>
+    <string name="privacy_access_title">通知、闹钟与桌面小组件</string>
+    <string name="privacy_access_text">允许通知后，嘟记可以显示打卡提醒和番茄钟进度。打卡提醒和小组件刷新可使用精确闹钟。设备重启或时间变化后，系统会通知嘟记重新安排这些任务。\n\n锁屏通知和桌面小组件可能让旁人看到你的待打卡数量、日子或人物信息。你可以在系统设置中调整通知和闹钟权限，或移除桌面小组件。</string>
+    <string name="privacy_network_title">什么时候会联网</string>
+    <string name="privacy_network_text">检查更新或下载安装包时，嘟记会访问 Gitee 或 GitHub 及其下载服务。测试版更新使用 Gitee。服务方可以看到你的 IP 地址、请求的资源和嘟记版本号。更新请求不包含你的日子、人物档案、打卡记录、专注统计或图片。\n\n自动检查更新默认开启，可在更新设置中关闭。打开外部链接时，浏览器或相应应用会访问目标网站。</string>
+    <string name="privacy_install_title">安装更新</string>
+    <string name="privacy_install_text">你选择安装更新时，嘟记可以通过已获授权的 Shizuku 服务安装本地安装包，也可以调用系统安装程序。系统可能要求你允许从此来源安装应用。你可以在系统设置或 Shizuku 中撤销相应授权。</string>
+    <string name="privacy_backup_title">导入与导出</string>
+    <string name="privacy_backup_text">嘟记只会从你选择的备份文件导入记录，或把备份写到你指定的位置。JSON 和 ZIP 文件都未经加密，可能包含联系方式等个人信息。ZIP 还可能包含头像和壁纸。请将备份保存在安全的位置。选择云盘时，文件将由对应的服务商处理。</string>
+    <string name="privacy_delete_title">管理与删除数据</string>
+    <string name="privacy_delete_text">你可以在应用内修改或删除记录。删除人物后，已生成的生日仍保留在「那些日子」里，请按需单独删除。清除应用存储空间会移除本机的应用数据。已导出的文件、原始照片和系统备份需要在相应位置另行管理。</string>
 </resources>

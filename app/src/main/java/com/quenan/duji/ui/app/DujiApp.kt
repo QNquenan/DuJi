@@ -30,11 +30,22 @@ import top.yukonga.miuix.kmp.nav.core.NavKey
 import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
 
 @Composable
-internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPageOpened: () -> Unit) {
+internal fun DujiApp(
+    container: AppContainer,
+    showOnboarding: Boolean,
+    requestedPage: PageRequest?,
+    onPageOpened: () -> Unit,
+) {
     val settingsFactory = remember(container) {
         viewModelFactory { initializer { SettingsViewModel(container.settings) } }
     }
     val settingsViewModel: SettingsViewModel = viewModel(factory = settingsFactory)
+    if (showOnboarding) {
+        DujiTheme(settingsViewModel, systemBarAppearance = true) {
+            OnboardingFlow(settingsViewModel)
+        }
+        return
+    }
     val backStack = rememberAppBackStack()
     LaunchedEffect(requestedPage) {
         if (requestedPage != null) {
@@ -255,7 +266,7 @@ internal fun DujiApp(container: AppContainer, requestedPage: PageRequest?, onPag
 }
 
 @Composable
-private fun NavigationPage(content: @Composable () -> Unit) {
+internal fun NavigationPage(content: @Composable () -> Unit) {
     Scaffold(modifier = Modifier.fillMaxSize(), contentWindowInsets = WindowInsets(0)) {
         content()
     }

@@ -43,6 +43,7 @@ import com.quenan.duji.ui.theme.UiSpacing
 import top.yukonga.miuix.kmp.basic.ColorPalette
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.preference.ArrowPreference
@@ -69,10 +70,6 @@ internal fun PersonalizationPage(
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = target?.let { it.ordinal + 1 } ?: 0)
     var showColorPicker by rememberSaveable { mutableStateOf(false) }
     var colorPickerMounted by rememberSaveable { mutableStateOf(false) }
-    val homePages = listOf(
-        stringResource(R.string.those_days), stringResource(R.string.people),
-        stringResource(R.string.check_in), stringResource(R.string.pomodoro),
-    )
     PageScaffold(
         title = stringResource(R.string.personalization),
         navigationIcon = { BackNavigationIcon(onBack) },
@@ -146,23 +143,36 @@ internal fun PersonalizationPage(
         ))
         groupedCardItems(listOf(
             DayCardItem(PersonalizationItem.HOME_PAGE.name) {
-                GlassDropdownPreference(
-                    title = stringResource(R.string.default_home_page),
-                    items = homePages,
-                    selectedIndex = settings.defaultHomePage.ordinal,
-                    onSelectedIndexChange = { viewModel.setDefaultHomePage(HomePage.entries[it]) },
-                    backdrop = backdrop,
-                )
+                DefaultHomePreference(viewModel, backdrop)
             },
             DayCardItem(PersonalizationItem.PREDICTIVE_BACK.name) {
-                SwitchPreference(
-                    title = stringResource(R.string.predictive_back),
-                    checked = settings.predictiveBackEnabled,
-                    onCheckedChange = viewModel::setPredictiveBackEnabled,
-                )
+                PredictiveBackPreference(viewModel)
             },
         ))
     }
+}
+
+@Composable
+internal fun DefaultHomePreference(viewModel: SettingsViewModel, backdrop: Backdrop?) {
+    GlassDropdownPreference(
+        title = stringResource(R.string.default_home_page),
+        items = listOf(
+            stringResource(R.string.those_days), stringResource(R.string.people),
+            stringResource(R.string.check_in), stringResource(R.string.pomodoro),
+        ),
+        selectedIndex = LocalAppSettings.current.defaultHomePage.ordinal,
+        onSelectedIndexChange = { viewModel.setDefaultHomePage(HomePage.entries[it]) },
+        backdrop = backdrop,
+    )
+}
+
+@Composable
+internal fun PredictiveBackPreference(viewModel: SettingsViewModel) {
+    SwitchPreference(
+        title = stringResource(R.string.predictive_back),
+        checked = LocalAppSettings.current.predictiveBackEnabled,
+        onCheckedChange = viewModel::setPredictiveBackEnabled,
+    )
 }
 
 @Composable
@@ -212,7 +222,7 @@ private fun ThemeSelectionPreview(
 private fun ThemeColorDialog(
     show: Boolean,
     initialColor: Int?,
-    backdrop: top.yukonga.miuix.kmp.blur.Backdrop?,
+    backdrop: Backdrop?,
     onDismiss: () -> Unit,
     onDismissFinished: () -> Unit,
     onConfirm: (Int?) -> Unit,

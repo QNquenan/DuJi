@@ -39,6 +39,21 @@ internal object StatusColors {
     val settingsImportExport = Color(0xFFF59132)
     val settingsUpdates = Color(0xFF3985F5)
     val settingsAboutApp = Color(0xFF75849D)
+    val onboardingBackground = listOf(Color(0xFFE3EEFF), Color(0xFFEFF6FF), Color(0xFFF8FBFF))
+    val onboardingGlow = listOf(
+        Color(0xFF998FEF), Color(0xFFE58BA7), Color(0xFFFFAD5B), Color(0xFFA5DD63), Color(0xFF1284C6),
+    )
+    val onboardingHighlight = listOf(
+        Color(0xFF98AAFA), Color(0xFFD5A2E6), Color(0xFFFFD2C6), Color(0xFFECE071), Color(0xFF49D0D0),
+    )
+    val onboardingMark = Color(0x88454367)
+    val onboardingArrow = Color(0xFF6B5A42)
+    val onboardingCard = Color.White.copy(alpha = 0.85f)
+    val onboardingGlass = Color.White.copy(alpha = 0.4f)
+    val onboardingText = Color.Black.copy(alpha = 0.9f)
+    val onboardingSummary = Color.Black.copy(alpha = 0.48f)
+    val onboardingIcon = Color(0xFF3482FF)
+    val onboardingUnchecked = Color(0xFFF2F2F2)
     val aboutRevoke = Color(0xFFF44336)
     val aboutLightCard = listOf(Color(0x340034F9), Color(0xB3FFFFFF))
     val aboutDarkCard = listOf(Color(0x4DA9A9A9), Color(0x1A9C9C9C))

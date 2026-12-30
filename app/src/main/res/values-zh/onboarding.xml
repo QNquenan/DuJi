@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_continue">继续</string>
+    <string name="onboarding_start">开始使用</string>
+    <string name="onboarding_language">设置语言</string>
+    <string name="onboarding_terms">协议与声明</string>
+    <string name="onboarding_terms_summary">请阅读《嘟记隐私政策》，了解你的记录如何保存、何时会联网，以及如何管理和删除数据。同意后即可继续。</string>
+    <string name="onboarding_policy">《嘟记隐私政策》</string>
+    <string name="onboarding_agree">我已阅读并同意《嘟记隐私政策》</string>
+    <string name="onboarding_basics">基础设置</string>
+    <string name="onboarding_basics_summary">这些偏好会自动保存，你可以随时在「设置」的「个性化」中修改。</string>
+    <string name="onboarding_theme">主题</string>
+    <string name="onboarding_ready">设置已完成，开始记录你的日常吧。</string>
+</resources>
