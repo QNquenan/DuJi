@@ -21,8 +21,11 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
 import com.quenan.duji.R
 import com.quenan.duji.ui.theme.StatusColors
+import com.quenan.duji.ui.theme.UiSpacing
+import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
 import top.yukonga.miuix.kmp.material.GlassShadow
@@ -35,14 +38,14 @@ internal class WidgetSurface(private val corner: Dp, val color: Color) {
     private val dark = color.luminance() < 0.5f
     private val shape = GlassShape(corner)
     private val shadow = GlassShadow(StatusColors.dayCardShadow, 0f, 6f, 24f, 0.5f)
-    private val border = 2.dp
+    private val border = 1.5.dp
     private val outline = Path()
     private val edge = (if (dark) Color.White.copy(alpha = 0.08f) else StatusColors.dayCardShadow.copy(alpha = 0.16f))
         .compositeOver(color)
     private val highlight = Color.White.copy(alpha = if (dark) 0.28f else 0.9f).compositeOver(color)
     private val rim = Brush.linearGradient(listOf(highlight, edge, highlight))
     private val stroke = GlassEdgeStrokes.forTheme(dark).run {
-        copy(width = 1.2.dp, bevel = 1.8.dp, color = this.color.copy(alpha = if (dark) 0.1f else 0.05f))
+        copy(width = 0.9.dp, bevel = 1.35.dp, color = this.color.copy(alpha = if (dark) 0.1f else 0.05f))
     }
     private val style = GlassDefaults.style(dark)
 
@@ -85,6 +88,13 @@ internal fun Context.widgetSurface(style: WidgetPreview, color: Int): Bitmap {
     }
     surfaces.put(key, bitmap)
     return bitmap
+}
+
+internal fun Context.widgetCalendarIcon(color: Int): Bitmap {
+    val pixels = (resources.displayMetrics.density * UiSpacing.cardMetricIcon.value).roundToInt()
+    val icon = requireNotNull(getDrawable(R.drawable.kubai_line_calendar_days)).mutate()
+    icon.setTint(color)
+    return icon.toBitmap(pixels, pixels)
 }
 
 internal class WidgetCheckMark(done: Boolean, accent: Color) {

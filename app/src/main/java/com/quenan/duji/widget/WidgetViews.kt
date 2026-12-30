@@ -82,7 +82,7 @@ internal suspend fun Context.widgetViews(
     }
     return RemoteViews(packageName, layout).apply {
         setInt(R.id.widget_root, "setBackgroundResource", 0)
-        fun tint(id: Int, color: Int = colors.accent) = setColorStateList(id, "setImageTintList", ColorStateList.valueOf(color))
+        fun tint(id: Int) = setColorStateList(id, "setImageTintList", ColorStateList.valueOf(colors.accent))
         when (content) {
             is WidgetContent.Days -> {
                 val list = style == WidgetPreview.DayList
@@ -98,24 +98,26 @@ internal suspend fun Context.widgetViews(
                     val title = if (list) titles[index] else R.id.widget_name
                     val number = if (mini && day.elapsed) getString(R.string.widget_elapsed, day.days) else day.days.toString()
                     val unit = resources.getQuantityString(R.plurals.widget_day_unit, day.days.toInt())
+                    val countId = if (list) counts[index] else R.id.widget_count
+                    val countColor = if (list) accent else colors.ink
                     setTextViewText(title, name)
                     setTextColor(title, if (list) colors.ink else accent)
+                    setTextViewText(countId, if (mini) miniCalendarCount(number, unit) else number)
+                    setTextColor(countId, countColor)
+                    if (mini) return@forEachIndexed
+
+                    val unitId = if (list) units[index] else R.id.widget_unit
+                    setTextViewText(unitId, unit)
+                    setTextColor(unitId, countColor)
+                    val date = getString(R.string.solar_month_day, day.month, day.day)
+                    val dateId = if (list) dates[index] else R.id.widget_date
+                    setTextViewText(dateId, date)
+                    setTextColor(dateId, colors.caption)
                     if (list) {
-                        setTextViewText(counts[index], number)
-                        setTextViewText(units[index], unit)
-                        setTextColor(counts[index], accent)
-                        setTextColor(units[index], accent)
                         setOnClickPendingIntent(rows[index], open(day.id))
                     } else {
-                        if (!mini) tint(R.id.widget_icon, accent)
-                        setTextViewText(R.id.widget_count, calendarCount(number, unit, mini))
-                        setTextColor(R.id.widget_count, colors.ink)
-                    }
-                    if (!mini) {
-                        val date = getString(R.string.solar_month_day, day.month, day.day)
-                        val dateId = if (list) dates[index] else R.id.widget_date
-                        setTextViewText(dateId, date)
-                        setTextColor(dateId, colors.caption)
+                        setInt(R.id.widget_icon, "setBackgroundResource", 0)
+                        setImageViewBitmap(R.id.widget_icon, widgetCalendarIcon(accent))
                     }
                 }
             }
@@ -187,10 +189,10 @@ internal suspend fun Context.widgetViews(
     }
 }
 
-private fun calendarCount(number: String, unit: String, mini: Boolean) =
+private fun miniCalendarCount(number: String, unit: String) =
     SpannableString("$number\u00A0$unit").apply {
         val flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        setSpan(AbsoluteSizeSpan(if (mini) 10 else 14, true), number.length, length, flags)
+        setSpan(AbsoluteSizeSpan(10, true), number.length, length, flags)
         setSpan(TypefaceSpan("sans-serif-medium"), number.length, length, flags)
     }
 
