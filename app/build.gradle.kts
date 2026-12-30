@@ -1,3 +1,4 @@
+import com.android.build.api.variant.SigningConfigInfo
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -38,6 +39,7 @@ android {
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.create("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -47,6 +49,26 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val keystore = File(System.getProperty("user.home"), ".android/duji/duji-release.p12")
+        val passwordFile = gradle.gradleUserHomeDir.resolve("duji/duji-release.password")
+        val password = providers.fileContents(layout.projectDirectory.file(passwordFile.absolutePath)).asText
+        val signingInfo = password.orElse("").map { text ->
+            val secret = text.trim()
+            require(secret.isNotEmpty()) { "Missing Duji release password in $passwordFile" }
+            SigningConfigInfo(
+                storeFile = keystore,
+                storePassword = secret,
+                keyAlias = "duji-release",
+                keyPassword = secret,
+                storeType = "PKCS12"
+            )
+        }
+        variant.signingConfig.from(signingInfo)
     }
 }
 

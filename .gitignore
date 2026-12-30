@@ -4,3 +4,5 @@
 build/
 *.iml
 local.properties
+duji-release.p12
+duji-release.password

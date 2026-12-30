@@ -51,6 +51,19 @@
 
 开发前阅读 [AGENTS.md](AGENTS.md)，修改 UI 前阅读 [UI 规范](docs/ui.md)，变更数据库结构时查阅 [Room 迁移记录](app/schemas/README.md)。按仓库约定，自动化助手不运行测试，打包和真机验收由用户执行。
 
+### 发行签名
+
+Release 使用嘟记专用的 `duji-release` 密钥。请分别加密备份以下两个文件，换机或清理 Gradle 用户目录前确认备份可用。
+
+- `~/.android/duji/duji-release.p12` 保存 PKCS12 密钥库。
+- `<GRADLE_USER_HOME>/duji/duji-release.password` 保存密钥库和私钥共用的密码。`GRADLE_USER_HOME` 默认为 `~/.gradle`。
+
+恢复后运行 `.\gradlew.bat :app:signingReport`，核对 Release 证书的 SHA-256 指纹。Debug 继续使用默认调试签名。
+
+```text
+E6:14:50:F2:5D:2B:CA:0A:CA:C1:C9:E2:BE:63:44:B3:6E:04:06:B0:52:6D:80:EA:DE:4F:55:48:98:A0:60:7C
+```
+
 ## 许可协议
 
 嘟记的原创代码和文档采用 [MIT 许可证](LICENSE)。Miuix 示例沿用 [Apache-2.0](example/android/LICENSE)，[Kubai Icons](app/src/main/assets/licenses/Kubai-Icons.txt) 等第三方内容遵循各自的原始许可。
