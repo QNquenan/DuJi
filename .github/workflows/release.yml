@@ -8,6 +8,10 @@ on:
       tag:
         description: 从 master 发布时填写已有标签，如 v1.0.0
         type: string
+      sync_only:
+        description: 仅将已发布的 GitHub 发行版同步到 Gitee
+        type: boolean
+        default: false
 
 env:
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
@@ -47,13 +51,16 @@ jobs:
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           python3 .github/scripts/release_notes.py "$RELEASE_TAG" > "$RUNNER_TEMP/notes.md"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: ${{ !inputs.sync_only }}
         with:
           distribution: temurin
           java-version: '21'
       - name: 准备 Android SDK
+        if: ${{ !inputs.sync_only }}
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
       - name: 构建并验证 R8 发行包
+        if: ${{ !inputs.sync_only }}
         env:
           DUJI_KEYSTORE_BASE64: ${{ secrets.DUJI_KEYSTORE_BASE64 }}
           DUJI_KEYSTORE_PASSWORD: ${{ secrets.DUJI_KEYSTORE_PASSWORD }}
@@ -79,6 +86,7 @@ jobs:
           grep -F "package: name='com.quenan.duji' versionCode='$code' versionName='$RELEASE_TAG'" "$RUNNER_TEMP/badging.txt"
           cp "$apk" "$RUNNER_TEMP/DuJi-$RELEASE_TAG.apk"
       - name: 发布 GitHub Release
+        if: ${{ !inputs.sync_only }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -95,7 +103,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ needs.release.outputs.commit }}
       - name: 下载 GitHub 已发布的 APK 和发行说明
         env:
           GH_TOKEN: ${{ github.token }}
@@ -109,4 +116,5 @@ jobs:
       - name: 等待镜像并上传同一份 APK
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
-        run: GITHUB_REF_NAME="$RELEASE_TAG" bash .github/scripts/sync_gitee.sh
+          RELEASE_COMMIT: ${{ needs.release.outputs.commit }}
+        run: bash .github/scripts/sync_gitee.sh

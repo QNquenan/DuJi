@@ -4,9 +4,10 @@ set -euo pipefail
 repo=$(sed -n 's/^duji\.update\.gitee=//p' gradle.properties)
 [[ "$repo" == QNquenan/DuJi ]]
 api="https://gitee.com/api/v5/repos/$repo"
-tag=$GITHUB_REF_NAME
+tag=${RELEASE_TAG:?}
 apk="DuJi-$tag.apk"
-commit=$(git rev-parse HEAD)
+commit=${RELEASE_COMMIT:?}
+[[ "$commit" =~ ^[a-f0-9]{40}$ ]]
 jq -e --arg tag "$tag" '.tagName == $tag' release.json > /dev/null
 
 for attempt in {1..30}; do
@@ -21,6 +22,9 @@ for attempt in {1..30}; do
 done
 
 status=$(curl -sS --retry 3 -o gitee.json -w '%{http_code}' "$api/releases/tags/$tag")
+if [[ $status == 200 ]] && jq -e '. == null' gitee.json > /dev/null; then
+  status=404
+fi
 case "$status" in
   404)
     jq --arg sha "$commit" '{access_token: env.GITEE_TOKEN, tag_name: .tagName, name, body,
